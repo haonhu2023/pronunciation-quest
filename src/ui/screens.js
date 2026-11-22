@@ -2,12 +2,14 @@
 import { esc, starStr, dayStr, avg } from "../engine/util.js";
 import { toStars } from "../engine/scoring.js";
 import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, complete, need, recommended, unlocked,
-  touchStreak, recordSkill, stageItems, diagItems, weakItems, scoresByCat } from "../engine/game.js";
+  touchStreak, recordSkill, stageItems, diagItems, weakItems, scoresByCat,
+  snapshot, series, progressSince, bestProgress, daysSinceDiag, RETEST_DAYS } from "../engine/game.js";
 import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
 import { SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast, header, nav } from "./dom.js";
 import { play } from "./play.js";
+import { progressTile, historyTable } from "./charts.js";
 import { FOCUS, PHONES, mouthSVG, phoneCaption } from "./mouth.js";
 import { dueItems, countDue, itemKey, PASS } from "../engine/srs.js";
 
@@ -21,6 +23,8 @@ export function home() {
     : `<div class="card hero"><b>🎯 Lộ trình của bạn:</b> ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}
       <div class="row" style="justify-content:flex-start"><button id="go-review">📅 Ôn hôm nay${due ? ` · ${due} thẻ` : ""}</button><button class="ghost" id="go-prof">Xem hồ sơ</button></div>
       <p class="sub" style="margin:8px 0 0">${due ? "Các từ bạn từng đọc sai đã đến hạn ôn lại." : "Chưa có thẻ đến hạn: phiên ôn sẽ luyện 2 nhóm yếu nhất của bạn."}</p></div>`) +
+    (daysSinceDiag() >= RETEST_DAYS ? `<div class="card retest">🩺 Đã ${daysSinceDiag()} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">Kiểm tra lại (4 phút)</button></div></div>` : "") +
     `<h2>Bản đồ cấp độ</h2><p class="sub">Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem "Cơ sở"). Thế giới được đề xuất sẽ mở khóa sớm.</p>` +
     WORLDS.map((w, i) => {
       const ok = unlocked(i);
@@ -35,7 +39,7 @@ export function home() {
     }).join("") +
     (canSpeak() ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-  g("#go-diag", startDiag); g("#go-review", startReview); g("#go-prof", () => profile());
+  g("#go-diag", startDiag); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-prof", () => profile());
   app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
   app().querySelectorAll(".world.locked").forEach((el) => (el.onclick = () => toast(WORLDS[+el.dataset.i].cat === "mix" ? "Hoàn thành 5 thế giới để mở Boss" : "Hoàn thành thế giới trước để mở khóa")));
 }
@@ -87,6 +91,7 @@ export function startDiag() {
     const by = scoresByCat(items, scores);
     for (const c in by) store.save.skill[c] = avg(by[c]);
     store.save.diag = dayStr(Date.now());
+    snapshot();
     store.save.xp += 30; touchStreak(); persist(store.save);
     profile(true);
   } });
@@ -122,10 +127,13 @@ export function profile(fromDiag) {
   const errs = Object.entries(store.save.errs).sort((a, b) => b[1] - a[1]).slice(0, 6);
   const phRows = Object.entries(store.save.ph).filter(([, o]) => o.n >= 3).map(([p, o]) => [p, Math.round(o.sum / o.n), o.n]).sort((a, b) => a[1] - b[1]).slice(0, 8);
   const rec = recommended();
+  const best = bestProgress();
+  const fmt = (d) => { const [, m, dd] = d.split("-"); return `${+dd}/${+m}`; };
   app().innerHTML = `<div class="card"><h2>📊 Hồ sơ phát âm ${fromDiag ? "– kết quả kiểm tra" : ""}</h2>
-    <p class="sub">Kiểm tra ngày ${store.save.diag}. Điểm được cập nhật mỗi khi bạn luyện. Danh sách xếp theo mức cần ưu tiên = (100 − điểm) × mức ảnh hưởng.</p>
-    ${rows.map(({ w, sk }) => { const v = sk ?? 0; const c = v >= 80 ? "var(--ok)" : v >= 55 ? "var(--gold)" : "var(--bad)";
-      return `<div class="bar"><span>${w.icon} ${CAT_NAME[w.cat]}</span><div class="track"><i style="width:${v}%;background:${c}"></i></div><b>${sk ?? "–"}%</b></div>`; }).join("")}
+    <p class="sub">Kiểm tra lần gần nhất: ${fmt(store.save.diag)}. Điểm cập nhật mỗi khi bạn luyện; thẻ xếp theo mức cần ưu tiên = (100 − điểm) × mức ảnh hưởng.</p>
+    ${best ? `<p class="best">📈 Tiến bộ nhiều nhất: <b>${CAT_NAME[best.cat]}</b> +${best.delta} điểm kể từ ${fmt(best.fromDay)}</p>` : ""}
+    <div class="tiles">${rows.map(({ w }) => progressTile(CAT_NAME[w.cat], w.icon, progressSince(w.cat), series(w.cat))).join("")}</div>
+    <details class="tbl"><summary>Xem bảng số liệu theo ngày</summary>${historyTable(store.save.hist, rows.map(({ w }) => w.cat), CAT_NAME)}</details>
     </div>
     ${phRows.length ? `<div class="card"><h3>🔬 Âm vị yếu nhất (Azure)</h3><p class="sub">Điểm trung bình của từng âm qua các lần đọc. Chỉ tính âm đã đọc ít nhất 3 lần.</p>
       ${phRows.map(([p, v, n]) => `<div class="bar"><span>/${esc(p)}/ <small class="sub">${n} lần</small></span><div class="track"><i style="width:${v}%;background:${v >= 80 ? "var(--ok)" : v >= 60 ? "var(--gold)" : "var(--bad)"}"></i></div><b>${v}</b></div>`).join("")}</div>` : ""}

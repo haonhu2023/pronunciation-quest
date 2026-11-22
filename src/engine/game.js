@@ -30,11 +30,47 @@ export function touchStreak(now = Date.now()) {
   s.streak = s.last === dayStr(now - 864e5) ? s.streak + 1 : 1;
   s.last = t;
 }
-export function recordSkill(cat, score) {
+export function recordSkill(cat, score, now = Date.now()) {
   if (!CAT_NAME[cat]) return;
   const old = S().skill[cat];
   S().skill[cat] = old == null ? score : Math.round(old * 0.85 + score * 0.15);
+  snapshot(now);
 }
+
+// ---------- đo tiến bộ ----------
+export const HIST_MAX = 365;
+// Ghi điểm các nhóm vào lịch sử, mỗi ngày một mốc (trong ngày thì ghi đè)
+export function snapshot(now = Date.now()) {
+  const h = S().hist, d = dayStr(now), skill = { ...S().skill };
+  if (h.length && h[h.length - 1].d === d) h[h.length - 1].skill = skill;
+  else h.push({ d, skill });
+  if (h.length > HIST_MAX) h.splice(0, h.length - HIST_MAX);
+}
+// Chuỗi điểm theo ngày của một nhóm: [{d, v}]
+export const series = (cat) => S().hist.filter((e) => e.skill[cat] != null).map((e) => ({ d: e.d, v: e.skill[cat] }));
+// So với mốc đầu tiên (thường là bài kiểm tra đầu vào). null nếu chưa có dữ liệu.
+export function progressSince(cat) {
+  const s = series(cat);
+  if (!s.length) return null;
+  return { from: s[0].v, to: s[s.length - 1].v, fromDay: s[0].d, delta: s[s.length - 1].v - s[0].v, points: s.length };
+}
+// Nhóm tiến bộ nhiều nhất (delta > 0), hoặc null
+export function bestProgress() {
+  let best = null;
+  for (const c of Object.keys(CAT_NAME)) {
+    const p = progressSince(c);
+    if (p && p.delta > 0 && (!best || p.delta > best.delta)) best = { cat: c, ...p };
+  }
+  return best;
+}
+// Số ngày từ lần kiểm tra đầu vào gần nhất (null nếu chưa kiểm tra)
+export function daysSinceDiag(now = Date.now()) {
+  if (!S().diag) return null;
+  const [y, m, d] = S().diag.split("-").map(Number);
+  const [y2, m2, d2] = dayStr(now).split("-").map(Number);
+  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y, m - 1, d)) / 864e5);
+}
+export const RETEST_DAYS = 14;
 export function logErr(e) { if (e) S().errs[e.key] = (S().errs[e.key] || 0) + 1; }
 export function logPhonemes(stats) {
   for (const [p, v] of stats) { const o = (S().ph[p] = S().ph[p] || { n: 0, sum: 0 }); o.n++; o.sum += v; }

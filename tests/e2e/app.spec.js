@@ -17,7 +17,7 @@ async function doDiag(page) {
   await page.locator("#go-diag").click();
   await page.locator("#start").click();
   for (let k = 0; k < 16; k++) await answer(page);
-  await expect(page.locator(".bar").first()).toBeVisible();
+  await expect(page.locator(".tile").first()).toBeVisible();
 }
 
 test("kiểm tra đầu vào → hồ sơ → lộ trình, tiến độ còn sau khi tải lại", async ({ page }) => {
@@ -26,7 +26,7 @@ test("kiểm tra đầu vào → hồ sơ → lộ trình, tiến độ còn sau
   await page.goto("/");
   await doDiag(page);
   await expect(page.locator("h2")).toContainText("kết quả kiểm tra");
-  await expect(page.locator(".bar")).toHaveCount(8);
+  await expect(page.locator(".tile")).toHaveCount(8);
   await page.locator("#map").click();
   await expect(page.locator(".world .badge")).toHaveCount(3);
   const xp = await page.locator("#st-xp").textContent();

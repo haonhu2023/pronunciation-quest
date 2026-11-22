@@ -90,3 +90,21 @@ button.recording{background:var(--bad);color:#fff;animation:pulse 1s infinite}
 .mcompare .mfig{width:auto;flex:1 1 0;min-width:0;max-width:170px;padding:6px}
 .mcompare .mfig svg{width:100%;height:auto}
 .voice{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin-top:6px}
+.best{margin:6px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--bg);border-radius:12px;padding:10px 10px 6px;outline:none}
+.tile:focus-visible{box-shadow:0 0 0 2px var(--pri)}
+.tile .tl{font-size:13px;color:var(--mut)}
+.tile .tv{font-size:26px;font-weight:700;line-height:1.2}
+.tile .tv small{font-size:13px;color:var(--mut);font-weight:400}
+.tile .td{font-size:13px;min-height:18px}
+.tile .td small{color:var(--mut)}
+.dl.up{color:var(--ok)}.dl.down{color:var(--bad)}.dl.flat{color:var(--mut)}
+.spark{display:block;margin-top:4px}
+details.tbl{margin-top:12px}
+details.tbl summary{cursor:pointer;color:var(--pri);font-weight:600}
+.tblwrap{overflow-x:auto;margin-top:8px}
+.htbl{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+.htbl th,.htbl td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--card2);white-space:nowrap}
+.htbl th:first-child,.htbl td:first-child{text-align:left}
+.retest{border:2px solid var(--gold)}
