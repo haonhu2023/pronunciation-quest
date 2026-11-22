@@ -31,7 +31,7 @@ const TYPES = {
   ".webmanifest": "application/manifest+json", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml"
 };
 // Chỉ phục vụ các file này ở gốc, cộng mọi file (đúng đuôi) trong các thư mục dưới
-const ROOT_FILES = new Set(["index.html", "style.css", "sw.js", "manifest.webmanifest"]);
+const ROOT_FILES = new Set(["index.html", "guide.html", "pilot.html", "style.css", "sw.js", "manifest.webmanifest"]);
 const DIRS = ["src", "icons"];
 
 let cache = null; // {token, exp}

@@ -1,17 +1,19 @@
 // Service worker: lưu sẵn toàn bộ game để chơi offline.
 // Khi đổi file, tăng VERSION để người chơi nhận bản mới.
-const VERSION = "pq-v3.2.0";
+const VERSION = "pq-v3.3.0";
 const PRECACHE = [
-  "./", "index.html", "style.css", "manifest.webmanifest",
+  "./", "index.html", "guide.html", "style.css", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
   "src/main.js", "src/data/worlds.js",
   "src/engine/util.js", "src/engine/analyze.js", "src/engine/scoring.js", "src/engine/game.js", "src/engine/storage.js", "src/engine/azure-interpret.js", "src/engine/srs.js", "src/engine/err-phone.js", "src/engine/voices.js", "src/engine/quests.js", "src/engine/achievements.js", "src/engine/events.js", "src/engine/modes.js", "src/engine/scorer.js",
-  "src/ui/dom.js", "src/ui/audio.js", "src/ui/azure-client.js", "src/ui/play.js", "src/ui/screens.js", "src/ui/recorder.js", "src/ui/mouth.js", "src/ui/charts.js", "src/ui/rewards.js", "src/ui/modes.js", "src/ui/fx.js", "src/ui/share.js", "src/ui/onboarding.js"
+  "src/ui/dom.js", "src/ui/audio.js", "src/ui/azure-client.js", "src/ui/play.js", "src/ui/screens.js", "src/ui/recorder.js", "src/ui/mouth.js", "src/ui/charts.js", "src/ui/rewards.js", "src/ui/modes.js", "src/ui/fx.js", "src/ui/share.js", "src/ui/onboarding.js", "src/ui/install.js"
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // Không tự skipWaiting: bản mới chờ người chơi bấm "Tải lại" để không đổi code giữa lúc đang làm bài
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)));
 });
+self.addEventListener("message", (e) => { if (e.data === "SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))

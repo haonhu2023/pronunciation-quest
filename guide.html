@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hướng dẫn – Pronunciation Quest</title>
+<meta name="description" content="Hướng dẫn dùng Pronunciation Quest cho học sinh và giáo viên">
+<meta name="theme-color" content="#1e293b">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script>
+try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings || {}, r = document.documentElement;
+  if (st.theme === "light" || st.theme === "dark") r.dataset.theme = st.theme;
+  if (st.text === "large") r.dataset.text = "large"; } catch (e) {}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">🎤 Pronunciation Quest</a></h1><a class="btn" href="./" style="background:var(--pri);color:var(--on-pri);text-decoration:none">Vào chơi</a></header>
+<main class="guide">
+  <h2>📖 Hướng dẫn</h2>
+  <p class="sub">Game luyện phát âm tiếng Anh cho người Việt. Các cấp độ được xếp theo những lỗi người Việt hay mắc nhất và mức ảnh hưởng của chúng tới việc người nghe hiểu bạn.</p>
+  <nav class="toc" aria-label="Mục lục"><a href="#hoc-sinh">Học sinh</a> · <a href="#giao-vien">Giáo viên</a> · <a href="#thi-diem">Thí điểm</a> · <a href="#rieng-tu">Quyền riêng tư</a></nav>
+
+  <section class="card" id="hoc-sinh">
+    <h3>🎒 Cho học sinh: 10 phút mỗi ngày</h3>
+    <ol>
+      <li><b>Lần đầu:</b> làm <b>bài kiểm tra đầu vào</b> (16 câu, khoảng 4 phút). Game xếp 3 thế giới ưu tiên cho bạn.</li>
+      <li><b>Mỗi ngày:</b> bấm <b>📅 Ôn hôm nay</b> trước (từ đọc sai hôm trước sẽ quay lại), rồi chơi một màn trong lộ trình.</li>
+      <li><b>Khi bị chấm sai:</b> bấm <b>👄 Xem khẩu hình</b> để thấy lưỡi và môi đặt thế nào, rồi <b>🎙️ Ghi để so sánh</b> và nghe "Mẫu rồi mình".</li>
+      <li><b>Cho vui:</b> chơi <b>⚡ Tốc độ</b> và <b>❤️ Sinh tồn</b> để luyện tai; qua đủ 3 màn của một thế giới thì đánh <b>⚔️ Boss</b>.</li>
+      <li><b>Sau 14 ngày:</b> làm lại bài kiểm tra và xem phần <b>📊 Hồ sơ</b> để biết mình tiến bộ bao nhiêu.</li>
+    </ol>
+    <p class="sub">Mẹo: dùng tai nghe có micro, ngồi chỗ yên tĩnh. Trên máy tính có phím tắt: 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục.</p>
+  </section>
+
+  <section class="card" id="giao-vien">
+    <h3>🧑‍🏫 Cho giáo viên</h3>
+    <ul>
+      <li><b>Cài đặt:</b> học sinh mở trang game trên Chrome (Android/máy tính) hoặc Safari (iPhone), rồi chọn "Thêm vào màn hình chính" để dùng như app, kể cả khi không có mạng.</li>
+      <li><b>Giao bài:</b> giao theo thế giới (ví dụ "tuần này: Âm cuối + Đuôi -s/-ed") và yêu cầu đạt ít nhất 2 sao mỗi màn. Học sinh chụp <b>📤 Chia sẻ thành tích</b> để nộp.</li>
+      <li><b>Chấm từng âm bằng Azure</b> (tùy chọn): cần một tài nguyên Azure Speech. Xem phần "Chấm từng âm" trong README để chạy token server; game tự giới hạn số lượt mỗi ngày để kiểm soát chi phí.</li>
+      <li><b>Dữ liệu chỉ nằm trên máy học sinh.</b> Để chuyển máy, học sinh dùng ⚙️ Cài đặt → Xuất / Nhập sao lưu.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="thi-diem">
+    <h3>🧪 Chạy thí điểm (đo hiệu quả thật)</h3>
+    <ol>
+      <li><b>Chuẩn bị:</b> cấp cho mỗi học sinh một <b>mã người tham gia</b> (ví dụ <code>L10A-07</code>, không dùng tên).</li>
+      <li><b>Bắt đầu:</b> học sinh vào ⚙️ Cài đặt → <b>🧪 Tham gia thí điểm</b>, nhập mã, đồng ý, rồi làm bài kiểm tra đầu vào.</li>
+      <li><b>Trong 4 tuần:</b> học sinh luyện khoảng 10 phút/ngày. Sau 14 và 28 ngày, làm lại bài kiểm tra.</li>
+      <li><b>Thu dữ liệu:</b> học sinh bấm <b>Xuất báo cáo thí điểm</b> (file JSON ẩn danh) và gửi cho giáo viên. Nếu đồng ý, học sinh thu thêm <b>bài đọc 10 câu</b> (file .zip có ghi âm).</li>
+      <li><b>Tổng hợp:</b> mở <a href="pilot.html">pilot.html</a> và kéo các file vào. Trang chạy hoàn toàn trên máy, không gửi dữ liệu đi đâu. Bạn sẽ thấy:
+        <ul>
+          <li>tỉ lệ giữ chân;</li>
+          <li>số phút luyện mỗi ngày;</li>
+          <li>điểm trước/sau theo nhóm lỗi;</li>
+          <li>so sánh điểm máy với điểm "dễ hiểu" do người nghe chấm.</li>
+        </ul>
+      </li>
+    </ol>
+    <p class="sub">Mục tiêu thành công đề xuất:
+      <br>• điểm tăng ≥ 10 ở 2 nhóm yếu nhất;
+      <br>• ≥ 40% học sinh còn luyện vào ngày thứ 7;
+      <br>• máy báo nhầm "sai" dưới 15% so với người nghe.</p>
+  </section>
+
+  <section class="card" id="rieng-tu">
+    <h3>🔒 Quyền riêng tư</h3>
+    <ul>
+      <li>Không có tài khoản. Tiến độ chỉ lưu trên thiết bị.</li>
+      <li>Khi chấm bằng trình duyệt, Chrome/Edge gửi âm thanh tới dịch vụ nhận dạng của Google/Microsoft. Khi chấm bằng Azure, âm thanh được gửi tới Azure Speech. Game không lưu bản ghi.</li>
+      <li>Ghi âm để so sánh chỉ nằm trong bộ nhớ của trang. Bài đọc thí điểm chỉ rời máy khi học sinh tự tải file về và gửi đi.</li>
+      <li>Báo cáo thí điểm chỉ có mã người tham gia và số liệu luyện tập, không có tên hay âm thanh.</li>
+    </ul>
+  </section>
+  <p class="sub" style="text-align:center"><a href="./">← Về game</a></p>
+</main>
+</body>
+</html>

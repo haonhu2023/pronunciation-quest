@@ -30,6 +30,7 @@ try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings
 </header>
 <nav><button data-go="home">🗺️ Bản đồ</button><button data-go="diag">🩺 Kiểm tra</button><button data-go="prof">📊 Hồ sơ</button><button data-go="res">📚 Cơ sở</button><button data-go="set">⚙️ Cài đặt</button></nav>
 <main id="app"><p class="sub" style="text-align:center;margin-top:40px">Đang tải…</p></main>
+<div id="bar" class="bar" role="region" aria-label="Thông báo" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:16px">Game cần bật JavaScript.</p></noscript>
 <script type="module" src="src/main.js"></script>

@@ -218,7 +218,7 @@ export function settings(msg) {
   app().innerHTML = `<div class="card"><h2>⚙️ Cài đặt</h2>
     <b>🎯 Mục tiêu mỗi ngày</b>
     <div class="seg" id="goalseg">${[3, 5, 10, 15].map((m) => `<label><input type="radio" name="goal" value="${m}" ${m === goal ? "checked" : ""}> ${m} phút</label>`).join("")}</div>
-    <p class="sub">Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần.</p>
+    <p class="sub">Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần. <a href="guide.html" style="color:var(--pri)">📖 Hướng dẫn cho học sinh & giáo viên</a></p>
     <label class="chk"><input type="checkbox" id="sfx" ${setting(store.save, "sfx") ? "checked" : ""}> 🔊 Âm thanh hiệu ứng</label>
     <label class="chk"><input type="checkbox" id="vib" ${setting(store.save, "vib") ? "checked" : ""}> 📳 Rung khi trả lời (điện thoại)</label>
     <b>🎨 Giao diện</b>

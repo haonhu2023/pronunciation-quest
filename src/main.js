@@ -7,6 +7,7 @@ import { azure } from "./ui/azure-client.js";
 import { synth } from "./ui/audio.js";
 import { $, toast, applyLook, installKeys } from "./ui/dom.js";
 import { home, startDiag, profile, research, settings } from "./ui/screens.js";
+import { setupInstall, setupUpdates } from "./ui/install.js";
 
 store.save = await loadSave();
 applyLook(store.save.settings);
@@ -23,7 +24,6 @@ if (synth) synth.getVoices();
 home();
 azure.autodetect().then((ok) => { if (ok) { toast("Đã bật chấm từng âm bằng Azure"); if (document.querySelector(".world")) home(); } });
 
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
-}
-window.__pq = { analyze, scoreSentence, store }; // để kiểm thử
+setupInstall();
+const swReg = setupUpdates();
+window.__pq = { analyze, scoreSentence, store, checkUpdate: async () => (await swReg)?.update() }; // để kiểm thử
