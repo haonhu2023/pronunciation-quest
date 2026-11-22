@@ -17,7 +17,7 @@ export function markOnboarded() {
 export function renderOnboarding(el, onDiag, onDone, k = 0) {
   const s = STEPS[k], last = k === STEPS.length - 1;
   el.innerHTML = `<div class="card hero onboard" aria-live="polite">
-    <div class="dots" aria-label="Bước ${k + 1}/${STEPS.length}">${STEPS.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</div>
+    <div class="dots" role="img" aria-label="Bước ${k + 1}/${STEPS.length}">${STEPS.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</div>
     <h2>${s.title}</h2><p>${s.body}</p>
     <div class="row" style="justify-content:flex-start"><button id="go-diag">Kiểm tra ngay</button>
       ${last ? `<button class="ghost" id="ob-done">Xem bản đồ trước</button>` : `<button class="ghost" id="ob-next">Tiếp ›</button>`}

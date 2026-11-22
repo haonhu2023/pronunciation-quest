@@ -25,10 +25,12 @@ test("HTTP: trang chủ, module, manifest đúng kiểu; file lạ 404", async (
   assert.match((await fetch(base + "/manifest.webmanifest")).headers.get("content-type"), /manifest/);
   assert.equal((await fetch(base + "/server.js")).status, 404);
 });
-test("token: chưa cấu hình key thì trả 503 kèm thông báo", async () => {
+test("token: chưa cấu hình key thì báo configured:false (không phải lỗi HTTP)", async () => {
   const r = await fetch(base + "/api/speech-token");
-  assert.equal(r.status, 503);
-  assert.match((await r.json()).error, /AZURE_SPEECH_KEY/);
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.configured, false);
+  assert.match(j.error, /AZURE_SPEECH_KEY/);
 });
 test("service worker: danh sách lưu offline khớp với file thật", () => {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");

@@ -35,6 +35,24 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
 - **22 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
 
+**Dễ dùng cho mọi người**
+- Giao diện **sáng/tối** (theo máy hoặc tự chọn), **chữ lớn**, tôn trọng "giảm chuyển động" của hệ thống.
+- **Bàn phím**: 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục. Hỗ trợ trình đọc màn hình (`aria-live`, nhãn nút, chuyển tiêu điểm).
+- **Hướng dẫn lần đầu** 3 bước cùng Vẹt Mo. **Nút Cài app**, và báo **"Có bản mới"** (cập nhật khi người chơi bấm, không đổi giữa lúc đang làm bài).
+- Lighthouse (giả lập điện thoại): Accessibility / Best Practices / SEO đều **100** cho `index.html`, `guide.html`, `pilot.html`, cả nền sáng và tối.
+
+## Hướng dẫn và thí điểm
+- **[guide.html](guide.html)**: hướng dẫn cho học sinh, giáo viên, cách chạy thí điểm, quyền riêng tư.
+- **Trong app** (⚙️ Cài đặt → 🧪 Tham gia thí điểm): học sinh nhập **mã** (không phải tên) và đồng ý; app ghi nhật ký luyện theo ngày.
+  - **Xuất báo cáo thí điểm**: file JSON ẩn danh, không tên, không âm thanh.
+  - **Thu bài đọc 10 câu** (đồng ý riêng): file `.zip` gồm bản ghi và điểm máy.
+- **[pilot.html](pilot.html)** cho giáo viên (chạy hoàn toàn trên máy, không gửi dữ liệu đi): kéo thả các file vào để xem
+  - giữ chân ngày 1/7/28, phút luyện mỗi ngày;
+  - điểm trước → sau theo nhóm lỗi, mức tăng ở 2 nhóm yếu nhất, so với mục tiêu;
+  - lỗi phổ biến.
+
+  Giáo viên cũng nghe và chấm độ dễ hiểu 1–9 từng câu, rồi xem máy chấm khớp người nghe tới đâu: tỉ lệ báo nhầm / bỏ sót ở từng ngưỡng, kèm ngưỡng đề xuất. Xuất được CSV.
+
 ## Cấp độ (thứ tự theo mức ảnh hưởng + bằng chứng)
 | Cấp | Thế giới | Thử thách 1 |
 |---|---|---|
@@ -111,10 +129,14 @@ src/engine/              logic thuần (test được bằng Node)
   quests.js, achievements.js   nhiệm vụ hằng ngày, 22 huy hiệu
   modes.js               luật Tốc độ, Sinh tồn, Boss
   scorer.js              chọn bộ chấm (trình duyệt / Azure / tự đánh giá), hạn mức
+  pilot.js, cohort.js    nhật ký/báo cáo thí điểm, tổng hợp nhóm và độ khớp máy–người nghe
+  zip.js                 ghi/đọc ZIP (store + CRC32) cho bài đọc thí điểm
 src/ui/                  giao diện: màn hình, trình chơi, âm thanh, client Azure,
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
-                         share.js (thẻ chia sẻ)
+                         share.js (thẻ chia sẻ), onboarding.js, install.js (cài app, bản mới), pilot-ui.js
+src/pilot/app.js         bảng tổng hợp thí điểm (pilot.html)
+guide.html, pilot.html   trang hướng dẫn, trang tổng hợp cho giáo viên
 tools/                   soạn nội dung + sinh dữ liệu từ CMUdict (chỉ dùng khi phát triển)
 server.js                phục vụ game + /api/speech-token
 tests/unit, tests/e2e    kiểm thử
@@ -126,7 +148,8 @@ npm install            # lần đầu
 npm test               # unit test (Node)
 npx playwright install chromium   # lần đầu
 npm run test:e2e       # E2E: micro/Azure giả lập, ôn tập (tua đồng hồ), ghi âm, khẩu hình, tiến bộ,
-                       #      nhiệm vụ, Tốc độ/Sinh tồn/Boss, chấm kết hợp, chia sẻ, offline, sao lưu
+                       #      nhiệm vụ, Tốc độ/Sinh tồn/Boss, chấm kết hợp, chia sẻ, offline, sao lưu,
+                       #      giao diện sáng/tối, bàn phím, hướng dẫn lần đầu, cài app/bản mới, thí điểm → pilot.html
 ```
 GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
 

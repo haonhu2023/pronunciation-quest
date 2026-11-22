@@ -80,7 +80,8 @@ export const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/speech-token") {
     res.setHeader("Cache-Control", "no-store");
     if (ALLOWED_ORIGIN) { res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN); res.setHeader("Vary", "Origin"); }
-    if (!KEY || !REGION) { res.writeHead(503, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ error: "Server chưa cấu hình AZURE_SPEECH_KEY / AZURE_SPEECH_REGION" })); }
+    // Chưa cấu hình key: trả 200 + configured:false (không phải lỗi; tránh ghi lỗi mạng ra console khi app tự dò)
+    if (!KEY || !REGION) { res.writeHead(200, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ configured: false, error: "Server chưa cấu hình AZURE_SPEECH_KEY / AZURE_SPEECH_REGION" })); }
     if (limited(req.socket.remoteAddress)) { res.writeHead(429); return res.end(); }
     if (overDaily(req.socket.remoteAddress)) { res.writeHead(429, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ error: "Đã hết lượt chấm Azure hôm nay của thiết bị này" })); }
     try {

@@ -27,6 +27,7 @@ async function getToken(force) {
   const r = await fetch(cfg.tokenUrl, { cache: "no-store" });
   if (!r.ok) throw new Error(`Token server trả lỗi ${r.status}`);
   const j = await r.json();
+  if (j.configured === false) throw new Error("Token server chưa cấu hình key Azure");
   if (!j.token || !j.region) throw new Error("Token server trả dữ liệu không hợp lệ");
   tok = { token: j.token, region: j.region, exp: Date.now() + 9 * 60e3 }; // token sống 10 phút
   return tok;
