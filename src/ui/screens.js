@@ -7,14 +7,18 @@ import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, co
 import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
 import { SR, useAz, canSpeak } from "./audio.js";
-import { $, app, toast, header, nav, applyLook } from "./dom.js";
-import { play } from "./play.js";
+import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
+import { play, RENDER, setMode } from "./play.js";
+import { buildSession, twisterOfWeek, warmupItems } from "../engine/session.js";
+import { makeIcs } from "../engine/ics.js";
+import { ACCIDENTS } from "../data/worlds.js";
+import { PERSONAS } from "../data/humor.js";
 import { track, streak } from "./rewards.js";
 import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
-import { shareCard } from "./share.js";
+import { shareCard, shareTwister } from "./share.js";
 import { pilotCardHTML, bindPilot } from "./pilot-ui.js";
-import { needsOnboarding, renderOnboarding } from "./onboarding.js";
+import { needsOnboarding, renderOnboarding, markOnboarded } from "./onboarding.js";
 import { BOSSES } from "../engine/modes.js";
 import { ensureQuests } from "../engine/quests.js";
 import { dayProgress, setting, DEFAULT_SETTINGS } from "../engine/events.js";
@@ -36,6 +40,14 @@ function todayCard() {
     <ul class="quests">${q.list.map((it) => `<li class="${it.done ? "qdone" : ""}"><span>${it.done ? "✅" : "⬜"} ${esc(it.text)}</span><small>${it.prog}/${it.goal}</small></li>`).join("")}</ul>
     ${q.bonus ? `<div class="sub">🎁 Đã nhận thưởng hoàn thành cả 3 nhiệm vụ</div>` : `<div class="sub">Xong cả 3 nhiệm vụ: thưởng thêm 50 XP</div>`}</div>`;
 }
+// 🌀 Thử thách líu lưỡi tuần này
+function twisterCard() {
+  const { week, item } = twisterOfWeek();
+  const best = store.save.twist.week === week ? store.save.twist.best : 0;
+  return `<div class="card twist"><div class="trow"><b>🌀 Líu lưỡi tuần này</b><span class="sub">${best ? `kỷ lục ${best}` : "chưa thử"}</span></div>
+    <div class="sent" style="font-size:19px">${esc(item.d[0])}</div>
+    <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-twist">${best ? "🔁 Phá kỷ lục" : "😏 Dám thử không?"}</button></div></div>`;
+}
 function modesCard() {
   const b = store.save.best;
   return `<div class="card modes"><b>🎮 Chế độ chơi nhanh</b>
@@ -50,9 +62,10 @@ export function home() {
   app().innerHTML = (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : !store.save.diag ? `<div class="card hero"><h2>🩺 Bắt đầu bằng bài kiểm tra đầu vào</h2>
       <p>16 câu (khoảng 4 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở 8 nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.</p>
       <button id="go-diag">Kiểm tra ngay</button></div>`
-    : `<div class="card hero"><b>🎯 Lộ trình của bạn:</b> ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}
-      <div class="row" style="justify-content:flex-start"><button id="go-review">📅 Ôn hôm nay${due ? ` · ${due} thẻ` : ""}</button><button class="ghost" id="go-prof">Xem hồ sơ</button></div>
-      <p class="sub" style="margin:8px 0 0">${due ? "Các từ bạn từng đọc sai đã đến hạn ôn lại." : "Chưa có thẻ đến hạn: phiên ôn sẽ luyện 2 nhóm yếu nhất của bạn."}</p></div>` + todayCard() + modesCard()) +
+    : `<div class="card hero main"><button class="big" id="go-quick">▶️ Luyện 5 phút</button>
+      <p class="sub" style="margin:8px 0 0;text-align:center">8 câu: ${due ? `<b>${due} thẻ đến hạn</b> · ` : ""}điểm yếu của bạn · 1 tai nạn phát âm 🚑</p>
+      <p class="sub" style="margin:8px 0 0">🎯 Lộ trình: ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}</p>
+      <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost small" id="go-review">📅 Ôn hôm nay${due ? ` · ${due} thẻ` : ""}</button><button class="ghost small" id="go-prof">Xem hồ sơ</button></div></div>` + todayCard() + twisterCard() + modesCard()) +
     (daysSinceDiag() >= RETEST_DAYS ? `<div class="card retest">🩺 Đã ${daysSinceDiag()} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">Kiểm tra lại (4 phút)</button></div></div>` : "") +
     `<h2>Bản đồ cấp độ</h2><p class="sub">Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem "Cơ sở"). Thế giới được đề xuất sẽ mở khóa sớm.</p>` +
@@ -70,7 +83,7 @@ export function home() {
     (canSpeak() ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   g("#go-diag", startDiag);
-  if (onboard) renderOnboarding($("#ob"), startDiag, home); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
+  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
   app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
   app().querySelectorAll(".world.locked").forEach((el) => (el.onclick = () => toast(WORLDS[+el.dataset.i].cat === "mix" ? "Hoàn thành 5 thế giới để mở Boss" : "Hoàn thành thế giới trước để mở khóa")));
 }
@@ -135,6 +148,58 @@ export function startDiag() {
     profile(true);
   } });
 }
+// 🎮 Chơi thử 1 phút: 3 câu Tai nạn phát âm rồi mời làm bài kiểm tra
+export function startWarmup() {
+  play({ items: warmupItems(), mode: "warmup", onExit: home, onFinish: (scores) => {
+    markOnboarded();
+    const right = scores.filter((x) => x >= 75).length;
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>🚑 ${right}/3 tai nạn được phát hiện!</h2>
+      ${moHTML(right === 3 ? "Tai thính ghê! Giờ thử xem miệng có thính như tai không 😏" : "Thấy chưa, phát âm sai một chút là thành chuyện cười ngay 😆 Mo giúp bạn tìm đúng lỗi của mình nhé!")}
+      <p>Làm <b>bài kiểm tra 4 phút</b> để Mo xếp lộ trình riêng cho bạn.</p>
+      <div class="row"><button id="go-diag2">🩺 Kiểm tra ngay</button><button class="ghost" id="back">Để sau</button></div></div>`;
+    $("#go-diag2").onclick = startDiag; $("#back").onclick = home;
+  } });
+}
+// ▶️ Luyện 5 phút: thẻ đến hạn + điểm yếu + 1 tai nạn phát âm
+export function startQuick() {
+  const items = buildSession(store.save);
+  play({ items, mode: "quick", onExit: home, onFinish: (scores) => {
+    const by = scoresByCat(items, scores);
+    for (const c in by) recordSkill(c, avg(by[c]));
+    const a = avg(scores), gain = 15 + Math.round(a / 4);
+    store.save.xp += gain; streak(); persist(store.save); header();
+    track("review");
+    celebrate();
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>🏁 Xong 5 phút!</h2>
+      <div class="score ${a >= 75 ? "good" : a >= 55 ? "mid" : "low"}">${a}/100</div>${moHTML(moLine(a))}
+      <p class="sub">+${gain} XP · ${items.length} câu · câu sai sẽ quay lại ngày mai</p>
+      <div class="row"><button class="ghost" id="more">⚡ Thêm 60 giây Tốc độ?</button><button id="back">Về bản đồ</button></div></div>`;
+    $("#more").onclick = () => speedMode(home); $("#back").onclick = home;
+  } });
+}
+// 🌀 Thử thách líu lưỡi tuần này: đọc 1 câu, lưu kỷ lục tuần, chia sẻ thách bạn bè
+export function startTwister() {
+  const { week, item } = twisterOfWeek();
+  setMode("twister");
+  nav("home");
+  app().innerHTML = `<button class="back" id="bk">← Bản đồ</button><p class="sub" style="text-align:center">🌀 Thử thách líu lưỡi tuần ${week.slice(-3)} · đọc thật nhanh và rõ!</p><div class="card" id="card"></div>`;
+  $("#bk").onclick = home;
+  const t0 = performance.now();
+  RENDER.sent(item, $("#card"), (score) => {
+    track("time", { secs: Math.round((performance.now() - t0) / 1000) });
+    const prev = store.save.twist.week === week ? store.save.twist.best : 0;
+    track("twister", { score, week });
+    store.save.xp += 10 + Math.round(score / 10); streak(); persist(store.save); header();
+    if (score > prev) celebrate();
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>🌀 ${score > prev ? "Kỷ lục mới!" : "Hoàn thành!"}</h2>
+      <div class="sent" style="font-size:18px">${esc(item.d[0])}</div>
+      <div class="score ${score >= 75 ? "good" : score >= 55 ? "mid" : "low"}">${score}/100</div>${moHTML(moLine(score))}
+      <p class="sub">Kỷ lục tuần này: ${Math.max(prev, score)}</p>
+      <div class="row"><button id="tshare">📤 Thách bạn bè</button><button class="ghost" id="again">🔁 Thử lại</button><button class="ghost" id="back">Về bản đồ</button></div></div>`;
+    $("#tshare").onclick = async () => { const r = await shareTwister(item.d[0], Math.max(prev, score)); if (r === "downloaded") toast("Đã lưu ảnh thách đấu vào máy"); };
+    $("#again").onclick = startTwister; $("#back").onclick = home;
+  });
+}
 // Ôn hôm nay: thẻ đến hạn trước (tối đa 10); ít hơn 5 thẻ thì bù bằng câu của 2 nhóm yếu nhất
 export function startReview() {
   const items = dueItems(store.save);
@@ -182,6 +247,11 @@ export function profile(fromDiag) {
         return `<div class="bdg ${got ? "got" : ""}" title="${esc(b.desc)}"><span>${got ? b.icon : "🔒"}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`; }).join("")}</div>
       <p class="sub" style="margin-top:8px">Kỷ lục: ⚡ Tốc độ ${store.save.best.speed || 0} điểm · ❤️ Sinh tồn ${store.save.best.survival || 0} câu</p>
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="share">📤 Chia sẻ thành tích</button></div></div>
+    <div class="card"><h3>📒 Sổ tai nạn <small class="sub">${Object.keys(store.save.accidents).length}/${ACCIDENTS.length}</small></h3>
+      <p class="sub">Mỗi lần gặp một "tai nạn phát âm" (trong Luyện 5 phút hoặc khi đọc), thẻ sẽ được mở ở đây.</p>
+      <div class="accbook">${ACCIDENTS.map((a) => store.save.accidents[a.id]
+        ? `<div class="accpage got" title="${esc(a.say)} → ${esc(a.wrong)}"><span>${a.emoji}</span><b>${esc(a.pair[0])} → ${esc(a.pair[1])}</b><small>${esc(a.badVi)}</small></div>`
+        : `<div class="accpage"><span>❔</span><b>???</b><small>${esc(CAT_NAME[a.cat])}</small></div>`).join("")}</div></div>
     <div class="card"><h3>🩺 Lỗi máy phát hiện nhiều nhất</h3>${errs.length ? errs.map(([k, n]) => `<div class="stage"><span>${esc(k)}</span><b>${n} lần</b></div>`).join("")
       : `<p class="sub">Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.</p>`}</div>
     <div class="card"><h3>🎯 Đề xuất</h3>${rec.length ? rec.map((id, k) => { const w = WORLDS.find((x) => x.id === id);
@@ -222,6 +292,11 @@ export function settings(msg) {
     <p class="sub">Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần. <a href="guide.html" style="color:var(--pri)">📖 Hướng dẫn cho học sinh & giáo viên</a></p>
     <label class="chk"><input type="checkbox" id="sfx" ${setting(store.save, "sfx") ? "checked" : ""}> 🔊 Âm thanh hiệu ứng</label>
     <label class="chk"><input type="checkbox" id="vib" ${setting(store.save, "vib") ? "checked" : ""}> 📳 Rung khi trả lời (điện thoại)</label>
+    <b>🦜 Tính cách của Mo</b>
+    <div class="seg">${Object.entries(PERSONAS).map(([v, t]) => `<label><input type="radio" name="mo" value="${v}" ${setting(store.save, "mo") === v ? "checked" : ""}> ${t}</label>`).join("")}</div>
+    <b>⏰ Nhắc mình luyện mỗi ngày</b>
+    <div class="row" style="justify-content:flex-start;align-items:center"><input type="time" id="rtime" value="${esc(setting(store.save, "remind"))}" aria-label="Giờ nhắc"><button class="ghost" id="rics">📅 Thêm vào Lịch</button></div>
+    <p class="sub">Tải file lịch (.ics) rồi mở bằng app Lịch trên điện thoại: mỗi ngày đúng giờ, Mo sẽ "réo" bạn.</p>
     <b>🎨 Giao diện</b>
     <div class="seg">${[["auto", "Theo máy"], ["light", "☀️ Sáng"], ["dark", "🌙 Tối"]].map(([v, t]) => `<label><input type="radio" name="theme" value="${v}" ${(store.save.settings.theme || "auto") === v ? "checked" : ""}> ${t}</label>`).join("")}</div>
     <div class="seg">${[["normal", "Chữ thường"], ["large", "🔎 Chữ lớn"]].map(([v, t]) => `<label><input type="radio" name="text" value="${v}" ${(store.save.settings.text || "normal") === v ? "checked" : ""}> ${t}</label>`).join("")}</div></div>
@@ -256,6 +331,15 @@ export function settings(msg) {
       <li><b>Giọng đọc khi chấm bằng Azure:</b> gửi tới Azure Speech để chấm rồi trả kết quả về; game không lưu bản ghi.</li>
       <li><b>Ghi âm để so sánh</b> chỉ nằm trong bộ nhớ của trang, không gửi đi đâu, và bị xóa khi sang câu khác.</li>
       <li>Bấm <b>🗑️ Xóa dữ liệu</b> ở trên để xóa toàn bộ tiến độ trên máy.</li></ul></div>`;
+  app().querySelectorAll("input[name=mo]").forEach((r) => (r.onchange = () => {
+    store.save.settings.mo = r.value; persist(store.save); toast(r.value === "khia" ? "😏 Mo đã bật chế độ cà khịa. Chuẩn bị tinh thần nhé!" : "😇 Mo sẽ dịu dàng hơn từ giờ.");
+  }));
+  $("#rics").onclick = () => {
+    const time = $("#rtime").value || "20:00";
+    store.save.settings.remind = time; persist(store.save);
+    const url = location.href.replace(/[#?].*$/, "");
+    downloadBlob(new Blob([makeIcs({ time, url })], { type: "text/calendar" }), "nhac-luyen-phat-am.ics");
+  };
   for (const k of ["theme", "text"]) app().querySelectorAll(`input[name=${k}]`).forEach((r) => (r.onchange = () => {
     store.save.settings[k] = r.value; persist(store.save); applyLook(store.save.settings);
   }));

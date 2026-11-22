@@ -2,6 +2,7 @@
 import { store } from "../engine/game.js";
 import { setting } from "../engine/events.js";
 import { onReward } from "./rewards.js";
+import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, GREETINGS, FREEZE_LINES, familyOf } from "../data/humor.js";
 
 let ctx = null;
 const ac = () => {
@@ -45,25 +46,28 @@ export function celebrate() { sfx("win"); buzz("win"); }
 onReward(() => { sfx("reward"); buzz("reward"); });
 
 // ---------- Vẹt Mo ----------
-const LINES = {
-  great: ["Tuyệt vời! Chuẩn như người bản xứ 🎉", "Quá đỉnh! Mo nghe sướng tai ghê!", "Hoàn hảo! Giữ phong độ nhé!"],
-  good: ["Tốt lắm! Thêm chút nữa là hoàn hảo.", "Ổn rồi đó! Mo thấy bạn tiến bộ rõ.", "Hay! Thử đọc nhanh hơn xem?"],
-  mid: ["Gần được rồi! Nghe mẫu chậm rồi thử lại nhé.", "Chú ý khẩu hình một chút nha!", "Sắp chuẩn rồi, đừng bỏ cuộc!"],
-  low: ["Không sao, ai mới học cũng vậy. Thử lại nào!", "Mo tin bạn làm được! Bấm 👄 xem khẩu hình nhé.", "Chậm mà chắc: đọc từng âm một trước đã."]
-};
-const pickLine = (arr) => arr[Math.floor(Math.random() * arr.length)];
-export function moLine(score) {
-  return pickLine(score >= 90 ? LINES.great : score >= 75 ? LINES.good : score >= 55 ? LINES.mid : LINES.low);
+const persona = () => (store.save && PERSONAS[setting(store.save, "mo")] ? setting(store.save, "mo") : DEFAULT_PERSONA);
+let lastLine = "";
+// Chọn ngẫu nhiên nhưng không lặp lại câu vừa nói
+function pickLine(arr) {
+  const pool = arr.length > 1 ? arr.filter((l) => l !== lastLine) : arr;
+  lastLine = pool[Math.floor(Math.random() * pool.length)];
+  return lastLine;
+}
+// Lời Mo sau mỗi lần trả lời: có lỗi cụ thể (và điểm chưa tốt) thì nói theo lỗi, ngược lại nói theo điểm
+export function moLine(score, { errKey } = {}) {
+  const p = persona(), fam = errKey ? familyOf(errKey) : null;
+  if (fam && score < 75 && ERROR_LINES[p][fam]) return pickLine(ERROR_LINES[p][fam]);
+  const L = SCORE_LINES[p];
+  return pickLine(score >= 90 ? L.great : score >= 75 ? L.good : score >= 55 ? L.mid : L.low);
 }
 export function moHTML(text, mood = "") {
   return `<div class="mo ${mood}"><span class="moface" aria-hidden="true">🦜</span><span class="bubble">${text}</span></div>`;
 }
 // Lời chào trên bản đồ theo giờ và chuỗi ngày
 export function moGreeting(now = new Date()) {
-  const h = now.getHours(), s = store.save;
+  const h = now.getHours(), s = store.save, G = GREETINGS[persona()];
   const hi = h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
-  const tail = !s.diag ? "Làm bài kiểm tra 4 phút để Mo biết bạn cần luyện gì nhé!"
-    : s.streak >= 3 ? `Chuỗi ${s.streak} ngày rồi, giữ lửa nào! 🔥`
-    : "Mỗi ngày vài phút là đủ để tiến bộ đó!";
-  return `${hi}! ${tail}`;
+  return `${hi}! ${!s.diag ? G.new : s.streak >= 3 ? G.streak(s.streak) : G.plain}`;
 }
+export const freezeLine = () => FREEZE_LINES[persona()];

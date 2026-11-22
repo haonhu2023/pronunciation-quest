@@ -57,3 +57,51 @@ export async function shareCard() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   return "downloaded";
 }
+
+// Thẻ thách đấu líu lưỡi: ảnh 1080×1080 để gửi bạn bè
+export function drawTwisterCard(canvas, text, score) {
+  const W = 1080, H = 1080;
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext("2d");
+  if (!g.roundRect) g.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#1e1b4b"); bg.addColorStop(1, "#0f172a");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const put = (t, x, y, size, color = "#f1f5f9", weight = 700, align = "center") => {
+    g.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y);
+  };
+  // Xuống dòng câu líu lưỡi cho vừa khung
+  const lines = [], words = text.split(" ");
+  g.font = `700 64px system-ui, sans-serif`;
+  let cur = "";
+  for (const w of words) { const t = cur ? `${cur} ${w}` : w; if (g.measureText(t).width > 880 && cur) { lines.push(cur); cur = w; } else cur = t; }
+  lines.push(cur);
+  put("🌀 THỬ THÁCH LÍU LƯỠI", W / 2, 150, 48, "#fbbf24");
+  g.fillStyle = "#0b1222"; g.beginPath(); g.roundRect(80, 210, 920, 60 + lines.length * 80, 32); g.fill();
+  lines.forEach((l, i) => put(`${i === 0 ? "“" : ""}${l}${i === lines.length - 1 ? "”" : ""}`, W / 2, 300 + i * 80, 60));
+  const y = 320 + lines.length * 80;
+  put("Mình được", W / 2, y + 40, 44, "#94a3b8", 400);
+  put(`${score}/100`, W / 2, y + 170, 150, score >= 75 ? "#4ade80" : score >= 55 ? "#fbbf24" : "#f87171");
+  put("Bạn dám thử không? 😏", W / 2, y + 270, 52);
+  put("🎤 Pronunciation Quest · 🦜 Mo đang chờ bạn", W / 2, H - 60, 32, "#94a3b8", 400);
+  return lines.length;
+}
+export async function shareTwister(text, score) {
+  const c = document.createElement("canvas");
+  drawTwisterCard(c, text, score);
+  return shareCanvas(c, "thach-dau-liu-luoi.png", `Mình đọc “${text}” được ${score}/100. Bạn dám thử không? 😏`);
+}
+async function shareCanvas(c, name, msg) {
+  const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+  const file = new File([blob], name, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Pronunciation Quest", text: msg }); return "shared"; }
+    catch (e) { if (e.name === "AbortError") return "cancelled"; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return "downloaded";
+}

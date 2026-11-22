@@ -1,6 +1,7 @@
 // Ghi nhận hành động của người chơi (emit) và thông báo phần thưởng theo hàng đợi.
 import { store, touchStreak } from "../engine/game.js";
-import { emit } from "../engine/events.js";
+import { emit, setting } from "../engine/events.js";
+import { FREEZE_LINES } from "../data/humor.js";
 import { persist } from "../engine/storage.js";
 import { $, header } from "./dom.js";
 
@@ -32,5 +33,5 @@ export function track(type, data = {}) {
 }
 // Cộng chuỗi ngày (thông báo nếu vừa dùng đóng băng)
 export function streak() {
-  if (touchStreak() === "freeze") announce("🧊 Dùng 1 lượt đóng băng để giữ chuỗi ngày!", "gold");
+  if (touchStreak() === "freeze") announce(FREEZE_LINES[setting(store.save, "mo")] || FREEZE_LINES.hien, "gold");
 }

@@ -2,7 +2,7 @@
 import { esc, shuffle } from "../engine/util.js";
 import { store, CAT_NAME } from "../engine/game.js";
 import { SPEED_SECS, comboMult, speedPool, SURVIVAL_LIVES, survivalTier, survivalItem,
-  BOSSES, BOSS_HP, BOSS_SHIELDS, SHIELD_BREAK, bossHit, bossSentences, bossTurn } from "../engine/modes.js";
+  BOSSES, BOSS_HP, BOSS_SHIELDS, SHIELD_BREAK, bossHit, bossSentences, bossTurn, bossLine } from "../engine/modes.js";
 import { persist } from "../engine/storage.js";
 import { speakVaried, synth } from "./audio.js";
 import { $, app, nav, focusCard } from "./dom.js";
@@ -124,7 +124,8 @@ export function bossBattle(w, onExit) {
       <div class="card bossbox"><div class="bossface ${lastHit ? "hit" : ""}">${B.icon}</div>
         <div class="bossname">${B.name}</div>
         <div class="hp"><i style="width:${pct}%"></i></div>
-        <div class="srow"><small class="sub">${k === 1 ? `“${esc(B.taunt)}”` : lastHit != null ? `💥 Gây ${lastHit} sát thương!` : ""}</small>
+        <div class="bossay" aria-live="polite">💬 “${esc(bossLine(w.cat, { hp: state.hp }))}”</div>
+        <div class="srow"><small class="sub">${lastHit != null ? `💥 Gây ${lastHit} sát thương!` : "Đọc câu để tấn công!"}</small>
           <span class="shields" title="Khiên">${"🛡️".repeat(state.shields)}${"▫️".repeat(BOSS_SHIELDS - state.shields)}</span></div></div>
       <p class="sub" style="text-align:center">Đọc câu thật chuẩn để tấn công! Dưới ${SHIELD_BREAK} điểm sẽ mất 1 khiên.</p>
       <div class="card" id="card"></div>`;
@@ -146,6 +147,7 @@ export function bossBattle(w, onExit) {
     track("boss", { w: w.id, won });
     if (won) celebrate();
     app().innerHTML = `<div class="card" style="text-align:center"><div class="bossface ${won ? "dead" : ""}">${B.icon}</div>
+      <div class="bossay">💬 “${esc(bossLine(w.cat, { result: won ? "win" : "lose" }))}”</div>
       <h2>${won ? `🏆 Đã hạ ${B.name}!` : `${B.name} thắng lần này…`}</h2>
       <p>${won ? (first ? "Lần đầu đánh bại boss này!" : "Bạn lại thắng!") : "Đọc chậm, rõ từng âm rồi thử lại nhé. Xem mẹo phát âm ở màn thế giới."}</p>
       <p class="sub">+${xp} XP</p>

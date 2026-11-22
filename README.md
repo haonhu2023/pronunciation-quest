@@ -33,7 +33,16 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **Chuỗi ngày** có đóng băng: cứ 7 ngày liên tiếp được 1 lượt (giữ tối đa 2), lỡ 1 ngày không mất chuỗi.
 - **⚡ Tốc độ**: 60 giây nghe-chọn, combo nhân điểm tới ×4. **❤️ Sinh tồn**: 3 mạng, khó dần mỗi 5 câu.
 - **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
-- **22 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+- **24 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+
+**Cuốn hút & hài hước (v3.5)**
+- **▶️ Luyện 5 phút**: một nút to trên bản đồ, ghép 8 câu gồm thẻ đến hạn, câu thuộc điểm yếu và 1 "tai nạn phát âm". Xong phiên có lời mời "⚡ Thêm 60 giây Tốc độ?".
+- **🚑 Tai nạn phát âm** (26 câu): nghe một người nói "I love rice" hay "I love lice", rồi đoán người bản xứ hiểu là "Tôi mê cơm" hay "Tôi mê… chấy 🐛". Khi bạn đọc mà máy nghe ra đúng từ "tai nạn", Mo hiện bong bóng 🚑. Các thẻ đã gặp được gom vào **📒 Sổ tai nạn** trong Hồ sơ.
+- **🦜 Vẹt Mo hai tính cách**: 😏 **Cà khịa** (mặc định) hoặc 😇 **Hiền**. Câu thoại hợp với từng họ lỗi, ví dụ "Âm cuối đi đâu rồi? Mo báo công an tìm giúp 🚓". Chỉ đùa về âm, về boss và về chính Mo, không bao giờ chê người học.
+- **⚔️ Boss biết nói**: lời thoại đổi theo lượng máu và khi thắng hoặc thua.
+- **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (16 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
+- **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
+- **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
 
 **Dễ dùng cho mọi người**
 - Giao diện **sáng/tối** (theo máy hoặc tự chọn), **chữ lớn**, tôn trọng "giảm chuyển động" của hệ thống.
@@ -126,11 +135,14 @@ src/engine/              logic thuần (test được bằng Node)
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc
   voices.js              chọn giọng vùng, tốc độ (nghe nhiều giọng)
   events.js              một cửa cho mọi hành động: thống kê, kỷ lục, thời gian, nhiệm vụ, huy hiệu
-  quests.js, achievements.js   nhiệm vụ hằng ngày, 22 huy hiệu
+  quests.js, achievements.js   nhiệm vụ hằng ngày, 24 huy hiệu
   modes.js               luật Tốc độ, Sinh tồn, Boss
   scorer.js              chọn bộ chấm (trình duyệt / Azure / tự đánh giá), hạn mức
   pilot.js, cohort.js    nhật ký/báo cáo thí điểm, tổng hợp nhóm và độ khớp máy–người nghe
   zip.js                 ghi/đọc ZIP (store + CRC32) cho bài đọc thí điểm
+  session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO
+  ics.js                 tạo tệp lịch nhắc luyện (.ics lặp hằng ngày)
+src/data/humor.js        câu thoại Vẹt Mo (Hiền / Cà khịa) theo điểm và theo họ lỗi
 src/ui/                  giao diện: màn hình, trình chơi, âm thanh, client Azure,
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
@@ -149,7 +161,8 @@ npm test               # unit test (Node)
 npx playwright install chromium   # lần đầu
 npm run test:e2e       # E2E: micro/Azure giả lập, ôn tập (tua đồng hồ), ghi âm, khẩu hình, tiến bộ,
                        #      nhiệm vụ, Tốc độ/Sinh tồn/Boss, chấm kết hợp, chia sẻ, offline, sao lưu,
-                       #      giao diện sáng/tối, bàn phím, hướng dẫn lần đầu, cài app/bản mới, thí điểm → pilot.html
+                       #      giao diện sáng/tối, bàn phím, hướng dẫn lần đầu, cài app/bản mới, thí điểm → pilot.html,
+                       #      Luyện 5 phút, tai nạn phát âm, Mo hai tính cách, boss thoại, líu lưỡi, .ics, chơi thử
 ```
 GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
 
