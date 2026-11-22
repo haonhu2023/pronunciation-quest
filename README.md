@@ -18,14 +18,22 @@ Sau lần mở đầu tiên, game **chơi được cả khi không có mạng**,
 Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ liệu** để xuất hoặc nhập file sao lưu khi đổi máy.
 
 ## Cách hoạt động
+**Học hiệu quả**
 1. **Kiểm tra đầu vào** (16 câu, khoảng 4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc. Sau 14 ngày, game nhắc kiểm tra lại.
 2. **Lộ trình cá nhân**: 3 thế giới ưu tiên được tính bằng (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu, và được mở khóa ngay.
-3. **Luyện theo bậc khó**: mỗi thế giới có 3 bậc. Câu hỏi được chọn theo kỹ năng của bạn: dưới 50 điểm chỉ bậc 1, từ 50 tới bậc 2, từ 80 mọi bậc.
-4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng (Mỹ, Anh, Úc… tùy máy có giọng nào) và tốc độ mỗi lần phát, để tai quen với nhiều cách nói (high variability phonetic training).
-5. **Chẩn đoán lỗi + khẩu hình**: máy gọi tên lỗi (bỏ âm cuối, TH→T, SH→S, L→N, chèn nguyên âm…). Nút **👄 Xem khẩu hình** hiện sơ đồ "Âm đúng" cạnh "Bạn đang đọc".
-6. **Ghi âm để so sánh**: sau khi chấm, ghi lại giọng mình, xem dạng sóng và nghe xen kẽ "Mẫu rồi mình". Âm thanh chỉ nằm trong máy.
-7. **Ôn hôm nay** (ôn tập ngắt quãng kiểu Leitner): mục đọc sai quay lại ngày hôm sau; đọc đúng thì giãn dần 3 → 7 → 14 → 30 ngày.
-8. **Hồ sơ phát âm**: 8 thẻ tiến bộ (điểm hiện tại, ▲/▼ so với lần đầu, đường xu hướng), bảng số liệu theo ngày, các lỗi gặp nhiều nhất.
+3. **Luyện theo bậc khó**: mỗi thế giới có 3 bậc; câu hỏi được chọn theo kỹ năng của bạn.
+4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng và tốc độ mỗi lần phát (high variability phonetic training).
+5. **Chẩn đoán lỗi + khẩu hình**: máy gọi tên lỗi. Nút **👄 Xem khẩu hình** hiện sơ đồ "Âm đúng" cạnh "Bạn đang đọc".
+6. **Ghi âm để so sánh**: ghi giọng mình, xem dạng sóng, nghe "Mẫu rồi mình". Âm thanh chỉ nằm trong máy.
+7. **Ôn hôm nay** (ôn tập ngắt quãng kiểu Leitner): mục sai quay lại ngày mai; đúng thì giãn dần 3 → 7 → 14 → 30 ngày.
+8. **Hồ sơ**: 8 thẻ tiến bộ có đường xu hướng, bảng số liệu, lỗi gặp nhiều nhất, huy hiệu, kỷ lục.
+
+**Vui và giữ thói quen**
+- **Hôm nay**: mục tiêu 3/5/10/15 phút và 3 nhiệm vụ đổi mỗi ngày (+20 XP mỗi nhiệm vụ, +50 khi xong cả 3).
+- **Chuỗi ngày** có đóng băng: cứ 7 ngày liên tiếp được 1 lượt (giữ tối đa 2), lỡ 1 ngày không mất chuỗi.
+- **⚡ Tốc độ**: 60 giây nghe-chọn, combo nhân điểm tới ×4. **❤️ Sinh tồn**: 3 mạng, khó dần mỗi 5 câu.
+- **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
+- **22 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
 
 ## Cấp độ (thứ tự theo mức ảnh hưởng + bằng chứng)
 | Cấp | Thế giới | Thử thách 1 |
@@ -61,6 +69,19 @@ Vào **⚙️ Cài đặt**, chọn "Nhập key trực tiếp", điền key + re
 
 Azure Speech SDK (v1.53.0) được tải từ jsDelivr khi cần. Nếu Azure lỗi, game cho phép quay lại chấm bằng trình duyệt.
 
+### Chấm kết hợp và kiểm soát chi phí
+Khi đã bật Azure, game **không** dùng Azure cho mọi lần đọc. Azure chỉ được dùng cho:
+- bài kiểm tra đầu vào và trận Boss;
+- nhóm lỗi còn yếu (dưới 60 điểm);
+- khi bạn bấm **🔬 Chấm kỹ**;
+- trình duyệt không có nhận dạng giọng nói (iPhone Safari).
+
+Còn lại game dùng nhận dạng miễn phí của trình duyệt.
+
+Có hai lớp giới hạn:
+- **Lượt chấm Azure mỗi ngày** (mặc định 40, chỉnh trong Cài đặt): hết lượt thì game tự lùi về chấm bằng trình duyệt, hoặc tự đánh giá.
+- **Phía server**: `TOKEN_DAILY_LIMIT` (mặc định 100 token mỗi IP mỗi ngày).
+
 ## Thêm nội dung
 Nội dung được soạn trong `tools/lists.mjs`: từ, nghĩa, câu, bậc khó 1–3. Mô tả mỗi thế giới nằm trong `tools/meta.json`. Sau khi sửa, chạy:
 ```bash
@@ -86,8 +107,14 @@ src/engine/              logic thuần (test được bằng Node)
   srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc
   voices.js              chọn giọng vùng, tốc độ (nghe nhiều giọng)
+  events.js              một cửa cho mọi hành động: thống kê, kỷ lục, thời gian, nhiệm vụ, huy hiệu
+  quests.js, achievements.js   nhiệm vụ hằng ngày, 22 huy hiệu
+  modes.js               luật Tốc độ, Sinh tồn, Boss
+  scorer.js              chọn bộ chấm (trình duyệt / Azure / tự đánh giá), hạn mức
 src/ui/                  giao diện: màn hình, trình chơi, âm thanh, client Azure,
-                         recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ)
+                         recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
+                         modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
+                         share.js (thẻ chia sẻ)
 tools/                   soạn nội dung + sinh dữ liệu từ CMUdict (chỉ dùng khi phát triển)
 server.js                phục vụ game + /api/speech-token
 tests/unit, tests/e2e    kiểm thử
@@ -98,7 +125,8 @@ tests/unit, tests/e2e    kiểm thử
 npm install            # lần đầu
 npm test               # unit test (Node)
 npx playwright install chromium   # lần đầu
-npm run test:e2e       # E2E: micro/Azure giả lập, ôn tập (tua đồng hồ), ghi âm, khẩu hình, tiến bộ, offline, sao lưu
+npm run test:e2e       # E2E: micro/Azure giả lập, ôn tập (tua đồng hồ), ghi âm, khẩu hình, tiến bộ,
+                       #      nhiệm vụ, Tốc độ/Sinh tồn/Boss, chấm kết hợp, chia sẻ, offline, sao lưu
 ```
 GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
 
@@ -108,5 +136,6 @@ GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
   - `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`
   - `HOST=0.0.0.0`
   - `ALLOWED_ORIGIN=https://<tài-khoản>.github.io`
+  - (tùy chọn) `TOKEN_DAILY_LIMIT=100`
 
   Trong game, vào ⚙️ Cài đặt và đặt URL token server thành `https://<server-của-bạn>/api/speech-token`.
