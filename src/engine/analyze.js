@@ -38,7 +38,9 @@ const VOW = "aeiou";
 export function analyze(target, heard) {
   const t = norm(target), h = norm(heard);
   if (!t || !h || t === h) return null;
-  if (t.startsWith(h) && h.length >= 2) {
+  // "mouth" → "mout" không phải bỏ âm cuối "h": th/sh/ch là MỘT âm, đây là lỗi thay âm (TH → T) xử lý ở dưới
+  const splitsDigraph = t.length === h.length + 1 && t.endsWith("h") && /[tsc]$/.test(h);
+  if (t.startsWith(h) && h.length >= 2 && !splitsDigraph) {
     const lost = t.slice(h.length);
     if (/^(e?d)$/.test(lost)) return { key: "Bỏ đuôi -ed", msg: "Bạn bỏ mất đuôi -ed. Đọc rõ /t/, /d/ hoặc /ɪd/ ở cuối." };
     if (/^(e?s)$/.test(lost)) return { key: "Bỏ đuôi -s", msg: "Bạn bỏ mất đuôi -s. Giữ âm /s/, /z/ hoặc /ɪz/ ở cuối." };

@@ -46,7 +46,7 @@ test("dữ liệu hợp lệ: mọi thế giới đủ nội dung, đáp án n�
   for (const w of WORLDS) {
     assert.ok(w.words.length >= 6 && w.sentences.length >= 3, w.id);
     if (w.cat !== "mix") assert.ok(PRIORITY[w.cat] > 0, w.id);
-    for (const p of w.pairs || []) assert.equal(p.length, 4, `${w.id} pair ${p[0]}`);
+    for (const p of w.pairs || []) assert.equal(p.length, 5, `${w.id} pair ${p[0]}`);
     for (const [word, ans, kind] of w.sorts || []) assert.ok((kind === "ed" ? ["/t/", "/d/", "/ɪd/"] : ["/s/", "/z/", "/ɪz/"]).includes(ans), word);
     for (const [word, syl, idx] of w.stress || []) assert.ok(idx < syl.split("|").length && syl.replace(/\|/g, "").toLowerCase() === word.toLowerCase(), word);
     for (const k of ["listen", "sort", "stress"].filter((k) => k === firstKind(w))) assert.ok(stageItems(w, k).length >= 5, w.id);

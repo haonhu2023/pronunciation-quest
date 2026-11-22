@@ -1,6 +1,6 @@
 // Service worker: lưu sẵn toàn bộ game để chơi offline.
 // Khi đổi file, tăng VERSION để người chơi nhận bản mới.
-const VERSION = "pq-v3.0.0";
+const VERSION = "pq-v3.1.0";
 const PRECACHE = [
   "./", "index.html", "style.css", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",

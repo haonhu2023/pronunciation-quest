@@ -53,3 +53,10 @@ test("TH → T chọn /θ/ hay /ð/ theo phiên âm của từ", () => {
   assert.equal(phonesFromError("TH → T").target, "θ");
   assert.equal(phonesFromError("TH → D", "/θriː/").target, "θ");
 });
+test("bỏ âm cuối: vẽ đúng âm cuối của từ theo phiên âm", async () => {
+  const { lastPhone } = await import("../../src/engine/err-phone.js");
+  assert.deepEqual(["/maʊθ/", "/dɑːɡz/", "/tʃeɪndʒ/", "/ˈwɔːntɪd/", "/siː/"].map(lastPhone), ["θ", "z", "dʒ", "d", "i"]);
+  assert.equal(phonesFromError("Bỏ âm cuối", "/maʊθ/").target, "θ");
+  assert.equal(phonesFromError("Bỏ đuôi -s", "/dɑːɡz/").target, "z");
+  assert.equal(phonesFromError("Bỏ âm cuối").target, "t"); // không biết phiên âm thì dùng /t/
+});

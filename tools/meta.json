@@ -1,0 +1,104 @@
+{
+  "PRIORITY": {
+    "final": 1,
+    "ending": 0.95,
+    "cluster": 0.85,
+    "lrn": 0.8,
+    "stress": 0.8,
+    "sh": 0.75,
+    "vowel": 0.75,
+    "th": 0.6
+  },
+  "worlds": [
+    {
+      "id": "final",
+      "cat": "final",
+      "icon": "🔚",
+      "title": "Âm cuối bị nuốt",
+      "sounds": "/t/ /d/ /k/ /s/ /z/ /l/ /v/ cuối từ",
+      "level": "Cấp 1",
+      "evidence": "Lỗi được ghi nhận nhiều nhất ở người Việt. 91,3% người học trong một khảo sát tự nhận gặp khó với âm cuối. Trong một nghiên cứu, /l/ và /z/ cuối từ chỉ đọc đúng khoảng 25%.",
+      "tip": "Âm /p t k/ cuối của tiếng Việt bị 'nuốt' (không bật hơi). Trong tiếng Anh phải bật nhẹ âm cuối: seat có /t/ rõ, không phải 'see'. Với /s z v l/ cuối, giữ âm thêm nửa nhịp."
+    },
+    {
+      "id": "ending",
+      "cat": "ending",
+      "icon": "➕",
+      "title": "Đuôi -s và -ed",
+      "sounds": "-s: /s/ /z/ /ɪz/ · -ed: /t/ /d/ /ɪd/",
+      "level": "Cấp 1",
+      "evidence": "Một nghiên cứu thực nghiệm thấy người học đọc -ed thành /ɪd/ gần như mọi lúc và hay thêm /s/ thừa vào cuối từ. Bỏ đuôi -s/-ed thì mất nghĩa ngữ pháp (số nhiều, quá khứ).",
+      "tip": "-ed: /ɪd/ chỉ sau t, d (wanted, needed); /t/ sau âm vô thanh p, k, f, s, sh, ch (walked = 'wokt'); còn lại là /d/ (played). -s: /ɪz/ sau s, z, sh, ch, j (buses); /s/ sau p, t, k, f (cats); còn lại là /z/ (dogs)."
+    },
+    {
+      "id": "cluster",
+      "cat": "cluster",
+      "icon": "🧩",
+      "title": "Cụm phụ âm",
+      "sounds": "str · spr · sk · sts · nds · lt",
+      "level": "Cấp 2",
+      "evidence": "Tiếng Việt không có cụm phụ âm. Các nghiên cứu ở người học Việt ghi nhận hai kiểu lỗi: bỏ bớt phụ âm (desk → 'des') và chèn nguyên âm (sport → 'support'). Một khảo sát 150 sinh viên chuyên Anh cũng cho thấy lỗi âm vẫn là trở ngại chính.",
+      "tip": "Không chèn 'ơ' giữa các phụ âm: street là /striːt/ một âm tiết, không đọc 'xơ-tri-t'. Đọc chậm từng phụ âm rồi ghép nhanh dần: s-t-r → str."
+    },
+    {
+      "id": "lrn",
+      "cat": "lrn",
+      "icon": "🌀",
+      "title": "L – R – N",
+      "sounds": "/l/ · /r/ · /n/",
+      "level": "Cấp 2",
+      "evidence": "L–R là cặp có tải chức năng cao (rất nhiều cặp từ như light/right). Theo Deterding, thay /n/ cho /l/ và /l/ cho /r/ là những lỗi gây khó hiểu nhất. Người miền Bắc hay lẫn n/l, nhưng đây là quan sát trong giảng dạy, chưa có nghiên cứu xác nhận.",
+      "tip": "/l/: đầu lưỡi chạm chân răng trên, hơi thoát hai bên. /n/: cũng chạm chỗ đó nhưng hơi đi ra MŨI. /r/: cuộn lưỡi lên, KHÔNG chạm vòm miệng, môi hơi tròn, không rung như 'r' tiếng Việt."
+    },
+    {
+      "id": "sh",
+      "cat": "sh",
+      "icon": "🤫",
+      "title": "S – SH – Z – J",
+      "sounds": "/s/ /ʃ/ /z/ /tʃ/ /dʒ/",
+      "level": "Cấp 3",
+      "evidence": "Theo quan sát lớp học, /ʃ/ hay bị nghe thành /s/ (shoe → 'sue') hơn chiều ngược lại. Một nghiên cứu Việt Nam cũng xác nhận người học lẫn /ʃ/ với /s/. /z/ và /dʒ/ cuối từ thường bị bỏ hoặc đọc thành /s/.",
+      "tip": "/ʃ/ (she): chu môi ra trước, lưỡi lùi lại, hơi êm như suỵt. /s/ (see): môi bẹt, hơi sắc. /z/ = /s/ + rung cổ họng (đặt tay lên cổ để cảm nhận). /dʒ/ (job): bật như 'ch' nhưng có rung, không đọc thành 'z' hay 'd'."
+    },
+    {
+      "id": "vowel",
+      "cat": "vowel",
+      "icon": "🎵",
+      "title": "Nguyên âm dài – ngắn",
+      "sounds": "/ɪ/–/iː/ · /ʊ/–/uː/ · /æ/–/e/–/ʌ/",
+      "level": "Cấp 3",
+      "evidence": "Các nghiên cứu ghi nhận lỗi độ dài nguyên âm do thói quen tiếng mẹ đẻ. /iː/–/ɪ/ là cặp có tải chức năng cao. Theo Gao & Weinberger (2018), người nghe đánh giá lỗi nguyên âm là 'nặng giọng' hơn lỗi phụ âm.",
+      "tip": "Âm dài /iː/ /uː/: căng môi, kéo dài gấp đôi (sheep, pool). Âm ngắn /ɪ/ /ʊ/: thả lỏng, ngắn gọn, gần 'i' và 'ư' (ship, pull). /æ/ (cat): há miệng rộng, kéo khóe môi sang ngang. /e/ (bed): há vừa. /ʌ/ (cut): ngắn, giống 'ă'."
+    },
+    {
+      "id": "th",
+      "cat": "th",
+      "icon": "👅",
+      "title": "Âm TH",
+      "sounds": "/θ/ · /ð/",
+      "level": "Cấp 4",
+      "evidence": "Lỗi được nghiên cứu nhiều: người học thay TH bằng /t/, /d/ hoặc /s/, rõ nhất khi TH ở giữa hoặc cuối từ. Nguyên nhân gồm thói quen tiếng mẹ đẻ và sự ngại ngùng. Tuy vậy TH có tải chức năng thấp, nên game xếp nó sau các lỗi ảnh hưởng nhiều hơn tới việc người nghe hiểu.",
+      "tip": "Đặt đầu lưỡi nhẹ giữa hai hàm răng rồi thổi hơi. /θ/ (think) không rung, /ð/ (this) có rung. Đừng ngại thè lưỡi, người bản xứ đều làm vậy. Chữ 'th' trong tiếng Việt (thì, thơ) KHÔNG phải âm này."
+    },
+    {
+      "id": "stress",
+      "cat": "stress",
+      "icon": "📢",
+      "title": "Trọng âm từ",
+      "sounds": "Nhấn đúng âm tiết",
+      "level": "Cấp 4",
+      "evidence": "Tiếng Việt là ngôn ngữ đơn âm tiết, đọc theo nhịp âm tiết, nên gần như không có trọng âm từ. Nhiều nghiên cứu ghi nhận người Việt đặt sai trọng âm ở từ nhiều âm tiết. Các chuyên gia (Levis) khuyên luyện trọng âm và ngữ điệu song song với luyện âm.",
+      "tip": "Âm tiết có trọng âm đọc TO hơn, DÀI hơn, CAO hơn; các âm tiết còn lại đọc lướt, thường thành /ə/. PHO-to-graph nhưng pho-TO-gra-phy. Đừng đọc đều từng tiếng như tiếng Việt."
+    },
+    {
+      "id": "boss",
+      "cat": "mix",
+      "icon": "🏆",
+      "title": "Đấu trường Boss",
+      "sounds": "Tổng hợp mọi lỗi",
+      "level": "Cấp 5",
+      "evidence": "Màn tổng hợp: trộn tất cả các nhóm lỗi vào câu dài và tongue twister, giống tình huống nói thật.",
+      "tip": "Đọc chậm, rõ âm cuối trước rồi mới tăng tốc. Nhấn đúng trọng âm, nối âm tự nhiên."
+    }
+  ]
+}

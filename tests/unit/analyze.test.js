@@ -13,6 +13,7 @@ const CASES = [
   ["light", "night", "L → N"], ["right", "light", "R → L"], ["really", "leally", "R → L"], ["no", "low", "N → L"],
   ["very", "berry", "V → B"],
   ["sheep", "ship", "Nguyên âm dài → ngắn"], ["leave", "live", "Nguyên âm dài → ngắn"],
+  ["mouth", "mout", "TH → T"], ["bath", "bat", "TH → T"], ["wash", "was", "SH → S"], ["teach", "teas", "CH → SH"],
   ["wanted", "wanted", null], ["hello", "yellow", null]
 ];
 for (const [t, h, key] of CASES) {

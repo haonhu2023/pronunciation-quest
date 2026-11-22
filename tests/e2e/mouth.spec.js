@@ -13,10 +13,17 @@ test("đọc sai TH → bấm 'Xem khẩu hình' → thấy hình /θ/ (đúng) 
   const btn = page.locator(".mbtn").first();
   await expect(btn).toBeVisible();
   await btn.click();
-  const figs = page.locator(".mbox .mfig");
-  await expect(figs).toHaveCount(2);
-  await expect(figs.nth(0)).toContainText("Âm đúng /");
-  await expect(figs.nth(1)).toContainText("Bạn đang đọc /");
+  const figs = page.locator(".mbox .mfig").first().locator("xpath=..").locator(".mfig");
+  await expect(figs.first()).toContainText("Âm đúng /");
+  // Lỗi thay âm (TH → T) có thêm hình "Bạn đang đọc"; lỗi nuốt âm cuối chỉ có hình âm đúng
+  const diag = await page.locator(".diag").first().textContent();
+  if (/TH → [TDSFZ]/.test(diag)) {
+    await expect(figs).toHaveCount(2);
+    await expect(figs.nth(1)).toContainText("Bạn đang đọc /");
+  } else {
+    await expect(figs).toHaveCount(1);
+    await expect(figs.first()).toContainText(/Âm đúng \/(θ|ð)\//); // âm cuối thật của từ TH, không phải /t/
+  }
   await expect(figs.nth(0).locator("svg")).toBeVisible();
   await btn.click();
   await expect(page.locator(".mbox").first()).toBeHidden();

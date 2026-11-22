@@ -1,0 +1,284 @@
+// Nội dung luyện tập (soạn tay). IPA, đáp án -s/-ed và vị trí trọng âm do tools/build-data.mjs tính từ CMUdict.
+// Bậc khó (tier): 1 = dễ, quen thuộc · 2 = trung bình · 3 = khó (dài, ít gặp, cụm phụ âm nặng).
+//   pairs:     [từ A, từ B, tier]           cặp từ chỉ khác nhau đúng âm cần luyện
+//   words:     [từ, nghĩa, tier]
+//   sentences: [câu, nghĩa, tier]           ngữ cảnh học sinh, sinh viên
+//   sorts:     [từ, "ed" | "s", tier]       (chỉ thế giới Đuôi -s/-ed)
+//   stress:    [từ, "âm|tiết", nghĩa, tier] (chỉ thế giới Trọng âm)
+// Ghi đè cách đọc khi gói CMUdict (chỉ có cách đọc đầu tiên) chọn sai nghĩa hoặc sai trọng âm. Luôn ghi lý do.
+export const PRON_OVERRIDES = {
+  live: ["L IH1 V", "động từ 'sống' /lɪv/, không phải tính từ /laɪv/ (cặp live/leave)"],
+  close: ["K L OW1 Z", "động từ 'đóng' /kloʊz/ (cặp clothes/close), không phải tính từ 'gần' /kloʊs/"],
+  engineer: ["EH2 N JH AH0 N IH1 R", "trọng âm chính ở 'neer': en·gi·NEER"],
+  thirty: ["TH ER1 T IY0", "ghi /ˈθɜːrti/ như từ điển cho người học (CMUdict ghi âm t đọc lướt)"],
+  decided: ["D IH0 S AY1 D IH0 D", "bỏ trọng âm phụ lạ ở âm tiết đầu"],
+  important: ["IH0 M P AO1 R T AH0 N T", "bỏ trọng âm phụ lạ ở âm tiết đầu"],
+  instructions: ["IH0 N S T R AH1 K SH AH0 N Z", "bỏ trọng âm phụ lạ ở âm tiết đầu"],
+  particularly: ["P ER0 T IH1 K Y AH0 L ER0 L IY0", "/pərˈtɪkjələrli/ như từ điển cho người học"],
+  library: ["L AY1 B R EH2 R IY0", "âm cuối không nhấn /i/"],
+  lead: ["L IY1 D", "hiện tại /liːd/ (dẫn dắt), khớp với giọng mẫu đọc từ đơn lẻ; cặp lead/read"],
+  read: ["R IY1 D", "hiện tại /riːd/, khớp với giọng mẫu đọc từ đơn lẻ; cặp lead/read"]
+};
+export const LISTS = {
+  final: {
+    pairs: [
+      ["seat", "see", 1], ["meet", "me", 1], ["bike", "buy", 1], ["wife", "why", 1], ["plate", "play", 1], ["road", "row", 1],
+      ["feel", "fee", 1], ["note", "no", 1], ["need", "knee", 2], ["time", "tie", 2], ["size", "sigh", 2], ["move", "moo", 2],
+      ["keep", "key", 2], ["light", "lie", 2], ["made", "may", 2], ["late", "lay", 2], ["sheet", "she", 2], ["great", "gray", 2],
+      ["card", "car", 2], ["tool", "too", 3], ["goal", "go", 3], ["mile", "my", 3], ["phone", "foe", 3], ["rain", "ray", 3],
+      ["loan", "low", 3], ["bean", "bee", 3]
+    ],
+    words: [
+      ["seat", "chỗ ngồi", 1], ["bike", "xe đạp", 1], ["five", "số năm", 1], ["food", "thức ăn", 1], ["nice", "tốt, đẹp", 1],
+      ["job", "công việc", 1], ["cat", "con mèo", 1], ["book", "quyển sách", 1],
+      ["cheese", "phô mai", 2], ["school", "trường học", 2], ["life", "cuộc sống", 2], ["page", "trang sách", 2],
+      ["bus", "xe buýt", 2], ["girl", "cô gái", 2], ["help", "giúp đỡ", 2], ["road", "con đường", 2],
+      ["world", "thế giới", 3], ["music", "âm nhạc", 3], ["laugh", "cười", 3], ["people", "mọi người", 3],
+      ["table", "cái bàn", 3], ["change", "thay đổi", 3], ["smile", "nụ cười", 3], ["online", "trực tuyến", 3]
+    ],
+    sentences: [
+      ["I like that big black bike.", "Tôi thích chiếc xe đạp đen to đó.", 1],
+      ["Take a seat and have some food.", "Ngồi xuống và ăn chút gì đi.", 1],
+      ["Five kids feel good at school.", "Năm đứa trẻ thấy vui ở trường.", 1],
+      ["Can you help me with this book?", "Bạn giúp mình với quyển sách này được không?", 1],
+      ["My best friend has a new laptop.", "Bạn thân của mình có laptop mới.", 2],
+      ["Please send the link to the group chat.", "Gửi đường link vào nhóm chat giúp mình nhé.", 2],
+      ["We need to finish the test by nine.", "Chúng mình phải làm xong bài kiểm tra trước chín giờ.", 2],
+      ["I lost my phone at the bus stop last night.", "Tối qua mình làm mất điện thoại ở bến xe buýt.", 2],
+      ["The game was hard, but our team did well.", "Trận đấu khó nhưng đội mình chơi tốt.", 3],
+      ["Could you speak a bit more slowly, please?", "Bạn có thể nói chậm hơn một chút được không?", 3]
+    ]
+  },
+  ending: {
+    sorts: [
+      ["walked", "ed", 1], ["played", "ed", 1], ["wanted", "ed", 1], ["stopped", "ed", 1], ["cleaned", "ed", 1], ["needed", "ed", 1],
+      ["laughed", "ed", 2], ["lived", "ed", 2], ["watched", "ed", 2], ["started", "ed", 2], ["called", "ed", 2], ["missed", "ed", 2],
+      ["decided", "ed", 3], ["liked", "ed", 3], ["studied", "ed", 3], ["ended", "ed", 3],
+      ["cats", "s", 1], ["dogs", "s", 1], ["buses", "s", 1], ["books", "s", 1], ["eyes", "s", 1], ["maps", "s", 1],
+      ["watches", "s", 2], ["phones", "s", 2], ["classes", "s", 2], ["games", "s", 2], ["boxes", "s", 2], ["friends", "s", 2],
+      ["pages", "s", 3], ["months", "s", 3], ["clothes", "s", 3], ["changes", "s", 3]
+    ],
+    words: [
+      ["walked", "đã đi bộ", 1], ["played", "đã chơi", 1], ["wanted", "đã muốn", 1], ["cats", "những con mèo", 1],
+      ["dogs", "những con chó", 1], ["watches", "những chiếc đồng hồ", 1], ["missed", "đã lỡ", 1], ["lived", "đã sống", 1],
+      ["helped", "đã giúp", 2], ["finished", "đã hoàn thành", 2], ["decided", "đã quyết định", 2], ["studied", "đã học", 2],
+      ["classes", "các lớp học", 2], ["friends", "bạn bè", 2], ["games", "trò chơi", 2], ["books", "những quyển sách", 2],
+      ["laughed", "đã cười", 3], ["changed", "đã thay đổi", 3], ["answered", "đã trả lời", 3], ["practiced", "đã luyện tập", 3],
+      ["boxes", "những cái hộp", 3], ["chooses", "chọn (ngôi thứ ba)", 3], ["posted", "đã đăng", 3], ["washes", "rửa (ngôi thứ ba)", 3]
+    ],
+    sentences: [
+      ["She walked to the shops and bought two books.", "Cô ấy đi bộ tới cửa hàng và mua hai quyển sách.", 1],
+      ["We played games and watched films last night.", "Tối qua chúng mình chơi game và xem phim.", 1],
+      ["My parents cooked dinner and cleaned the kitchen.", "Bố mẹ mình nấu bữa tối và dọn bếp.", 1],
+      ["He needed new glasses because his eyes hurt.", "Anh ấy cần kính mới vì mắt bị đau.", 2],
+      ["I texted my friends and asked about the homework.", "Mình nhắn tin cho bạn bè hỏi về bài tập về nhà.", 2],
+      ["The students finished their projects on Tuesday.", "Các bạn học sinh làm xong dự án vào thứ Ba.", 2],
+      ["She posted three photos and got fifty likes.", "Cô ấy đăng ba tấm ảnh và được năm mươi lượt thích.", 2],
+      ["We waited for the buses for twenty minutes.", "Chúng mình đợi xe buýt hai mươi phút.", 3],
+      ["He practiced his speeches in front of his classmates.", "Anh ấy tập bài nói trước các bạn cùng lớp.", 3],
+      ["The teacher checked our answers and smiled.", "Cô giáo kiểm tra câu trả lời của chúng mình rồi mỉm cười.", 3]
+    ]
+  },
+  cluster: {
+    pairs: [
+      ["sport", "support", 1], ["play", "pay", 1], ["glass", "gas", 1], ["desk", "deck", 1], ["fast", "fat", 1], ["tree", "tea", 1],
+      ["grow", "go", 1], ["pray", "pay", 1], ["stop", "top", 1],
+      ["blow", "below", 2], ["friend", "fend", 2], ["flight", "fight", 2], ["stay", "say", 2], ["smile", "mile", 2], ["spot", "pot", 2],
+      ["snow", "no", 2], ["plane", "pain", 2], ["bread", "bed", 2], ["train", "rain", 2],
+      ["texts", "tests", 3], ["lamp", "lap", 3], ["milk", "mill", 3], ["belt", "bell", 3], ["film", "fill", 3], ["world", "word", 3], ["build", "bill", 3]
+    ],
+    words: [
+      ["street", "đường phố", 1], ["spring", "mùa xuân", 1], ["desk", "bàn học", 1], ["friend", "người bạn", 1],
+      ["green", "màu xanh lá", 1], ["stop", "dừng lại", 1], ["class", "lớp học", 1], ["play", "chơi", 1],
+      ["asked", "đã hỏi", 2], ["friends", "bạn bè", 2], ["world", "thế giới", 2], ["smart", "thông minh", 2],
+      ["flight", "chuyến bay", 2], ["strong", "khỏe, mạnh", 2], ["project", "dự án", 2], ["slides", "trang trình chiếu", 2],
+      ["texts", "tin nhắn", 3], ["months", "những tháng", 3], ["breakfast", "bữa sáng", 3], ["desks", "những cái bàn", 3],
+      ["scripts", "kịch bản", 3], ["abstract", "trừu tượng", 3], ["instructions", "hướng dẫn", 3], ["twelfth", "thứ mười hai", 3]
+    ],
+    sentences: [
+      ["Spring is the start of the school year.", "Mùa xuân là lúc bắt đầu năm học.", 1],
+      ["Stop playing and start your homework.", "Dừng chơi và bắt đầu làm bài tập đi.", 1],
+      ["The train stops at the next street.", "Tàu dừng ở con phố tiếp theo.", 1],
+      ["My friends asked for the best desk.", "Bạn mình xin chiếc bàn tốt nhất.", 2],
+      ["Please print the slides for the class presentation.", "In giúp mình các trang chiếu cho bài thuyết trình của lớp.", 2],
+      ["Strong students still ask simple questions.", "Học sinh giỏi vẫn hỏi những câu đơn giản.", 2],
+      ["The guests sat in the front row and clapped.", "Khách mời ngồi hàng đầu và vỗ tay.", 2],
+      ["She sent six texts before breakfast.", "Cô ấy gửi sáu tin nhắn trước bữa sáng.", 3],
+      ["I spent the first twelve months studying grammar.", "Mình dành mười hai tháng đầu tiên để học ngữ pháp.", 3],
+      ["We tested the script and fixed the bugs.", "Chúng mình chạy thử kịch bản và sửa lỗi.", 3]
+    ]
+  },
+  lrn: {
+    pairs: [
+      ["light", "right", 1], ["long", "wrong", 1], ["lead", "read", 1], ["night", "light", 1], ["know", "low", 1], ["fly", "fry", 1],
+      ["net", "let", 1], ["red", "led", 1],
+      ["collect", "correct", 2], ["rice", "lice", 2], ["grass", "glass", 2], ["road", "load", 2], ["rock", "lock", 2], ["play", "pray", 2],
+      ["lane", "rain", 2], ["lot", "not", 2],
+      ["line", "nine", 3], ["late", "rate", 3], ["alive", "arrive", 3], ["glow", "grow", 3], ["cloud", "crowd", 3], ["lamp", "ramp", 3],
+      ["lid", "rid", 3], ["low", "row", 3]
+    ],
+    words: [
+      ["light", "ánh sáng", 1], ["right", "đúng, bên phải", 1], ["night", "ban đêm", 1], ["red", "màu đỏ", 1],
+      ["no", "không", 1], ["rice", "cơm, gạo", 1], ["road", "con đường", 1], ["long", "dài", 1],
+      ["really", "thật sự", 2], ["library", "thư viện", 2], ["lunch", "bữa trưa", 2], ["river", "dòng sông", 2],
+      ["girl", "cô gái", 2], ["travel", "du lịch", 2], ["problem", "vấn đề", 2], ["early", "sớm", 2],
+      ["already", "đã rồi", 3], ["brilliant", "xuất sắc", 3], ["parallel", "song song", 3], ["relevant", "liên quan", 3],
+      ["regularly", "thường xuyên", 3], ["rarely", "hiếm khi", 3], ["rural", "nông thôn", 3], ["literally", "theo nghĩa đen", 3]
+    ],
+    sentences: [
+      ["Turn right at the light near the library.", "Rẽ phải ở đèn gần thư viện.", 1],
+      ["No one knows the long road at night.", "Không ai biết con đường dài vào ban đêm.", 1],
+      ["Please read the rules before you play.", "Đọc luật trước khi chơi nhé.", 1],
+      ["Let me know when the class is over.", "Báo mình biết khi nào lớp học xong nhé.", 1],
+      ["Larry really likes rice for lunch.", "Larry rất thích ăn cơm trưa.", 2],
+      ["I learned a lot from the online lesson.", "Mình học được nhiều từ bài học trực tuyến.", 2],
+      ["The library is closed on rainy holidays.", "Thư viện đóng cửa vào những ngày lễ mưa.", 2],
+      ["Red lorry, yellow lorry.", "Xe tải đỏ, xe tải vàng.", 3],
+      ["Her brother collects rare red rocks.", "Anh trai cô ấy sưu tầm những viên đá đỏ hiếm.", 3],
+      ["Really, I would rather relax in the living room.", "Thật ra mình muốn thư giãn ở phòng khách hơn.", 3]
+    ]
+  },
+  sh: {
+    pairs: [
+      ["ship", "sip", 1], ["she", "see", 1], ["shoe", "sue", 1], ["sheet", "seat", 1], ["sell", "shell", 1], ["sock", "shock", 1],
+      ["chair", "share", 1], ["bus", "buzz", 1],
+      ["save", "shave", 2], ["same", "shame", 2], ["watch", "wash", 2], ["cheap", "sheep", 2], ["choose", "shoes", 2], ["chin", "shin", 2],
+      ["joke", "choke", 2], ["rise", "rice", 2], ["cheap", "jeep", 2],
+      ["catch", "cash", 3], ["match", "mash", 3], ["ice", "eyes", 3], ["place", "plays", 3], ["price", "prize", 3], ["sink", "zinc", 3]
+    ],
+    words: [
+      ["she", "cô ấy", 1], ["fish", "con cá", 1], ["shop", "cửa hàng", 1], ["sure", "chắc chắn", 1],
+      ["zoo", "sở thú", 1], ["job", "công việc", 1], ["chair", "cái ghế", 1], ["wash", "rửa", 1],
+      ["station", "nhà ga", 2], ["music", "âm nhạc", 2], ["orange", "quả cam", 2], ["shower", "vòi sen", 2],
+      ["chicken", "con gà", 2], ["teacher", "giáo viên", 2], ["shoulder", "vai", 2], ["jacket", "áo khoác", 2],
+      ["vision", "tầm nhìn", 3], ["pleasure", "niềm vui", 3], ["machine", "máy móc", 3], ["special", "đặc biệt", 3],
+      ["suggestion", "gợi ý", 3], ["measure", "đo lường", 3], ["usually", "thường thường", 3], ["television", "ti vi", 3]
+    ],
+    sentences: [
+      ["Sure, the shop near the station is cheap.", "Chắc chắn rồi, cửa hàng gần ga rẻ lắm.", 1],
+      ["Which chair should I choose?", "Mình nên chọn cái ghế nào?", 1],
+      ["Please put the cheese on the dish.", "Đặt phô mai lên đĩa giúp mình.", 1],
+      ["Jim enjoys jazz music at the zoo.", "Jim thích nhạc jazz ở sở thú.", 2],
+      ["Wash your hands before you share the chips.", "Rửa tay trước khi chia khoai tây chiên nhé.", 2],
+      ["Show me the shoes you chose.", "Cho mình xem đôi giày bạn đã chọn.", 2],
+      ["The machine makes fresh orange juice.", "Cái máy làm nước cam tươi.", 2],
+      ["She sells seashells by the seashore.", "Cô ấy bán vỏ sò bên bờ biển.", 3],
+      ["I usually watch the show on my phone.", "Mình thường xem chương trình trên điện thoại.", 3],
+      ["Her special project is about ocean pollution.", "Dự án đặc biệt của cô ấy nói về ô nhiễm đại dương.", 3]
+    ]
+  },
+  vowel: {
+    pairs: [
+      ["ship", "sheep", 1], ["live", "leave", 1], ["sit", "seat", 1], ["full", "fool", 1], ["pull", "pool", 1], ["bad", "bed", 1],
+      ["cat", "cut", 1], ["man", "men", 1],
+      ["fit", "feet", 2], ["hit", "heat", 2], ["bit", "beat", 2], ["fill", "feel", 2], ["still", "steal", 2], ["cap", "cup", 2],
+      ["hat", "hut", 2], ["ran", "run", 2],
+      ["look", "Luke", 3], ["bag", "beg", 3], ["pan", "pen", 3], ["sat", "set", 3], ["cop", "cup", 3], ["cart", "cut", 3], ["dock", "duck", 3]
+    ],
+    words: [
+      ["sheep", "con cừu", 1], ["ship", "con tàu", 1], ["leave", "rời đi", 1], ["live", "sống", 1],
+      ["pool", "bể bơi", 1], ["bad", "tệ", 1], ["bed", "cái giường", 1], ["cup", "cái cốc", 1],
+      ["green", "màu xanh lá", 2], ["cheap", "rẻ", 2], ["chip", "con chip", 2], ["foot", "bàn chân", 2],
+      ["food", "thức ăn", 2], ["black", "màu đen", 2], ["must", "phải", 2], ["happy", "vui vẻ", 2],
+      ["cookie", "bánh quy", 3], ["sugar", "đường", 3], ["butter", "bơ", 3], ["magazine", "tạp chí", 3],
+      ["stomach", "dạ dày", 3], ["receive", "nhận", 3], ["cupboard", "tủ chén", 3], ["colleague", "đồng nghiệp", 3]
+    ],
+    sentences: [
+      ["The sheep is on the ship.", "Con cừu ở trên tàu.", 1],
+      ["Please sit in this seat.", "Mời ngồi vào chỗ này.", 1],
+      ["The bad man had a cup in bed.", "Gã xấu uống một cốc trên giường.", 1],
+      ["Put your foot in the pool.", "Thò chân xuống bể bơi đi.", 2],
+      ["Can you fill the cup with fresh milk?", "Bạn rót đầy cốc sữa tươi được không?", 2],
+      ["We sat on the black mat and ate jam.", "Chúng mình ngồi trên tấm thảm đen và ăn mứt.", 2],
+      ["He left his hat in the hut.", "Anh ấy để quên mũ trong túp lều.", 2],
+      ["Eat a little cookie with your tea.", "Ăn một chiếc bánh quy nhỏ với trà nhé.", 3],
+      ["I live here, but I leave at six.", "Mình sống ở đây nhưng sáu giờ mình đi.", 3],
+      ["Look at the full moon, Luke.", "Nhìn trăng tròn kìa, Luke.", 3]
+    ]
+  },
+  th: {
+    pairs: [
+      ["think", "sink", 1], ["three", "tree", 1], ["thin", "tin", 1], ["thank", "tank", 1], ["they", "day", 1], ["then", "den", 1],
+      ["mouth", "mouse", 1], ["bath", "bat", 1],
+      ["thick", "tick", 2], ["thought", "taught", 2], ["three", "free", 2], ["path", "pass", 2], ["faith", "face", 2], ["worth", "worse", 2],
+      ["those", "doze", 2], ["though", "dough", 2],
+      ["breathe", "breeze", 3], ["thumb", "sum", 3], ["tenth", "tense", 3], ["both", "boat", 3], ["math", "mat", 3], ["fourth", "fort", 3]
+    ],
+    words: [
+      ["think", "nghĩ", 1], ["three", "số ba", 1], ["thank", "cảm ơn", 1], ["this", "cái này", 1],
+      ["that", "cái đó", 1], ["they", "họ", 1], ["mouth", "cái miệng", 1], ["bath", "tắm", 1],
+      ["mother", "mẹ", 2], ["weather", "thời tiết", 2], ["birthday", "sinh nhật", 2], ["month", "tháng", 2],
+      ["thirty", "ba mươi", 2], ["together", "cùng nhau", 2], ["nothing", "không gì cả", 2], ["healthy", "khỏe mạnh", 2],
+      ["thousand", "nghìn", 3], ["Thursday", "thứ Năm", 3], ["breathe", "thở", 3], ["southern", "phía nam", 3],
+      ["athlete", "vận động viên", 3], ["mathematics", "toán học", 3], ["throughout", "suốt", 3], ["therefore", "vì vậy", 3]
+    ],
+    sentences: [
+      ["I think this is the third thing.", "Mình nghĩ đây là thứ thứ ba.", 1],
+      ["Thank you for these three gifts.", "Cảm ơn vì ba món quà này.", 1],
+      ["There is nothing in my mouth.", "Trong miệng mình không có gì cả.", 1],
+      ["My mother's birthday is this month.", "Sinh nhật mẹ mình vào tháng này.", 2],
+      ["Both of my brothers play together.", "Cả hai anh trai mình chơi cùng nhau.", 2],
+      ["The weather is better than the other day.", "Thời tiết đẹp hơn hôm trước.", 2],
+      ["This math test is worth thirty points.", "Bài kiểm tra toán này được ba mươi điểm.", 2],
+      ["They thought the theater was thirty minutes away.", "Họ nghĩ nhà hát cách đây ba mươi phút.", 3],
+      ["Three thin men breathe through their mouths.", "Ba người đàn ông gầy thở bằng miệng.", 3],
+      ["Thursday is the thirteenth, I think.", "Mình nghĩ thứ Năm là ngày mười ba.", 3]
+    ]
+  },
+  stress: {
+    stress: [
+      ["hotel", "ho|tel", "khách sạn", 1], ["banana", "ba|na|na", "quả chuối", 1], ["computer", "com|pu|ter", "máy tính", 1],
+      ["photograph", "pho|to|graph", "bức ảnh", 1], ["teacher", "tea|cher", "giáo viên", 1], ["begin", "be|gin", "bắt đầu", 1],
+      ["today", "to|day", "hôm nay", 1], ["visit", "vis|it", "thăm", 1],
+      ["photography", "pho|tog|ra|phy", "nhiếp ảnh", 2], ["engineer", "en|gi|neer", "kỹ sư", 2], ["develop", "de|vel|op", "phát triển", 2],
+      ["comfortable", "com|for|ta|ble", "thoải mái", 2], ["information", "in|for|ma|tion", "thông tin", 2], ["important", "im|por|tant", "quan trọng", 2],
+      ["decide", "de|cide", "quyết định", 2], ["museum", "mu|se|um", "bảo tàng", 2], ["volunteer", "vol|un|teer", "tình nguyện", 2],
+      ["education", "ed|u|ca|tion", "giáo dục", 2],
+      ["photographer", "pho|tog|ra|pher", "nhiếp ảnh gia", 3], ["economic", "ec|o|nom|ic", "thuộc kinh tế", 3],
+      ["technology", "tech|nol|o|gy", "công nghệ", 3], ["vocabulary", "vo|cab|u|lar|y", "từ vựng", 3],
+      ["pronunciation", "pro|nun|ci|a|tion", "phát âm", 3], ["university", "u|ni|ver|si|ty", "đại học", 3],
+      ["presentation", "pres|en|ta|tion", "bài thuyết trình", 3], ["communicate", "com|mu|ni|cate", "giao tiếp", 3]
+    ],
+    words: [
+      ["hotel", "khách sạn", 1], ["banana", "quả chuối", 1], ["computer", "máy tính", 1], ["teacher", "giáo viên", 1],
+      ["today", "hôm nay", 1], ["begin", "bắt đầu", 1], ["happy", "vui vẻ", 1], ["student", "học sinh", 1],
+      ["photography", "nhiếp ảnh", 2], ["engineer", "kỹ sư", 2], ["develop", "phát triển", 2], ["comfortable", "thoải mái", 2],
+      ["information", "thông tin", 2], ["important", "quan trọng", 2], ["museum", "bảo tàng", 2], ["education", "giáo dục", 2],
+      ["vocabulary", "từ vựng", 3], ["pronunciation", "phát âm", 3], ["university", "đại học", 3], ["technology", "công nghệ", 3],
+      ["economic", "thuộc kinh tế", 3], ["photographer", "nhiếp ảnh gia", 3], ["presentation", "bài thuyết trình", 3], ["communicate", "giao tiếp", 3]
+    ],
+    sentences: [
+      ["This computer is comfortable to use.", "Máy tính này dùng thoải mái.", 1],
+      ["Today we begin a new topic.", "Hôm nay chúng ta bắt đầu chủ đề mới.", 1],
+      ["The museum opens at ten tomorrow.", "Bảo tàng mở cửa lúc mười giờ ngày mai.", 1],
+      ["The engineer took a photograph of the hotel.", "Kỹ sư chụp ảnh khách sạn.", 2],
+      ["Vietnamese food is really interesting.", "Đồ ăn Việt rất thú vị.", 2],
+      ["My teacher gave us important information.", "Thầy giáo cho chúng mình thông tin quan trọng.", 2],
+      ["Technology is developing very fast.", "Công nghệ đang phát triển rất nhanh.", 3],
+      ["Her presentation on the economy was excellent.", "Bài thuyết trình về kinh tế của cô ấy rất xuất sắc.", 3],
+      ["I want to study photography at university.", "Mình muốn học nhiếp ảnh ở đại học.", 3],
+      ["Good pronunciation helps you communicate.", "Phát âm tốt giúp bạn giao tiếp.", 3]
+    ]
+  },
+  boss: {
+    pairs: [
+      ["thread", "shred", 2], ["clothes", "close", 2], ["thirty", "dirty", 2], ["walked", "walk", 2], ["sixth", "six", 3],
+      ["lice", "rice", 2], ["world", "word", 3], ["sheep", "cheap", 2], ["months", "mouths", 3], ["fifth", "fit", 3]
+    ],
+    words: [
+      ["clothes", "quần áo", 2], ["months", "những tháng", 2], ["strengths", "điểm mạnh", 3], ["rhythm", "nhịp điệu", 2],
+      ["particularly", "đặc biệt", 3], ["vegetables", "rau củ", 2], ["sixth", "thứ sáu", 3], ["thoroughly", "kỹ lưỡng", 3],
+      ["squirrel", "con sóc", 3], ["temperature", "nhiệt độ", 3], ["anxiety", "sự lo lắng", 3], ["twelfth", "thứ mười hai", 3]
+    ],
+    sentences: [
+      ["Peter Piper picked a peck of pickled peppers.", "Câu nói nhịu kinh điển.", 2],
+      ["She asked three friends to watch the sixth show.", "Cô ấy rủ ba người bạn xem buổi diễn thứ sáu.", 2],
+      ["The engineers walked through the streets last Thursday.", "Các kỹ sư đi bộ qua các con phố thứ Năm tuần trước.", 3],
+      ["How much wood would a woodchuck chuck?", "Câu nói nhịu về con sóc đất.", 2],
+      ["Six thick thistle sticks.", "Sáu cành cây kế dày.", 3],
+      ["Fresh fried fish, fish fresh fried.", "Cá chiên tươi, cá tươi chiên.", 3],
+      ["The thirty-three thieves thought that they thrilled the throne.", "Câu nói nhịu với âm TH.", 3],
+      ["Red leather, yellow leather.", "Da đỏ, da vàng.", 3]
+    ]
+  }
+};

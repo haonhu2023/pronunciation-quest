@@ -86,25 +86,37 @@ export function unlocked(i) {
 }
 
 // ---------- tạo danh sách câu hỏi ----------
-export function stageItems(w, kind) {
-  const it = (type, d) => ({ type, d, cat: w.cat, w: w.id });
-  if (kind === "listen") return shuffle(w.pairs).slice(0, 5).map((d) => it("listen", d));
-  if (kind === "sort") return shuffle(w.sorts).slice(0, 8).map((d) => it("sort", d));
-  if (kind === "stress") return shuffle(w.stress).slice(0, 6).map((d) => it("stress", d));
-  if (kind === "words") return shuffle(w.words).slice(0, 6).map((d) => it("word", d));
-  return w.sentences.map((d) => it("sent", d));
+// Bậc khó nằm ở cuối mỗi mục dữ liệu (mặc định 1)
+export const tierOf = (d) => (typeof d[d.length - 1] === "number" ? d[d.length - 1] : 1);
+// Bậc tối đa theo kỹ năng: < 50 điểm chỉ bậc 1; 50–79 tới bậc 2; ≥ 80 mọi bậc; chưa đo thì tới bậc 2
+export const maxTier = (skill) => (skill == null ? 2 : skill < 50 ? 1 : skill < 80 ? 2 : 3);
+// Lấy n mục ngẫu nhiên trong bậc cho phép; thiếu thì bù bằng bậc kế tiếp (dễ trước)
+export function pickByTier(arr, n, max) {
+  const ok = shuffle(arr.filter((d) => tierOf(d) <= max));
+  if (ok.length >= n) return ok.slice(0, n);
+  const rest = shuffle(arr.filter((d) => tierOf(d) > max)).sort((a, b) => tierOf(a) - tierOf(b));
+  return [...ok, ...rest].slice(0, n);
+}
+export const STAGE_SIZE = { listen: 5, sort: 8, stress: 6, words: 6, sent: 4 };
+export function stageItems(w, kind, max = maxTier(w.cat === "mix" ? 100 : S() && S().skill[w.cat])) {
+  const it = (type) => (d) => ({ type, d, cat: w.cat, w: w.id });
+  const src = { listen: w.pairs, sort: w.sorts, stress: w.stress, words: w.words, sent: w.sentences }[kind];
+  const type = { listen: "listen", sort: "sort", stress: "stress", words: "word", sent: "sent" }[kind];
+  return pickByTier(src, STAGE_SIZE[kind], max).map(it(type));
 }
 export function diagItems(canSpeak) {
   const out = [];
   for (const w of REAL) {
     const it = (type, d) => ({ type, d, cat: w.cat, w: w.id });
-    if (w.stress) { const [a, b] = shuffle(w.stress); out.push(it("stress", a), it("stress", b)); }
+    // Bài kiểm tra chỉ dùng bậc ≤ 2 để mọi người được đo trên cùng mức độ khó
+    const easy = (arr) => arr.filter((d) => tierOf(d) <= 2);
+    if (w.stress) { const [a, b] = shuffle(easy(w.stress)); out.push(it("stress", a), it("stress", b)); }
     else if (w.sorts) {
-      out.push(it("sort", pick(w.sorts.filter((s) => s[2] === "ed" && s[1] !== "/ɪd/"))));
-      out.push(canSpeak ? it("word", pick(w.words)) : it("sort", pick(w.sorts.filter((s) => s[2] === "s"))));
+      out.push(it("sort", pick(easy(w.sorts).filter((s) => s[2] === "ed" && s[1] !== "/ɪd/"))));
+      out.push(canSpeak ? it("word", pick(easy(w.words))) : it("sort", pick(easy(w.sorts).filter((s) => s[2] === "s"))));
     } else {
-      const [a, b] = shuffle(w.pairs);
-      out.push(it("listen", a), canSpeak ? it("word", pick(w.words)) : it("listen", b));
+      const [a, b] = shuffle(easy(w.pairs));
+      out.push(it("listen", a), canSpeak ? it("word", pick(easy(w.words))) : it("listen", b));
     }
   }
   return shuffle(out);

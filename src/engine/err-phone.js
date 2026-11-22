@@ -13,8 +13,16 @@ const BY_KEY = {
 export const TEXT_ONLY = new Set(["Thêm /s/ thừa", "-ed đọc thành /ɪd/", "Chèn nguyên âm vào cụm", "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều"]);
 
 // ipa: phiên âm của từ đang đọc (nếu biết), để chọn đúng biến thể, ví dụ "this" là /ð/ chứ không phải /θ/
+// Âm cuối của một phiên âm IPA, ví dụ /maʊθ/ → θ, /dɑːɡz/ → z, /tʃeɪndʒ/ → dʒ
+export function lastPhone(ipa) {
+  const m = ipa.replace(/[\/ˈˌ]/g, "").match(/(tʃ|dʒ|[^ː])ː?$/);
+  return m ? m[1] : null;
+}
+const FINAL_KEYS = new Set(["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s"]);
 export function phonesFromError(key, ipa = "") {
   if (!key) return null;
+  // Bỏ âm cuối: vẽ đúng âm cuối của từ đang đọc (nếu biết phiên âm)
+  if (FINAL_KEYS.has(key) && ipa && lastPhone(ipa)) return { target: lastPhone(ipa), produced: null };
   if (BY_KEY[key]) {
     let [target, produced] = BY_KEY[key];
     const swap = { "θ": "ð", "ð": "θ" }[target];

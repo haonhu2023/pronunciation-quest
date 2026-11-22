@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+// Sinh src/data/worlds.js từ tools/meta.json (mô tả thế giới) + tools/lists.mjs (nội dung soạn tay),
+// điền IPA / đáp án -s,-ed / vị trí trọng âm từ CMUdict.  Chạy:  npm run build:data
+// build() cũng được test dùng để bảo đảm file sinh ra luôn khớp nguồn và nội dung hợp lệ.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { LISTS } from "./lists.mjs";
+import { ipaOf, stressInfo, endingOf, sentenceWords, known } from "./cmu-ipa.js";
+
+const META = JSON.parse(fs.readFileSync(new URL("./meta.json", import.meta.url), "utf8"));
+export const OUT = new URL("../src/data/worlds.js", import.meta.url);
+// Tên riêng trong câu, không cần có trong từ điển
+const NAMES = new Set(["larry", "jim", "luke", "peter", "piper"]);
+
+export function build() {
+  const problems = [];
+  const need = (w, where) => { const ipa = ipaOf(w); if (!ipa) problems.push(`${where}: "${w}" không có trong CMUdict`); return ipa || "//"; };
+  const dup = (arr, key, where) => { const seen = new Set(); for (const x of arr) { const k = key(x); if (seen.has(k)) problems.push(`${where}: trùng "${k}"`); seen.add(k); } };
+  const worlds = META.worlds.map((m) => {
+    const L = LISTS[m.id];
+    if (!L) { problems.push(`thiếu nội dung cho thế giới ${m.id}`); return m; }
+    const w = { ...m };
+    const where = (k) => `${m.id}.${k}`;
+    if (L.pairs) {
+      dup(L.pairs, (p) => `${p[0]}|${p[1]}`, where("pairs"));
+      w.pairs = L.pairs.map(([a, b, tier]) => {
+        const ia = need(a, where("pairs")), ib = need(b, where("pairs"));
+        if (ia === ib) problems.push(`${where("pairs")}: "${a}" và "${b}" đọc giống hệt nhau ${ia}`);
+        return [a, b, ia, ib, tier];
+      });
+    }
+    if (L.sorts) {
+      dup(L.sorts, (s) => s[0], where("sorts"));
+      w.sorts = L.sorts.map(([word, kind, tier]) => {
+        const ans = endingOf(word, kind);
+        if (!ans) problems.push(`${where("sorts")}: không xác định được đuôi -${kind} của "${word}"`);
+        return [word, ans, kind, tier];
+      });
+    }
+    if (L.stress) {
+      dup(L.stress, (s) => s[0], where("stress"));
+      w.stress = L.stress.map(([word, syl, vi, tier]) => {
+        const st = stressInfo(word);
+        const parts = syl.split("|");
+        if (!st) problems.push(`${where("stress")}: "${word}" không có trong CMUdict`);
+        else if (st.syllables !== parts.length) problems.push(`${where("stress")}: "${word}" có ${st.syllables} âm tiết theo CMUdict, nhưng tách thành ${parts.length} (${syl})`);
+        if (parts.join("").toLowerCase() !== word.toLowerCase()) problems.push(`${where("stress")}: tách âm tiết "${syl}" không khớp chữ "${word}"`);
+        return [word, syl, st ? st.primary : 0, vi, tier];
+      });
+    }
+    dup(L.words, (x) => x[0], where("words"));
+    w.words = L.words.map(([word, vi, tier]) => [word, need(word, where("words")), vi, tier]);
+    dup(L.sentences, (x) => x[0], where("sentences"));
+    w.sentences = L.sentences.map(([s, vi, tier]) => {
+      for (const t of sentenceWords(s)) if (!known(t) && !NAMES.has(t)) problems.push(`${where("sentences")}: "${t}" trong "${s}" không có trong CMUdict`);
+      return [s, vi, tier];
+    });
+    return w;
+  });
+  const code = `// TỆP SINH TỰ ĐỘNG – đừng sửa tay. Sửa tools/lists.mjs hoặc tools/meta.json rồi chạy: npm run build:data
+// IPA, đáp án đuôi -s/-ed và vị trí trọng âm lấy từ CMUdict (tools/cmu-ipa.js).
+// pairs: [từ A, từ B, IPA A, IPA B, bậc] · words: [từ, IPA, nghĩa, bậc] · sentences: [câu, nghĩa, bậc]
+// sorts: [từ, đáp án, "ed"|"s", bậc] · stress: [từ, "âm|tiết", vị trí trọng âm (0-based), nghĩa, bậc]
+
+// Trọng số ưu tiên: mức ảnh hưởng tới độ dễ hiểu (tải chức năng + mức bằng chứng)
+export const PRIORITY = ${JSON.stringify(META.PRIORITY)};
+
+export const WORLDS = ${JSON.stringify(worlds, null, 1)};
+`;
+  return { code, problems, worlds };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const { code, problems } = build();
+  if (problems.length) { console.error("Có vấn đề trong nội dung:\n- " + problems.join("\n- ")); process.exit(1); }
+  fs.writeFileSync(OUT, code);
+  console.log(`Đã ghi ${fileURLToPath(OUT)}`);
+}
