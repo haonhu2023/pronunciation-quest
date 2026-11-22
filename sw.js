@@ -2,11 +2,11 @@
 // Khi đổi file, tăng VERSION để người chơi nhận bản mới.
 const VERSION = "pq-v3.3.0";
 const PRECACHE = [
-  "./", "index.html", "guide.html", "style.css", "manifest.webmanifest",
+  "./", "index.html", "guide.html", "pilot.html", "style.css", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
   "src/main.js", "src/data/worlds.js",
-  "src/engine/util.js", "src/engine/analyze.js", "src/engine/scoring.js", "src/engine/game.js", "src/engine/storage.js", "src/engine/azure-interpret.js", "src/engine/srs.js", "src/engine/err-phone.js", "src/engine/voices.js", "src/engine/quests.js", "src/engine/achievements.js", "src/engine/events.js", "src/engine/modes.js", "src/engine/scorer.js", "src/engine/pilot.js", "src/engine/zip.js",
-  "src/ui/dom.js", "src/ui/audio.js", "src/ui/azure-client.js", "src/ui/play.js", "src/ui/screens.js", "src/ui/recorder.js", "src/ui/mouth.js", "src/ui/charts.js", "src/ui/rewards.js", "src/ui/modes.js", "src/ui/fx.js", "src/ui/share.js", "src/ui/onboarding.js", "src/ui/install.js", "src/ui/pilot-ui.js"
+  "src/engine/util.js", "src/engine/analyze.js", "src/engine/scoring.js", "src/engine/game.js", "src/engine/storage.js", "src/engine/azure-interpret.js", "src/engine/srs.js", "src/engine/err-phone.js", "src/engine/voices.js", "src/engine/quests.js", "src/engine/achievements.js", "src/engine/events.js", "src/engine/modes.js", "src/engine/scorer.js", "src/engine/pilot.js", "src/engine/zip.js", "src/engine/cohort.js",
+  "src/ui/dom.js", "src/ui/audio.js", "src/ui/azure-client.js", "src/ui/play.js", "src/ui/screens.js", "src/ui/recorder.js", "src/ui/mouth.js", "src/ui/charts.js", "src/ui/rewards.js", "src/ui/modes.js", "src/ui/fx.js", "src/ui/share.js", "src/ui/onboarding.js", "src/ui/install.js", "src/ui/pilot-ui.js", "src/pilot/app.js"
 ];
 
 self.addEventListener("install", (e) => {

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tổng hợp thí điểm – Pronunciation Quest</title>
+<meta name="description" content="Bảng tổng hợp thí điểm cho giáo viên: giữ chân, thời gian luyện, điểm trước/sau, độ khớp máy chấm với người nghe">
+<meta name="theme-color" content="#1e293b">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script>
+try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings || {}, r = document.documentElement;
+  if (st.theme === "light" || st.theme === "dark") r.dataset.theme = st.theme;
+  if (st.text === "large") r.dataset.text = "large"; } catch (e) {}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><h1>🧪 Tổng hợp thí điểm</h1><a class="btn" href="guide.html#thi-diem" style="background:var(--card2);color:var(--text);text-decoration:none">Hướng dẫn</a></header>
+<main id="pilot-app" class="pl">
+  <div class="card">
+    <h2>📂 Thêm file của học sinh</h2>
+    <p class="sub">Kéo thả hoặc chọn nhiều file cùng lúc: <b>báo cáo thí điểm</b> (pq-baocao-….json) và <b>bài đọc</b> (pq-baidoc-….zip). Mọi xử lý diễn ra trên máy này, không gửi dữ liệu đi đâu.</p>
+    <label class="drop" id="drop" for="files"><span>⬇️ Thả file vào đây hoặc bấm để chọn</span>
+      <input type="file" id="files" multiple accept=".json,.zip,application/json,application/zip"></label>
+    <div class="heard" id="loadmsg" aria-live="polite" style="text-align:left"></div>
+  </div>
+  <div id="cohort"></div>
+  <div id="rating"></div>
+</main>
+<script type="module" src="src/pilot/app.js"></script>
+</body>
+</html>

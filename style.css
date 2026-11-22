@@ -172,3 +172,30 @@ details.tbl summary{cursor:pointer;color:var(--pri);font-weight:600}
 .guide a,.toc a{color:var(--pri)}
 .toc{margin:0 0 12px;font-size:14px}
 .top a.btn{padding:8px 14px}
+/* Bảng thí điểm (pilot.html) – màu biểu đồ lấy từ bảng màu đã kiểm định: cam = trước, xanh = sau */
+:root{--pre:#d95926;--post:#3987e5}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--pre:#eb6834;--post:#2a78d6}}
+:root[data-theme="light"]{--pre:#eb6834;--post:#2a78d6}
+.pl{max-width:900px}
+.drop{display:block;border:2px dashed var(--card2);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--text)}
+.drop.over{border-color:var(--pri);background:var(--card2)}
+.drop input{display:block;margin:10px auto 0;color:var(--mut)}
+.pl-chart{display:block;max-width:100%;height:auto}
+.pl-grid{stroke:var(--card2);stroke-width:1}
+.pl-tick,.pl-val{font:12px system-ui,sans-serif;fill:var(--mut)}
+.pl-lab{font:13px system-ui,sans-serif;fill:var(--text)}
+.pl-conn{stroke:var(--mut);stroke-width:2}
+.pl-pre{fill:var(--pre);stroke:var(--card);stroke-width:2}
+.pl-post{fill:var(--post);stroke:var(--card);stroke-width:2}
+.pl-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text);margin-bottom:4px}
+.pl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pl-dot.pl-pre{background:var(--pre)}.pl-dot.pl-post{background:var(--post)}
+.rate{border-bottom:1px solid var(--card2);padding:10px 0}
+.rate audio{width:100%;margin:6px 0;height:36px}
+.scale{display:flex;gap:4px;flex-wrap:wrap}
+.scale label{margin:0}
+.scale input{position:absolute;opacity:0}
+.scale span{display:inline-block;min-width:34px;padding:6px 0;text-align:center;border-radius:8px;background:var(--card2);color:var(--text);font-weight:700;cursor:pointer}
+.scale input:checked+span{background:var(--pri);color:var(--on-pri)}
+.scale input:focus-visible+span{outline:3px solid var(--pri);outline-offset:2px}
+.htbl tr.best td{font-weight:700;color:var(--ok)}

@@ -33,7 +33,8 @@ test("thí điểm: tham gia bằng mã (không tên), xuất báo cáo ẩn dan
   await page.locator('nav button[data-go="set"]').click();
   const [d1] = await Promise.all([page.waitForEvent("download"), page.locator("#pexp").click()]);
   expect(d1.suggestedFilename()).toMatch(/^pq-baocao-L10A-07-\d{4}-\d\d-\d\d\.json$/);
-  const rep = JSON.parse(fs.readFileSync(await save(page, d1), "utf8"));
+  const repFile = await save(page, d1);
+  const rep = JSON.parse(fs.readFileSync(repFile, "utf8"));
   expect(rep.kind).toBe("pq-pilot-report");
   expect(rep.daylog[0].answers).toBe(1);
   expect(rep.settings).toBeUndefined();
@@ -52,7 +53,8 @@ test("thí điểm: tham gia bằng mã (không tên), xuất báo cáo ẩn dan
   }
   await expect(page.locator("h2")).toHaveText("✅ Xong bài đọc!");
   const [d2] = await Promise.all([page.waitForEvent("download"), page.locator("#dl").click()]);
-  const files = readZip(fs.readFileSync(await save(page, d2)));
+  const zipFile = await save(page, d2);
+  const files = readZip(fs.readFileSync(zipFile));
   const man = JSON.parse(textOf(files.find((f) => f.name === "manifest.json").data));
   expect(man.kind).toBe("pq-pilot-audio");
   expect(man.code).toBe("L10A-07");
@@ -64,4 +66,12 @@ test("thí điểm: tham gia bằng mã (không tên), xuất báo cáo ẩn dan
     expect(Buffer.from(data.subarray(0, 4)).toString("hex")).toBe("1a45dfa3");
     expect(data.length).toBeGreaterThan(200);
   }
+
+  // Vòng đầy đủ: giáo viên mở pilot.html và nạp đúng 2 file học sinh vừa xuất
+  await page.goto("/pilot.html");
+  await page.locator("#files").setInputFiles([repFile, zipFile]);
+  await expect(page.locator("#loadmsg")).toContainText("Đang có 1 báo cáo, 1 bài đọc");
+  await expect(page.locator("#cohort h2")).toContainText("1 người");
+  await expect(page.locator(".rate")).toHaveCount(10);
+  await expect(page.locator(".rate audio").first()).toHaveAttribute("src", /^blob:/);
 });
