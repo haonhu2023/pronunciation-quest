@@ -1,20 +1,33 @@
 # Pronunciation Quest
 
-Game luyện phát âm tiếng Anh cho người Việt: tập trung vào các âm hay phát sai.
+Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 ## Chạy
-Mở `index.html` bằng **Chrome hoặc Edge** (nhận dạng giọng nói cần các trình duyệt này; cho phép micro khi được hỏi).
-Trình duyệt khác vẫn chơi được, nhưng phần đọc chuyển sang chế độ tự đánh giá.
-Có thể phục vụ qua HTTP: `python3 -m http.server -d pronunciation-quest 8000`.
+Mở `index.html` bằng **Chrome hoặc Edge** (cần hai trình duyệt này để nhận dạng giọng nói; cho phép micro khi được hỏi).
+Trình duyệt khác vẫn chơi được: bài kiểm tra chỉ dùng câu nghe, phần đọc chuyển sang tự đánh giá.
+Hoặc chạy qua HTTP: `python3 -m http.server -d pronunciation-quest 8000`.
 
-## Cấu trúc game
-7 thế giới theo cấp độ: TH → R/L → SH/CH/S → V/W/Z/J → nguyên âm → âm cuối → Boss.
-Mỗi thế giới có 3 thử thách (Nghe & phân biệt, Đọc từ, Đọc câu), chấm 0–3 sao.
-Qua cả 3 thử thách (≥1 sao) thì mở thế giới kế tiếp. Có XP, cấp bậc, chuỗi ngày luyện (lưu trong localStorage).
+## Cách hoạt động
+1. **Kiểm tra đầu vào** (16 câu, ~4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc.
+2. **Hồ sơ phát âm**: điểm từng nhóm, và các lỗi máy phát hiện nhiều nhất (bỏ âm cuối, bỏ đuôi -ed, TH→T, SH→S, L→N, chèn nguyên âm…).
+3. **Lộ trình cá nhân**: 3 thế giới ưu tiên = (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu. Các thế giới này được mở khóa ngay.
+4. **Luyện điểm yếu**: 8 câu trộn từ 2 nhóm yếu nhất.
 
-## Thêm nội dung
-Sửa `data.js`: mỗi thế giới có `pairs` (cặp từ tối thiểu), `words`, `sentences`.
+## Cấp độ (thứ tự theo mức ảnh hưởng + bằng chứng)
+| Cấp | Thế giới | Thử thách 1 |
+|---|---|---|
+| 1 | Âm cuối bị nuốt · Đuôi -s/-ed | Nghe phân biệt · Phân loại đuôi /t d ɪd/, /s z ɪz/ |
+| 2 | Cụm phụ âm · L–R–N | Nghe phân biệt |
+| 3 | S–SH–Z–J · Nguyên âm dài/ngắn | Nghe phân biệt |
+| 4 | Âm TH · Trọng âm từ | Nghe phân biệt · Tìm âm tiết nhấn |
+| 5 | Đấu trường Boss | Tổng hợp |
+
+Mỗi thế giới có 3 thử thách (nhận biết → đọc từ → đọc câu), chấm 0–3 sao. Có XP, cấp bậc và chuỗi ngày luyện, lưu trong localStorage.
 
 ## Giới hạn
-Chấm điểm dựa vào việc nhận dạng giọng nói của trình duyệt (so khớp từ nghe được với từ đích),
-không phân tích từng âm vị. Phù hợp để luyện và phát hiện lỗi rõ, chưa thay thế giáo viên.
+Chấm điểm dựa trên nhận dạng giọng nói của trình duyệt: máy so từ nó nghe được với từ đích rồi suy ra loại lỗi.
+Cách này không phân tích âm vị trực tiếp, nên bắt tốt lỗi làm đổi từ (seat → see, think → sink) nhưng bỏ sót lỗi tinh tế.
+Để chấm từng âm vị, cần tích hợp dịch vụ chuyên dụng (ví dụ Azure Pronunciation Assessment).
+
+## Thêm nội dung
+Sửa `data.js`. Trọng số ưu tiên nằm trong `PRIORITY`.
