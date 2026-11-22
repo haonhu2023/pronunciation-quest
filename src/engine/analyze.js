@@ -44,7 +44,7 @@ export function analyze(target, heard) {
     const lost = t.slice(h.length);
     if (/^(e?d)$/.test(lost)) return { key: "Bỏ đuôi -ed", msg: "Bạn bỏ mất đuôi -ed. Đọc rõ /t/, /d/ hoặc /ɪd/ ở cuối." };
     if (/^(e?s)$/.test(lost)) return { key: "Bỏ đuôi -s", msg: "Bạn bỏ mất đuôi -s. Giữ âm /s/, /z/ hoặc /ɪz/ ở cuối." };
-    return { key: "Bỏ âm cuối", msg: `Bạn bỏ mất âm cuối “${lost}”. Bật nhẹ hoặc giữ âm cuối thật rõ.` };
+    return { key: "Bỏ âm cuối", msg: `Bạn bỏ mất âm cuối “${lost}”. Bật nhẹ hoặc giữ âm cuối thật rõ.`, lost };
   }
   if (h === t + "s" || h === t + "es") return { key: "Thêm /s/ thừa", msg: "Bạn thêm âm /s/ thừa ở cuối từ." };
   if (/ed$/.test(t) && (h === t.slice(0, -2) + "id" || h === t.slice(0, -1) + "id" || h === t.slice(0, -2) + "ead"))
@@ -77,7 +77,7 @@ export function analyze(target, heard) {
   const m = base.match(/[^aeiouy]+$/);
   const stem = m ? base.slice(0, -m[0].length) : "";
   if (m && stem && h.length < t.length && lev(stem, h) <= (h.length >= 3 ? 2 : 1))
-    return { key: "Bỏ âm cuối", msg: `Có vẻ bạn bỏ mất âm cuối “${m[0]}” (máy nghe thành “${h}”). Bật nhẹ hoặc giữ âm cuối thật rõ.` };
+    return { key: "Bỏ âm cuối", msg: `Có vẻ bạn bỏ mất âm cuối “${m[0]}” (máy nghe thành “${h}”). Bật nhẹ hoặc giữ âm cuối thật rõ.`, lost: m[0] };
   if (h.length > t.length && groups(h) > groups(t) && lev(h, t) <= 2) return epen;
   return null;
 }

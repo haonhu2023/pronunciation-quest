@@ -33,3 +33,14 @@ export function mockAzureSDK() {
     CancellationDetails: { fromResult: () => ({ errorDetails: "" }) }
   };
 }
+// Micro giả đọc hoàn hảo (trả đúng chữ đang hiện) hoặc đọc sai hoàn toàn
+export function mockPerfectSR() {
+  window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { const el = document.querySelector(".bigword,.sent"); setTimeout(() => this.onresult({ results: [[{ transcript: el ? el.textContent : "" }]] }), 30); }
+  };
+}
+export function mockGarbageSR() {
+  window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { setTimeout(() => this.onresult({ results: [[{ transcript: "banana pancake" }]] }), 30); }
+  };
+}

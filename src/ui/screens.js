@@ -10,7 +10,8 @@ import { SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast, header, nav } from "./dom.js";
 import { play } from "./play.js";
 import { track, streak } from "./rewards.js";
-import { speedMode, survivalMode } from "./modes.js";
+import { speedMode, survivalMode, bossBattle } from "./modes.js";
+import { BOSSES } from "../engine/modes.js";
 import { ensureQuests } from "../engine/quests.js";
 import { dayProgress, setting, DEFAULT_SETTINGS } from "../engine/events.js";
 import { BADGES } from "../engine/achievements.js";
@@ -78,6 +79,11 @@ export function worldScreen(i) {
       <div class="sub mnote">Sơ đồ đơn giản hóa: vòng vàng = chỗ lưỡi/môi chạm, mũi tên = đường hơi, sóng xanh = rung cổ họng.</div></div>` : ""}` +
     stagesOf(w).map((k) => { const s = stageInfo(k); return `<div class="card stage"><div><b>${s.icon} ${s.name}</b><br><small class="sub">${s.desc}</small></div>
       <div style="text-align:right"><div class="stars">${starStr(stars(w.id, k))}</div><button data-s="${k}">Chơi</button></div></div>`; }).join("");
+  const B = BOSSES[w.cat], beaten = store.save.boss[w.id], ready = complete(w);
+  app().insertAdjacentHTML("beforeend", `<div class="card stage bosscard ${ready ? "" : "locked"}"><div><b>⚔️ Boss: ${B.icon} ${B.name}</b><br>
+    <small class="sub">${ready ? (beaten ? `Đã hạ ngày ${beaten.split("-").reverse().slice(0, 2).join("/")} · đánh lại để luyện thêm` : "Đọc câu để hạ boss. Thắng lần đầu +100 XP") : "Qua cả 3 màn (≥ 1 sao) để gặp boss"}</small></div>
+    <div style="text-align:right">${beaten ? "🏆" : ""}<button id="boss" ${ready ? "" : "disabled"}>${ready ? "Đánh" : "🔒"}</button></div></div>`);
+  if (ready) $("#boss").onclick = () => bossBattle(w, () => worldScreen(i));
   $("#bk").onclick = home;
   app().querySelectorAll("button[data-s]").forEach((b) => (b.onclick = () => startStage(i, b.dataset.s)));
 }

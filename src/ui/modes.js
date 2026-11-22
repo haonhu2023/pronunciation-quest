@@ -1,7 +1,8 @@
 // Chế độ chơi nhanh: ⚡ Tốc độ (60 giây, combo) và ❤️ Sinh tồn (3 mạng, khó dần).
 import { esc, shuffle } from "../engine/util.js";
 import { store, CAT_NAME } from "../engine/game.js";
-import { SPEED_SECS, comboMult, speedPool, SURVIVAL_LIVES, survivalTier, survivalItem } from "../engine/modes.js";
+import { SPEED_SECS, comboMult, speedPool, SURVIVAL_LIVES, survivalTier, survivalItem,
+  BOSSES, BOSS_HP, BOSS_SHIELDS, SHIELD_BREAK, bossHit, bossSentences, bossTurn } from "../engine/modes.js";
 import { persist } from "../engine/storage.js";
 import { speakVaried, synth } from "./audio.js";
 import { $, app, nav } from "./dom.js";
@@ -101,5 +102,47 @@ export function survivalMode(onExit) {
       <p class="sub">+${xp} XP</p>
       <div class="row"><button class="ghost" id="again">🔁 Chơi lại</button><button id="back">Về bản đồ</button></div></div>`;
     $("#again").onclick = () => survivalMode(onExit); $("#back").onclick = onExit;
+  }
+}
+
+// ---------- ⚔️ Boss ----------
+// Đọc câu để gây sát thương; dưới 60 điểm mất 1 khiên. Trận boss dùng Azure để chấm nếu có (xem bộ chấm kết hợp).
+export function bossBattle(w, onExit) {
+  nav("home");
+  setMode("boss");
+  const B = BOSSES[w.cat];
+  const list = bossSentences(w);
+  let k = 0, state = { hp: BOSS_HP, shields: BOSS_SHIELDS }, shownAt = 0, lastHit = null;
+  const show = () => {
+    const item = list[k++ % list.length];
+    const pct = (state.hp / BOSS_HP) * 100;
+    app().innerHTML = `<button class="back" id="bk">✕ Bỏ chạy</button>
+      <div class="card bossbox"><div class="bossface ${lastHit ? "hit" : ""}">${B.icon}</div>
+        <div class="bossname">${B.name}</div>
+        <div class="hp"><i style="width:${pct}%"></i></div>
+        <div class="srow"><small class="sub">${k === 1 ? `“${esc(B.taunt)}”` : lastHit != null ? `💥 Gây ${lastHit} sát thương!` : ""}</small>
+          <span class="shields" title="Khiên">${"🛡️".repeat(state.shields)}${"▫️".repeat(BOSS_SHIELDS - state.shields)}</span></div></div>
+      <p class="sub" style="text-align:center">Đọc câu thật chuẩn để tấn công! Dưới ${SHIELD_BREAK} điểm sẽ mất 1 khiên.</p>
+      <div class="card" id="card"></div>`;
+    $("#bk").onclick = onExit;
+    shownAt = performance.now();
+    RENDER.sent(item, $("#card"), (score) => {
+      recordAnswer(item, score, performance.now() - shownAt);
+      state = bossTurn(state, score);
+      lastHit = bossHit(score);
+      state.result ? finish(state.result === "win") : show();
+    });
+  };
+  show();
+  function finish(won) {
+    const first = won && !store.save.boss[w.id], xp = won ? (first ? 100 : 30) : 10;
+    store.save.xp += xp; streak(); persist(store.save);
+    track("boss", { w: w.id, won });
+    app().innerHTML = `<div class="card" style="text-align:center"><div class="bossface ${won ? "dead" : ""}">${B.icon}</div>
+      <h2>${won ? `🏆 Đã hạ ${B.name}!` : `${B.name} thắng lần này…`}</h2>
+      <p>${won ? (first ? "Lần đầu đánh bại boss này!" : "Bạn lại thắng!") : "Đọc chậm, rõ từng âm rồi thử lại nhé. Xem mẹo phát âm ở màn thế giới."}</p>
+      <p class="sub">+${xp} XP</p>
+      <div class="row"><button class="ghost" id="again">${won ? "⚔️ Đánh lại" : "🔁 Thử lại"}</button><button id="back">Về thế giới</button></div></div>`;
+    $("#again").onclick = () => bossBattle(w, onExit); $("#back").onclick = onExit;
   }
 }

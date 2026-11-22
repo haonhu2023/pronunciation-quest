@@ -36,3 +36,31 @@ export function survivalItem(correct, seen = new Set()) {
   seen.add(it.type + it.d[0] + (it.d[1] || ""));
   return { ...it };
 }
+
+// ---------- Boss của từng thế giới ----------
+// Mỗi boss "hiện thân" cho lỗi của thế giới đó
+export const BOSSES = {
+  final: { icon: "🦖", name: "Quái Nuốt Âm", taunt: "Ta sẽ nuốt hết âm cuối của ngươi!" },
+  ending: { icon: "🐍", name: "Rắn Mất Đuôi", taunt: "-s với -ed à? Ta cắn đứt hết!" },
+  cluster: { icon: "🧱", name: "Golem Chèn Âm", taunt: "Spring thành 'xơ-pờ-rinh' là chuyện nhỏ!" },
+  lrn: { icon: "🌪️", name: "Lốc Lẫn Lộn", taunt: "Light hay right? Ngươi sẽ rối tung!" },
+  sh: { icon: "🐉", name: "Rồng Xì Hơi", taunt: "She hay see, ngươi đâu phân biệt nổi!" },
+  vowel: { icon: "🎻", name: "Phù Thủy Dài Ngắn", taunt: "Ship hay sheep? Ta sẽ đánh tráo hết!" },
+  th: { icon: "👺", name: "Yêu Tinh Thụt Lưỡi", taunt: "Đừng hòng thè lưỡi ra trước mặt ta!" },
+  stress: { icon: "🥁", name: "Trống Đều Đều", taunt: "Đọc đều đều từng tiếng như ta đi!" },
+  mix: { icon: "👑", name: "Vua Phát Âm", taunt: "Tất cả lỗi của ngươi đều phục tùng ta!" }
+};
+export const BOSS_HP = 100, BOSS_SHIELDS = 3, SHIELD_BREAK = 60;
+// Sát thương: nửa số điểm đọc (đọc 100 điểm → 50 máu, hai câu hoàn hảo hạ boss)
+export const bossHit = (score) => Math.round(Math.max(0, Math.min(100, score)) * 0.5);
+// Câu cho trận boss: ưu tiên câu khó (bậc 2–3) trước, sau đó tới câu dễ
+export function bossSentences(w) {
+  const hard = shuffle(w.sentences.filter((d) => tierOf(d) >= 2)), easy = shuffle(w.sentences.filter((d) => tierOf(d) < 2));
+  return [...hard, ...easy].map((d) => ({ type: "sent", d, cat: w.cat, w: w.id }));
+}
+// Diễn biến một lượt: trả về trạng thái mới và kết quả ("win" | "lose" | null)
+export function bossTurn({ hp, shields }, score) {
+  hp = Math.max(0, hp - bossHit(score));
+  if (score < SHIELD_BREAK) shields -= 1;
+  return { hp, shields, result: hp <= 0 ? "win" : shields <= 0 ? "lose" : null };
+}

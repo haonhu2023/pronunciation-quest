@@ -60,3 +60,11 @@ test("bỏ âm cuối: vẽ đúng âm cuối của từ theo phiên âm", async
   assert.equal(phonesFromError("Bỏ đuôi -s", "/dɑːɡz/").target, "z");
   assert.equal(phonesFromError("Bỏ âm cuối").target, "t"); // không biết phiên âm thì dùng /t/
 });
+test("bỏ âm cuối trong câu (không có phiên âm): đoán âm từ chữ bị mất", async () => {
+  const { phoneOfLetters } = await import("../../src/engine/err-phone.js");
+  const { analyze } = await import("../../src/engine/analyze.js");
+  assert.deepEqual(["top", "p", "th", "ck", "se", "ge", "nd", "ng"].map(phoneOfLetters), ["p", "p", "θ", "k", "s", "dʒ", "d", "ŋ"]);
+  const e = analyze("laptop", "lap");
+  assert.equal(e.lost, "top");
+  assert.equal(phonesFromError(e.key, "", e.lost).target, "p");
+});

@@ -124,7 +124,7 @@ function phChips(w) {
 }
 // Một dòng lỗi, kèm nút xem khẩu hình nếu lỗi gắn với một âm cụ thể
 function errHtml(e, ipa = "") {
-  const ph = phonesFromError(e.key, ipa);
+  const ph = phonesFromError(e.key, ipa, e.lost);
   const btn = ph && resolvePhone(ph.target)
     ? ` <button class="mbtn" data-t="${esc(ph.target)}" data-p="${esc(ph.produced || "")}">👄 Xem khẩu hình</button><div class="mbox" hidden></div>` : "";
   return `<div class="diag">🩺 ${e.word ? `<b>${esc(e.word)}</b>: ` : ""}${esc(e.msg)}${btn}</div>`;

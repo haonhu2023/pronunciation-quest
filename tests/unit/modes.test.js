@@ -28,3 +28,22 @@ test("Sinh tồn: bậc tăng mỗi 5 câu đúng; câu đúng bậc, không l�
   const types = new Set(Array.from({ length: 60 }, () => survivalItem(12).type));
   assert.deepEqual([...types].sort(), ["listen", "sort", "stress"]);
 });
+test("Boss: sát thương = nửa điểm; dưới 60 điểm mất khiên; thắng/thua", async () => {
+  const { bossHit, bossTurn, bossSentences, BOSSES, BOSS_HP, BOSS_SHIELDS } = await import("../../src/engine/modes.js");
+  const { WORLDS, tierOf } = await import("../../src/engine/game.js");
+  assert.deepEqual([100, 90, 40, -5, 150].map(bossHit), [50, 45, 20, 0, 50]);
+  let s = { hp: BOSS_HP, shields: BOSS_SHIELDS };
+  s = bossTurn(s, 100); assert.deepEqual(s, { hp: 50, shields: 3, result: null });
+  s = bossTurn(s, 100); assert.equal(s.result, "win");
+  let l = { hp: BOSS_HP, shields: BOSS_SHIELDS };
+  for (const sc of [40, 50]) l = bossTurn(l, sc);
+  assert.equal(l.shields, 1);
+  assert.equal(bossTurn(l, 30).result, "lose");
+  for (const w of WORLDS) {
+    assert.ok(BOSSES[w.cat], w.id);
+    const list = bossSentences(w);
+    assert.equal(list.length, w.sentences.length);
+    const firstEasy = list.findIndex((it) => tierOf(it.d) < 2);
+    assert.ok(firstEasy === -1 || list.slice(firstEasy).every((it) => tierOf(it.d) < 2), `${w.id}: câu khó phải đứng trước`);
+  }
+});

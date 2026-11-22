@@ -19,10 +19,19 @@ export function lastPhone(ipa) {
   return m ? m[1] : null;
 }
 const FINAL_KEYS = new Set(["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s"]);
-export function phonesFromError(key, ipa = "") {
+// Âm (gần đúng) của phần chữ cuối bị mất, khi không có phiên âm: "top" → p, "th" → θ, "ck" → k, "se" → s
+const LETTER_PHONE = { th: "θ", sh: "ʃ", ch: "tʃ", ng: "ŋ", ck: "k", ph: "f", gh: "f", dge: "dʒ", ge: "dʒ", x: "s",
+  p: "p", b: "b", t: "t", d: "d", k: "k", c: "k", g: "ɡ", f: "f", v: "v", s: "s", z: "z", l: "l", m: "m", n: "n", r: "r" };
+export function phoneOfLetters(lost = "") {
+  const w = lost.toLowerCase().replace(/e$/, (m) => (/(dg|g)e$/.test(lost) ? m : ""));
+  for (const n of [3, 2, 1]) { const tail = w.slice(-n); if (LETTER_PHONE[tail]) return LETTER_PHONE[tail]; }
+  return null;
+}
+export function phonesFromError(key, ipa = "", lost = "") {
   if (!key) return null;
-  // Bỏ âm cuối: vẽ đúng âm cuối của từ đang đọc (nếu biết phiên âm)
+  // Bỏ âm cuối: vẽ đúng âm cuối của từ đang đọc (theo phiên âm; không có thì đoán từ chữ bị mất)
   if (FINAL_KEYS.has(key) && ipa && lastPhone(ipa)) return { target: lastPhone(ipa), produced: null };
+  if (FINAL_KEYS.has(key) && phoneOfLetters(lost)) return { target: phoneOfLetters(lost), produced: null };
   if (BY_KEY[key]) {
     let [target, produced] = BY_KEY[key];
     const swap = { "θ": "ð", "ð": "θ" }[target];
