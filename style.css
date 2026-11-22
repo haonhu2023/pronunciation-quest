@@ -89,3 +89,4 @@ button.recording{background:var(--bad);color:#fff;animation:pulse 1s infinite}
 .mcompare{flex-wrap:nowrap}
 .mcompare .mfig{width:auto;flex:1 1 0;min-width:0;max-width:170px;padding:6px}
 .mcompare .mfig svg{width:100%;height:auto}
+.voice{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin-top:6px}

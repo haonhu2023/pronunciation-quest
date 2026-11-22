@@ -7,7 +7,7 @@ import { CAT_NAME, logErr, logPhonemes, store } from "../engine/game.js";
 import { review } from "../engine/srs.js";
 import { persist } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
-import { speak, listen, synth, SR, useAz, canSpeak } from "./audio.js";
+import { speak, speakVaried, listen, synth, SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast } from "./dom.js";
 import { canRecord, record, release, drawWave } from "./recorder.js";
 import { phonesFromError } from "../engine/err-phone.js";
@@ -46,11 +46,11 @@ const RENDER = {
     const target = Math.random() < 0.5 ? a : b;
     const opts = shuffle([[a, ia], [b, ib]]);
     card.innerHTML = `<p class="sub" style="text-align:center">Bạn nghe thấy từ nào?</p>
-      <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button><button class="ghost" id="sl">🐢 Chậm</button></div>
+      <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
       <div class="row">${opts.map((o) => `<button class="opt" data-w="${o[0]}">${o[0]}</button>`).join("")}</div><div class="heard" id="fb"></div>`;
-    card.querySelector("#rp").onclick = () => speak(target, 0.75);
-    card.querySelector("#sl").onclick = () => speak(target, 0.5);
-    setTimeout(() => speak(target, 0.75), 300);
+    card.querySelector("#rp").onclick = () => speakVaried(target, { labelEl: card.querySelector("#vlab") });
+    card.querySelector("#sl").onclick = () => speakVaried(target, { slow: true, labelEl: card.querySelector("#vlab") });
+    setTimeout(() => speakVaried(target, { labelEl: card.querySelector("#vlab") }), 300);
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = btn.dataset.w === target;
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.w === target) x.classList.add("ok"); });
@@ -65,9 +65,9 @@ const RENDER = {
     const opts = kind === "ed" ? ["/t/", "/d/", "/ɪd/"] : ["/s/", "/z/", "/ɪz/"];
     card.innerHTML = `<div class="bigword">${esc(word)}</div>
       <p class="sub" style="text-align:center">Đuôi <b>-${kind === "ed" ? "ed" : "s"}</b> trong từ này đọc là?</p>
-      <div class="row"><button class="ghost" id="rp">🔊 Nghe</button></div>
+      <div class="row"><button class="ghost" id="rp">🔊 Nghe</button></div><div class="voice" id="vlab"></div>
       <div class="row">${opts.map((o) => `<button class="opt" data-o="${o}">${o}</button>`).join("")}</div><div class="heard" id="fb"></div>`;
-    card.querySelector("#rp").onclick = () => speak(word, 0.7);
+    card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = btn.dataset.o === ans;
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.o === ans) x.classList.add("ok"); });
@@ -77,7 +77,7 @@ const RENDER = {
       const fb = card.querySelector("#fb");
       fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? "✅ Đúng!" : "❌ Đáp án: " + ans}</div><div>${rule}</div>`;
       fb.appendChild(nextBtn(done, ok ? 100 : 0));
-      speak(word, 0.7);
+      speakVaried(word, { labelEl: card.querySelector("#vlab") });
     }));
   },
   stress(item, card, done) {
@@ -85,11 +85,11 @@ const RENDER = {
     const parts = syl.split("|");
     card.innerHTML = `<div class="bigword">${esc(word)}</div><div class="vi">${esc(vi)}</div>
       <p class="sub" style="text-align:center">Nghe và chọn âm tiết được NHẤN MẠNH</p>
-      <div class="row"><button class="ghost" id="rp">🔊 Nghe</button><button class="ghost" id="sl">🐢 Chậm</button></div>
+      <div class="row"><button class="ghost" id="rp">🔊 Nghe</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
       <div class="row">${parts.map((p, k) => `<button class="opt" data-k="${k}">${esc(p)}</button>`).join("")}</div><div class="heard" id="fb"></div>`;
-    card.querySelector("#rp").onclick = () => speak(word, 0.8);
-    card.querySelector("#sl").onclick = () => speak(word, 0.5);
-    setTimeout(() => speak(word, 0.8), 300);
+    card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
+    card.querySelector("#sl").onclick = () => speakVaried(word, { slow: true, labelEl: card.querySelector("#vlab") });
+    setTimeout(() => speakVaried(word, { labelEl: card.querySelector("#vlab") }), 300);
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = +btn.dataset.k === idx;
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (+x.dataset.k === idx) x.classList.add("ok"); });

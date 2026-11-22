@@ -122,3 +122,12 @@ test("giao diện điện thoại không bị tràn ngang", async ({ page }) => 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), go).toBeTruthy();
   }
 });
+
+test("câu nghe hiện nhãn giọng vùng và tốc độ (nghe nhiều giọng)", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('.world[data-i="0"]').click();
+  await page.locator('button[data-s="listen"]').click();
+  await expect(page.locator("#vlab")).toHaveText(/^🎧 Giọng Anh-.+ · (chậm|vừa|nhanh)$/);
+  await page.locator("#sl").click();
+  await expect(page.locator("#vlab")).toContainText("rất chậm");
+});
