@@ -3,7 +3,9 @@ import { esc, shuffle } from "../engine/util.js";
 import { analyze } from "../engine/analyze.js";
 import { scoreWord, scoreSentence } from "../engine/scoring.js";
 import { interpret } from "../engine/azure-interpret.js";
-import { CAT_NAME, logErr, logPhonemes } from "../engine/game.js";
+import { CAT_NAME, logErr, logPhonemes, store } from "../engine/game.js";
+import { review } from "../engine/srs.js";
+import { persist } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
 import { speak, listen, synth, SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast } from "./dom.js";
@@ -11,7 +13,13 @@ import { $, app, toast } from "./dom.js";
 export function play({ items, onExit, onFinish }) {
   const scores = [];
   let idx = 0;
-  const next = (score) => { scores.push(score); idx++; idx >= items.length ? onFinish(scores, items) : show(); };
+  const next = (score) => {
+    scores.push(score);
+    // Mọi câu trả lời đều cập nhật lịch ôn tập; lưu ngay để không mất nếu người chơi thoát giữa chừng
+    if (review(store.save, items[idx], score)) persist(store.save);
+    idx++;
+    idx >= items.length ? onFinish(scores, items) : show();
+  };
   function show() {
     const item = items[idx];
     app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>

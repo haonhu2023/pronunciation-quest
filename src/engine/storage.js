@@ -5,8 +5,9 @@ const FALLBACK_KEY = "pq-save-v3";
 const DB = "pronunciation-quest", STORE = "kv", ID = "save";
 
 export function defaultSave() {
-  return { v: SAVE_VERSION, t: 0, xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {} };
+  return { v: SAVE_VERSION, t: 0, xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {}, srs: {}, hist: [] };
 }
+const kind = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);
 // Chuẩn hóa dữ liệu từ bất kỳ phiên bản nào: chỉ giữ trường đã biết và đúng kiểu.
 export function normalize(raw) {
   const s = defaultSave();
@@ -15,7 +16,7 @@ export function normalize(raw) {
     if (k === "v") continue;
     const v = raw[k];
     if (v == null) continue;
-    if (typeof s[k] === "object" ? v && typeof v === "object" && !Array.isArray(v) : typeof v === typeof s[k]) s[k] = v;
+    if (kind(v) === kind(s[k])) s[k] = v;
   }
   return s;
 }

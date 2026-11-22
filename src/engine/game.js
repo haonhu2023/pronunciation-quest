@@ -51,7 +51,7 @@ export function unlocked(i) {
 
 // ---------- tạo danh sách câu hỏi ----------
 export function stageItems(w, kind) {
-  const it = (type, d) => ({ type, d, cat: w.cat });
+  const it = (type, d) => ({ type, d, cat: w.cat, w: w.id });
   if (kind === "listen") return shuffle(w.pairs).slice(0, 5).map((d) => it("listen", d));
   if (kind === "sort") return shuffle(w.sorts).slice(0, 8).map((d) => it("sort", d));
   if (kind === "stress") return shuffle(w.stress).slice(0, 6).map((d) => it("stress", d));
@@ -61,7 +61,7 @@ export function stageItems(w, kind) {
 export function diagItems(canSpeak) {
   const out = [];
   for (const w of REAL) {
-    const it = (type, d) => ({ type, d, cat: w.cat });
+    const it = (type, d) => ({ type, d, cat: w.cat, w: w.id });
     if (w.stress) { const [a, b] = shuffle(w.stress); out.push(it("stress", a), it("stress", b)); }
     else if (w.sorts) {
       out.push(it("sort", pick(w.sorts.filter((s) => s[2] === "ed" && s[1] !== "/ɪd/"))));

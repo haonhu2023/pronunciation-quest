@@ -8,15 +8,18 @@ import { azure } from "./azure-client.js";
 import { SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast, header, nav } from "./dom.js";
 import { play } from "./play.js";
+import { dueItems, countDue, itemKey, PASS } from "../engine/srs.js";
 
 export function home() {
   nav("home");
   const rec = recommended();
+  const due = countDue(store.save);
   app().innerHTML = (!store.save.diag ? `<div class="card hero"><h2>🩺 Bắt đầu bằng bài kiểm tra đầu vào</h2>
       <p>16 câu (khoảng 4 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở 8 nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.</p>
       <button id="go-diag">Kiểm tra ngay</button></div>`
     : `<div class="card hero"><b>🎯 Lộ trình của bạn:</b> ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}
-      <div class="row" style="justify-content:flex-start"><button id="go-weak">⚡ Luyện điểm yếu (8 câu)</button><button class="ghost" id="go-prof">Xem hồ sơ</button></div></div>`) +
+      <div class="row" style="justify-content:flex-start"><button id="go-review">📅 Ôn hôm nay${due ? ` · ${due} thẻ` : ""}</button><button class="ghost" id="go-prof">Xem hồ sơ</button></div>
+      <p class="sub" style="margin:8px 0 0">${due ? "Các từ bạn từng đọc sai đã đến hạn ôn lại." : "Chưa có thẻ đến hạn: phiên ôn sẽ luyện 2 nhóm yếu nhất của bạn."}</p></div>`) +
     `<h2>Bản đồ cấp độ</h2><p class="sub">Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem "Cơ sở"). Thế giới được đề xuất sẽ mở khóa sớm.</p>` +
     WORLDS.map((w, i) => {
       const ok = unlocked(i);
@@ -31,7 +34,7 @@ export function home() {
     }).join("") +
     (canSpeak() ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-  g("#go-diag", startDiag); g("#go-weak", startWeak); g("#go-prof", profile);
+  g("#go-diag", startDiag); g("#go-review", startReview); g("#go-prof", () => profile());
   app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
   app().querySelectorAll(".world.locked").forEach((el) => (el.onclick = () => toast(WORLDS[+el.dataset.i].cat === "mix" ? "Hoàn thành 5 thế giới để mở Boss" : "Hoàn thành thế giới trước để mở khóa")));
 }
@@ -84,14 +87,25 @@ export function startDiag() {
     profile(true);
   } });
 }
-export function startWeak() {
-  play({ items: weakItems(), onExit: home, onFinish: (scores, items) => {
+// Ôn hôm nay: thẻ đến hạn trước (tối đa 10); ít hơn 5 thẻ thì bù bằng câu của 2 nhóm yếu nhất
+export function startReview() {
+  const items = dueItems(store.save);
+  if (items.length < 5) {
+    const have = new Set(items.map(itemKey));
+    items.push(...weakItems().filter((it) => !have.has(itemKey(it))).slice(0, 8 - items.length));
+  }
+  play({ items, onExit: home, onFinish: (scores) => {
     const by = scoresByCat(items, scores);
     for (const c in by) recordSkill(c, avg(by[c]));
     const a = avg(scores), gain = 10 + Math.round(a / 5);
-    store.save.xp += gain; touchStreak(); persist(store.save);
-    toast(`Luyện xong: ${a}/100 · +${gain} XP`);
-    profile();
+    const again = scores.filter((s) => s < PASS).length;
+    store.save.xp += gain; touchStreak(); persist(store.save); header();
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>📅 Ôn xong!</h2>
+      <div class="score ${a >= 75 ? "good" : a >= 55 ? "mid" : "low"}">${a}/100</div>
+      <p class="sub">+${gain} XP · ${items.length} thẻ</p>
+      <p>${again ? `🔁 ${again} thẻ chưa đạt sẽ quay lại <b>ngày mai</b>.` : "🎉 Tất cả đều đạt! Các thẻ sẽ giãn lịch ôn dần."}</p>
+      <div class="row"><button class="ghost" id="prof">Xem hồ sơ</button><button id="back">Về bản đồ</button></div></div>`;
+    $("#prof").onclick = () => profile(); $("#back").onclick = home;
   } });
 }
 export function profile(fromDiag) {

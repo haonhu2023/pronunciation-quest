@@ -11,5 +11,11 @@ export const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[
 export const pick = (a) => a[Math.floor(Math.random() * a.length)];
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const starStr = (n) => "★".repeat(n) + "☆".repeat(3 - n);
-export const dayStr = (t) => new Date(t).toISOString().slice(0, 10);
+// Ngày theo giờ địa phương của máy (YYYY-MM-DD), để "hôm nay" khớp với người chơi chứ không theo UTC
+export const dayStr = (t) => {
+  const d = new Date(t), p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+// Cộng n ngày vào chuỗi ngày (tính ở giữa trưa để tránh lệch giờ mùa hè)
+export const addDays = (day, n) => { const [y, m, d] = day.split("-").map(Number); return dayStr(new Date(y, m - 1, d + n, 12)); };
 export const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0);

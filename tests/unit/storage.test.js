@@ -31,3 +31,11 @@ test("khi khởi động chọn bản lưu mới nhất giữa IndexedDB và loc
   assert.equal(newest({ t: 9, xp: 1 }, null).xp, 1);
   assert.equal(newest(null, null), null);
 });
+test("normalize: srs (object) và hist (mảng) được giữ, sai kiểu thì bỏ", () => {
+  const s = normalize({ xp: 1, srs: { "word:th:think": { b: 2, due: "2026-11-25", s: 90 } }, hist: [{ d: "2026-11-22", skill: { th: 30 } }] });
+  assert.equal(s.srs["word:th:think"].b, 2);
+  assert.equal(s.hist.length, 1);
+  const bad = normalize({ srs: [], hist: {} });
+  assert.deepEqual(bad.srs, {});
+  assert.deepEqual(bad.hist, []);
+});
