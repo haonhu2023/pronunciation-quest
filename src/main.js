@@ -5,13 +5,23 @@ import { analyze } from "./engine/analyze.js";
 import { scoreSentence } from "./engine/scoring.js";
 import { azure } from "./ui/azure-client.js";
 import { synth } from "./ui/audio.js";
-import { $, toast, applyLook, installKeys } from "./ui/dom.js";
+import { $, toast, applyLook, installKeys, header } from "./ui/dom.js";
 import { home, startDiag, profile, research, settings } from "./ui/screens.js";
 import { setupInstall, setupUpdates } from "./ui/install.js";
+import { t, LANG } from "./i18n/index.js";
+
+// Chữ tĩnh trong index.html theo ngôn ngữ đang dùng
+document.documentElement.lang = LANG;
+const NAV = { home: t("🗺️ Bản đồ"), diag: t("🩺 Kiểm tra"), prof: t("📊 Hồ sơ"), res: t("📚 Cơ sở"), set: t("⚙️ Cài đặt") };
+document.querySelectorAll("nav button").forEach((b) => (b.textContent = NAV[b.dataset.go]));
+for (const [sel, title] of [["#st-streak", t("Chuỗi ngày luyện")], ["#st-xp", t("Điểm kinh nghiệm")]]) { const el = $(sel); if (el) el.parentElement.title = title; }
+$("#st-rank").title = t("Cấp người chơi");
+$("#bar").setAttribute("aria-label", t("Thông báo"));
 
 store.save = await loadSave();
 applyLook(store.save.settings);
 installKeys();
+header();
 
 const routes = { home, diag: startDiag, prof: () => profile(), res: research, set: () => settings() };
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => routes[b.dataset.go]()));
@@ -22,7 +32,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 if (synth) synth.getVoices();
 home();
-azure.autodetect().then((ok) => { if (ok) { toast("Đã bật chấm từng âm bằng Azure"); if (document.querySelector(".world")) home(); } });
+azure.autodetect().then((ok) => { if (ok) { toast(t("Đã bật chấm từng âm bằng Azure")); if (document.querySelector(".world")) home(); } });
 
 setupInstall();
 const swReg = setupUpdates();

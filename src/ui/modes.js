@@ -9,6 +9,7 @@ import { $, app, nav, focusCard } from "./dom.js";
 import { RENDER, recordAnswer, setMode } from "./play.js";
 import { track, streak } from "./rewards.js";
 import { feedback, sfx, buzz, celebrate } from "./fx.js";
+import { t } from "../i18n/index.js";
 
 const hook = (k, v) => { if (window.__pq) window.__pq[k] = v; }; // móc cho kiểm thử tự động
 
@@ -20,11 +21,11 @@ export function speedMode(onExit) {
   if (!pool.length) { onExit(); return; }
   let i = 0, score = 0, combo = 0, right = 0, total = 0, ended = false, timer = null, shownAt = 0;
   const t0 = performance.now();
-  app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>
-    <div class="card speed"><div class="srow"><b>⚡ Tốc độ</b><span id="sc">0 điểm</span><span id="cb" class="combo">x1</span></div>
+  app().innerHTML = `<button class="back" id="bk">✕ ${t("Thoát")}</button>
+    <div class="card speed"><div class="srow"><b>⚡ ${t("Tốc độ")}</b><span id="sc">${t("{n} điểm", { n: 0 })}</span><span id="cb" class="combo">x1</span></div>
     <div class="progress timebar"><i id="tb" style="width:100%"></i></div>
-    <p class="sub" style="text-align:center">Nghe và chọn thật nhanh! Đúng liên tiếp để nhân điểm.</p>
-    <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button></div><div class="voice" id="vlab"></div>
+    <p class="sub" style="text-align:center">${t("Nghe và chọn thật nhanh! Đúng liên tiếp để nhân điểm.")}</p>
+    <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe lại")}</button></div><div class="voice" id="vlab"></div>
     <div class="row" id="opts"></div><div class="heard" id="fb" aria-live="polite"></div></div>`;
   const stop = () => { ended = true; clearInterval(timer); synth && synth.cancel(); };
   $("#bk").onclick = () => { stop(); onExit(); };
@@ -45,9 +46,9 @@ export function speedMode(onExit) {
       $("#opts").querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.w === target) x.classList.add("ok"); });
       feedback(ok);
       if (ok) { right++; combo++; score += comboMult(combo); } else { combo = 0; btn.classList.add("bad"); }
-      $("#sc").textContent = `${score} điểm`;
+      $("#sc").textContent = t("{n} điểm", { n: score });
       $("#cb").textContent = `x${comboMult(combo)}`;
-      $("#fb").innerHTML = ok ? `<span class="w-ok">+${comboMult(combo)}</span>` : `<span class="w-bad">Đáp án: ${esc(target)}</span>`;
+      $("#fb").innerHTML = ok ? `<span class="w-ok">+${comboMult(combo)}</span>` : `<span class="w-bad">${t("Đáp án: {a}", { a: esc(target) })}</span>`;
       recordAnswer(item, ok ? 100 : 0, performance.now() - shownAt);
       setTimeout(next, ok ? 350 : 900);
     }));
@@ -63,11 +64,11 @@ export function speedMode(onExit) {
     store.save.xp += xp; streak(); persist(store.save);
     track("speed", { score });
     celebrate();
-    app().innerHTML = `<div class="card" style="text-align:center"><h2>⚡ Hết giờ!</h2>
-      <div class="score good">${score} điểm</div>
-      <p>${right}/${total} câu đúng · ${score > prev ? "🏆 <b>Kỷ lục mới!</b>" : `Kỷ lục: ${prev} điểm`}</p>
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>⚡ ${t("Hết giờ!")}</h2>
+      <div class="score good">${t("{n} điểm", { n: score })}</div>
+      <p>${t("{a}/{b} câu đúng", { a: right, b: total })} · ${score > prev ? `🏆 <b>${t("Kỷ lục mới!")}</b>` : t("Kỷ lục: {n} điểm", { n: prev })}</p>
       <p class="sub">+${xp} XP</p>
-      <div class="row"><button class="ghost" id="again">🔁 Chơi lại</button><button id="back">Về bản đồ</button></div></div>`;
+      <div class="row"><button class="ghost" id="again">🔁 ${t("Chơi lại")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
     $("#again").onclick = () => speedMode(onExit); $("#back").onclick = onExit;
   }
 }
@@ -82,9 +83,9 @@ export function survivalMode(onExit) {
     const item = survivalItem(correct, seen);
     hook("lastItem", item);
     const tier = survivalTier(correct);
-    app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>
+    app().innerHTML = `<button class="back" id="bk">✕ ${t("Thoát")}</button>
       <div class="srow surv"><span class="hearts">${"❤️".repeat(lives)}${"🖤".repeat(SURVIVAL_LIVES - lives)}</span>
-        <span>Bậc ${tier} · ${CAT_NAME[item.cat]}</span><b>${correct} câu</b></div>
+        <span>${t("Bậc {n}", { n: tier })} · ${CAT_NAME[item.cat]}</span><b>${t("{n} câu", { n: correct })}</b></div>
       <div class="card" id="card"></div>`;
     $("#bk").onclick = onExit;
     shownAt = performance.now();
@@ -100,11 +101,11 @@ export function survivalMode(onExit) {
     const prev = store.save.best.survival || 0, xp = correct * 3;
     store.save.xp += xp; streak(); persist(store.save);
     track("survival", { streak: correct });
-    app().innerHTML = `<div class="card" style="text-align:center"><h2>❤️ Hết mạng!</h2>
-      <div class="score ${correct >= 8 ? "good" : "mid"}">Trụ được ${correct} câu</div>
-      <p>${correct > prev ? "🏆 <b>Kỷ lục mới!</b>" : `Kỷ lục: ${prev} câu`} · đạt bậc ${survivalTier(correct)}</p>
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>❤️ ${t("Hết mạng!")}</h2>
+      <div class="score ${correct >= 8 ? "good" : "mid"}">${t("Trụ được {n} câu", { n: correct })}</div>
+      <p>${correct > prev ? `🏆 <b>${t("Kỷ lục mới!")}</b>` : t("Kỷ lục: {n} câu", { n: prev })} · ${t("đạt bậc {n}", { n: survivalTier(correct) })}</p>
       <p class="sub">+${xp} XP</p>
-      <div class="row"><button class="ghost" id="again">🔁 Chơi lại</button><button id="back">Về bản đồ</button></div></div>`;
+      <div class="row"><button class="ghost" id="again">🔁 ${t("Chơi lại")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
     $("#again").onclick = () => survivalMode(onExit); $("#back").onclick = onExit;
   }
 }
@@ -120,14 +121,14 @@ export function bossBattle(w, onExit) {
   const show = () => {
     const item = list[k++ % list.length];
     const pct = (state.hp / BOSS_HP) * 100;
-    app().innerHTML = `<button class="back" id="bk">✕ Bỏ chạy</button>
+    app().innerHTML = `<button class="back" id="bk">✕ ${t("Bỏ chạy")}</button>
       <div class="card bossbox"><div class="bossface ${lastHit ? "hit" : ""}">${B.icon}</div>
         <div class="bossname">${B.name}</div>
         <div class="hp"><i style="width:${pct}%"></i></div>
         <div class="bossay" aria-live="polite">💬 “${esc(bossLine(w.cat, { hp: state.hp }))}”</div>
-        <div class="srow"><small class="sub">${lastHit != null ? `💥 Gây ${lastHit} sát thương!` : "Đọc câu để tấn công!"}</small>
-          <span class="shields" title="Khiên">${"🛡️".repeat(state.shields)}${"▫️".repeat(BOSS_SHIELDS - state.shields)}</span></div></div>
-      <p class="sub" style="text-align:center">Đọc câu thật chuẩn để tấn công! Dưới ${SHIELD_BREAK} điểm sẽ mất 1 khiên.</p>
+        <div class="srow"><small class="sub">${lastHit != null ? `💥 ${t("Gây {n} sát thương!", { n: lastHit })}` : t("Đọc câu để tấn công!")}</small>
+          <span class="shields" title="${t("Khiên")}">${"🛡️".repeat(state.shields)}${"▫️".repeat(BOSS_SHIELDS - state.shields)}</span></div></div>
+      <p class="sub" style="text-align:center">${t("Đọc câu thật chuẩn để tấn công! Dưới {n} điểm sẽ mất 1 khiên.", { n: SHIELD_BREAK })}</p>
       <div class="card" id="card"></div>`;
     $("#bk").onclick = onExit;
     shownAt = performance.now();
@@ -148,10 +149,10 @@ export function bossBattle(w, onExit) {
     if (won) celebrate();
     app().innerHTML = `<div class="card" style="text-align:center"><div class="bossface ${won ? "dead" : ""}">${B.icon}</div>
       <div class="bossay">💬 “${esc(bossLine(w.cat, { result: won ? "win" : "lose" }))}”</div>
-      <h2>${won ? `🏆 Đã hạ ${B.name}!` : `${B.name} thắng lần này…`}</h2>
-      <p>${won ? (first ? "Lần đầu đánh bại boss này!" : "Bạn lại thắng!") : "Đọc chậm, rõ từng âm rồi thử lại nhé. Xem mẹo phát âm ở màn thế giới."}</p>
+      <h2>${won ? `🏆 ${t("Đã hạ {b}!", { b: B.name })}` : t("{b} thắng lần này…", { b: B.name })}</h2>
+      <p>${won ? (first ? t("Lần đầu đánh bại boss này!") : t("Bạn lại thắng!")) : t("Đọc chậm, rõ từng âm rồi thử lại nhé. Xem mẹo phát âm ở màn thế giới.")}</p>
       <p class="sub">+${xp} XP</p>
-      <div class="row"><button class="ghost" id="again">${won ? "⚔️ Đánh lại" : "🔁 Thử lại"}</button><button id="back">Về thế giới</button></div></div>`;
+      <div class="row"><button class="ghost" id="again">${won ? "⚔️ " + t("Đánh lại") : "🔁 " + t("Thử lại")}</button><button id="back">${t("Về thế giới")}</button></div></div>`;
     $("#again").onclick = () => bossBattle(w, onExit); $("#back").onclick = onExit;
   }
 }

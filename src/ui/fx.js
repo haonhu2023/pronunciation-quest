@@ -2,7 +2,8 @@
 import { store } from "../engine/game.js";
 import { setting } from "../engine/events.js";
 import { onReward } from "./rewards.js";
-import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, GREETINGS, FREEZE_LINES, familyOf } from "../data/humor.js";
+import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, GREETINGS, FREEZE_LINES, familyOf, greetStreak } from "../data/humor.js";
+import { t } from "../i18n/index.js";
 
 let ctx = null;
 const ac = () => {
@@ -67,7 +68,7 @@ export function moHTML(text, mood = "") {
 // Lời chào trên bản đồ theo giờ và chuỗi ngày
 export function moGreeting(now = new Date()) {
   const h = now.getHours(), s = store.save, G = GREETINGS[persona()];
-  const hi = h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
-  return `${hi}! ${!s.diag ? G.new : s.streak >= 3 ? G.streak(s.streak) : G.plain}`;
+  const hi = h < 11 ? t("Chào buổi sáng") : h < 14 ? t("Chào buổi trưa") : h < 18 ? t("Chào buổi chiều") : t("Chào buổi tối");
+  return `${hi}! ${!s.diag ? G.new : s.streak >= 3 ? greetStreak(persona(), s.streak) : G.plain}`;
 }
 export const freezeLine = () => FREEZE_LINES[persona()];

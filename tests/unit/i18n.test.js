@@ -1,0 +1,65 @@
+// Đa ngôn ngữ: từ điển tiếng Anh phủ đủ mọi câu, chỗ trống {x} khớp, nội dung chạy đúng ở tiếng Anh + hồ sơ quốc tế.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as i18n from "../../src/i18n/index.js";
+import EN from "../../src/i18n/en.js";
+import { collectKeys } from "../../tools/i18n-keys.mjs";
+
+test("từ điển tiếng Anh có đủ mọi câu cần dịch", async () => {
+  const keys = await collectKeys("en");
+  const miss = [...keys].filter((k) => !(k in EN));
+  assert.deepEqual(miss, [], `Thiếu ${miss.length} câu: chạy node tools/i18n-keys.mjs en`);
+});
+
+test("mỗi bản dịch giữ đúng chỗ trống {x} và thẻ HTML, không còn chữ tiếng Việt", () => {
+  const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+  const tags = (s) => (s.match(/<\/?\w+/g) || []).sort().join();
+  for (const [vi, en] of Object.entries(EN)) {
+    assert.equal(ph(en), ph(vi), `chỗ trống: ${vi}`);
+    assert.equal(tags(en), tags(vi), `thẻ HTML: ${vi}`);
+    assert.ok(en.trim(), `rỗng: ${vi}`);
+    assert.ok(!i18n.hasVi(en), `còn tiếng Việt: ${en}`);
+  }
+});
+
+test("t(): tiếng Việt giữ nguyên, tiếng Anh tra từ điển, điền chỗ trống", () => {
+  i18n.setLang("vi");
+  assert.equal(i18n.t("{n} thẻ", { n: 3 }), "3 thẻ");
+  i18n.setLang("en");
+  assert.equal(i18n.t("{n} thẻ", { n: 3 }), "3 cards");
+  assert.equal(i18n.t("TH → T"), "TH → T"); // không có chữ Việt: giữ nguyên
+  assert.equal(i18n.gloss("Tôi mê cơm."), ""); // tiếng Anh không hiện nghĩa dịch
+  assert.deepEqual(i18n.tx({ a: ["Hôm nay", 1], icon: "🦖" }, ["icon"]), { a: ["Today", 1], icon: "🦖" });
+});
+
+test("tiếng Anh + hồ sơ quốc tế: thế giới, ưu tiên, Mo, boss, lỗi đều bằng tiếng Anh", async () => {
+  i18n.setLang("en", "intl");
+  const q = "?en-intl";
+  const { WORLDS } = await import("../../src/data/worlds.js" + q);
+  const { PRIORITY, PROFILE, localizeWorlds } = await import("../../src/data/profiles.js" + q);
+  const { SCORE_LINES, ERROR_LINES, GREETINGS, greetStreak } = await import("../../src/data/humor.js" + q);
+  const { BOSSES, bossLine } = await import("../../src/engine/modes.js" + q);
+  const { analyze, errName } = await import("../../src/engine/analyze.js" + q);
+  const { CAT_NAME } = await import("../../src/engine/game.js" + q);
+  // Ưu tiên theo Lingua Franca Core: TH thấp nhất, đủ 8 nhóm
+  assert.equal(Object.keys(PRIORITY).length, 8);
+  assert.equal(Math.min(...Object.values(PRIORITY)), PRIORITY.th);
+  assert.equal(PROFILE.name, "Người học quốc tế (mọi tiếng mẹ đẻ)");
+  const all = [];
+  localizeWorlds(WORLDS);
+  for (const w of WORLDS) all.push(w.title, w.tip, w.evidence, w.level, w.sounds);
+  for (const p of ["hien", "khia"]) {
+    for (const k in SCORE_LINES[p]) all.push(...SCORE_LINES[p][k]);
+    for (const k in ERROR_LINES[p]) all.push(...ERROR_LINES[p][k]);
+    all.push(GREETINGS[p].new, GREETINGS[p].plain, greetStreak(p, 4));
+  }
+  for (const c in BOSSES) all.push(BOSSES[c].name, BOSSES[c].taunt, bossLine(c, { hp: 50 }), bossLine(c, { result: "win" }));
+  all.push(...Object.values(CAT_NAME), analyze("seat", "see").msg, analyze("think", "tink").msg, errName("Bỏ âm cuối /t/"), errName("/θ/ chưa chuẩn"));
+  for (const s of all) { assert.ok(s && !i18n.hasVi(s), `chưa dịch: ${s}`); }
+  // Câu đùa tiếng Anh cũng không tục, không chê người học
+  for (const s of all) assert.doesNotMatch(s, /\b(fuck|shit|damn|hell|crap|stupid|idiot|dumb|ugly|loser)\b/i, s);
+  assert.equal(WORLDS[0].title, "Swallowed final sounds");
+  assert.match(WORLDS.find((w) => w.cat === "th").evidence, /Lingua Franca Core/);
+  assert.equal(errName("Bỏ âm cuối /t/"), "Dropped final /t/");
+  assert.match(analyze("think", "tink").msg, /^TH → T error: heard as “tink”/);
+});

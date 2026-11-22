@@ -1,6 +1,7 @@
 // Thẻ chia sẻ thành tích: vẽ ảnh PNG bằng Canvas (1080×1350, hợp mạng xã hội), chia sẻ hoặc tải về.
 import { store, rankOf, REAL, CAT_NAME, bestProgress } from "../engine/game.js";
 import { BADGES } from "../engine/achievements.js";
+import { t } from "../i18n/index.js";
 
 export function drawCard(canvas) {
   const W = 1080, H = 1350, s = store.save;
@@ -15,9 +16,9 @@ export function drawCard(canvas) {
     g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y);
   };
   text("🎤 Pronunciation Quest", 80, 140, 56);
-  text("Luyện phát âm tiếng Anh", 80, 200, 34, "#94a3b8", 400);
+  text(t("Luyện phát âm tiếng Anh"), 80, 200, 34, "#94a3b8", 400);
   // Ba chỉ số chính
-  const stats = [["🔥", `${s.streak}`, "ngày liên tiếp"], ["⭐", `${s.xp}`, "XP"], ["🏅", `${Object.keys(s.badges).length}/${BADGES.length}`, "huy hiệu"]];
+  const stats = [["🔥", `${s.streak}`, t("ngày liên tiếp")], ["⭐", `${s.xp}`, "XP"], ["🏅", `${Object.keys(s.badges).length}/${BADGES.length}`, t("huy hiệu")]];
   stats.forEach(([icon, v, label], i) => {
     const x = 80 + i * 320;
     g.fillStyle = "#0b1222"; g.beginPath(); g.roundRect(x, 260, 290, 230, 28); g.fill();
@@ -28,7 +29,7 @@ export function drawCard(canvas) {
   text(rankOf(s.xp), 80, 580, 44, "#fbbf24");
   // Tiến bộ nổi bật
   const best = bestProgress();
-  text(best ? `📈 ${CAT_NAME[best.cat]} +${best.delta} điểm` : "📈 Đang trên đường tiến bộ!", 80, 670, 44);
+  text(best ? `📈 ${t("{c} +{n} điểm", { c: CAT_NAME[best.cat], n: best.delta })}` : t("📈 Đang trên đường tiến bộ!"), 80, 670, 44);
   // 4 nhóm điểm cao nhất
   const rows = REAL.map((w) => [CAT_NAME[w.cat], s.skill[w.cat]]).filter((r) => r[1] != null).sort((a, b) => b[1] - a[1]).slice(0, 4);
   rows.forEach(([name, v], i) => {
@@ -38,7 +39,7 @@ export function drawCard(canvas) {
     g.fillStyle = "#38bdf8"; g.beginPath(); g.roundRect(80, y + 22, Math.max(22, 7.6 * v), 22, 11); g.fill();
     text(`${v}`, 1000, y + 42, 36, "#f1f5f9", 700, "right");
   });
-  text("🦜 Mo: \"Luyện cùng mình nhé!\"", 80, 1250, 36, "#94a3b8", 400);
+  text(t("🦜 Mo: “Luyện cùng mình nhé!”"), 80, 1250, 36, "#94a3b8", 400);
   return { rows: rows.length };
 }
 
@@ -48,7 +49,7 @@ export async function shareCard() {
   const blob = await new Promise((r) => c.toBlob(r, "image/png"));
   const file = new File([blob], "pronunciation-quest.png", { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "Pronunciation Quest", text: "Mình đang luyện phát âm tiếng Anh với Pronunciation Quest!" }); return "shared"; }
+    try { await navigator.share({ files: [file], title: "Pronunciation Quest", text: t("Mình đang luyện phát âm tiếng Anh với Pronunciation Quest!") }); return "shared"; }
     catch (e) { if (e.name === "AbortError") return "cancelled"; }
   }
   const a = document.createElement("a");
@@ -77,20 +78,20 @@ export function drawTwisterCard(canvas, text, score) {
   let cur = "";
   for (const w of words) { const t = cur ? `${cur} ${w}` : w; if (g.measureText(t).width > 880 && cur) { lines.push(cur); cur = w; } else cur = t; }
   lines.push(cur);
-  put("🌀 THỬ THÁCH LÍU LƯỠI", W / 2, 150, 48, "#fbbf24");
+  put(t("🌀 THỬ THÁCH LÍU LƯỠI"), W / 2, 150, 48, "#fbbf24");
   g.fillStyle = "#0b1222"; g.beginPath(); g.roundRect(80, 210, 920, 60 + lines.length * 80, 32); g.fill();
   lines.forEach((l, i) => put(`${i === 0 ? "“" : ""}${l}${i === lines.length - 1 ? "”" : ""}`, W / 2, 300 + i * 80, 60));
   const y = 320 + lines.length * 80;
-  put("Mình được", W / 2, y + 40, 44, "#94a3b8", 400);
+  put(t("Mình được"), W / 2, y + 40, 44, "#94a3b8", 400);
   put(`${score}/100`, W / 2, y + 170, 150, score >= 75 ? "#4ade80" : score >= 55 ? "#fbbf24" : "#f87171");
-  put("Bạn dám thử không? 😏", W / 2, y + 270, 52);
-  put("🎤 Pronunciation Quest · 🦜 Mo đang chờ bạn", W / 2, H - 60, 32, "#94a3b8", 400);
+  put(t("Bạn dám thử không? 😏"), W / 2, y + 270, 52);
+  put(t("🎤 Pronunciation Quest · 🦜 Mo đang chờ bạn"), W / 2, H - 60, 32, "#94a3b8", 400);
   return lines.length;
 }
 export async function shareTwister(text, score) {
   const c = document.createElement("canvas");
   drawTwisterCard(c, text, score);
-  return shareCanvas(c, "thach-dau-liu-luoi.png", `Mình đọc “${text}” được ${score}/100. Bạn dám thử không? 😏`);
+  return shareCanvas(c, t("thach-dau-liu-luoi.png"), t("Mình đọc “{s}” được {n}/100. Bạn dám thử không? 😏", { s: text, n: score }));
 }
 async function shareCanvas(c, name, msg) {
   const blob = await new Promise((r) => c.toBlob(r, "image/png"));

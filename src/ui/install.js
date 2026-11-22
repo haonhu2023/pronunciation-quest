@@ -1,4 +1,5 @@
 // Thanh thông báo cuối màn hình: cài app (PWA), gợi ý cài trên iPhone, báo có bản mới.
+import { t } from "../i18n/index.js";
 import { store } from "../engine/game.js";
 import { persist } from "../engine/storage.js";
 
@@ -16,8 +17,8 @@ const closeBar = () => { document.querySelector("#bar").hidden = true; };
 let deferred = null, ready = false;
 function offerInstall() {
   if (!deferred || !ready || store.save.settings.installDismissed) return;
-  bar(`<span>📲 Cài Pronunciation Quest lên máy để mở nhanh và chơi cả khi không có mạng.</span>
-    <button id="bar-ok">Cài app</button><button class="ghost" id="bar-x" aria-label="Đóng">✕</button>`, {
+  bar(`<span>${t("📲 Cài Pronunciation Quest lên máy để mở nhanh và chơi cả khi không có mạng.")}</span>
+    <button id="bar-ok">${t("Cài app")}</button><button class="ghost" id="bar-x" aria-label="${t("Đóng")}">✕</button>`, {
     "#bar-ok": async () => { closeBar(); const e = deferred; deferred = null; e.prompt(); await e.userChoice; },
     "#bar-x": () => { closeBar(); store.save.settings.installDismissed = true; persist(store.save); }
   });
@@ -30,7 +31,7 @@ export function setupInstall() {
   // iPhone/iPad Safari không có nút cài tự động: gợi ý một lần
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches;
   if (ios && !store.save.settings.iosHint) {
-    bar(`<span>📲 Cài app: bấm nút <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.</span><button class="ghost" id="bar-x" aria-label="Đóng">✕</button>`, {
+    bar(`<span>${t("📲 Cài app: bấm nút <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.")}</span><button class="ghost" id="bar-x" aria-label="${t("Đóng")}">✕</button>`, {
       "#bar-x": () => { closeBar(); store.save.settings.iosHint = true; persist(store.save); }
     });
   }
@@ -39,7 +40,7 @@ export function setupInstall() {
 // ---------- Có bản mới ----------
 let reloading = false;
 function offerUpdate(worker) {
-  bar(`<span>✨ Có bản mới của game.</span><button id="bar-ok">Tải lại</button><button class="ghost" id="bar-x" aria-label="Để sau">Để sau</button>`, {
+  bar(`<span>${t("✨ Có bản mới của game.")}</span><button id="bar-ok">${t("Tải lại")}</button><button class="ghost" id="bar-x" aria-label="${t("Để sau")}">${t("Để sau")}</button>`, {
     "#bar-ok": () => { reloading = true; worker.postMessage("SKIP_WAITING"); },
     "#bar-x": closeBar
   });

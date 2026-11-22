@@ -1,18 +1,19 @@
 // Nhiệm vụ hằng ngày: 3 nhiệm vụ chọn cố định theo ngày (ai mở app cùng ngày cũng như nhau trên máy đó),
 // tiến độ cập nhật theo sự kiện. Thuần, test được bằng Node.
 import { CAT_NAME } from "./game.js";
+import { t } from "../i18n/index.js";
 
 export const QUEST_XP = 20, ALL_BONUS_XP = 50;
 // metric: loại sự kiện đếm; need(ctx): mục tiêu; text(ctx)
 export const TEMPLATES = [
-  { id: "correct", metric: "correct", goal: 10, text: () => "Trả lời đúng 10 câu" },
-  { id: "weak", metric: "correctCat", goal: 5, text: (c) => `Trả lời đúng 5 câu nhóm ${CAT_NAME[c.cat] || "yếu nhất"}` },
-  { id: "review", metric: "review", goal: 1, text: () => "Hoàn thành một lượt Ôn hôm nay" },
-  { id: "speed", metric: "speed15", goal: 1, text: () => "Đạt từ 15 điểm ở chế độ ⚡ Tốc độ" },
-  { id: "survival", metric: "survive8", goal: 1, text: () => "Trụ qua 8 câu ở chế độ ❤️ Sinh tồn" },
-  { id: "record", metric: "record", goal: 3, text: () => "Ghi âm so sánh với mẫu 3 lần" },
-  { id: "stage", metric: "stage", goal: 1, text: () => "Qua 1 màn bất kỳ (≥ 1 sao)" },
-  { id: "sentence", metric: "goodSentence", goal: 2, text: () => "Đọc 2 câu đạt từ 80 điểm" }
+  { id: "correct", metric: "correct", goal: 10, text: () => t("Trả lời đúng 10 câu") },
+  { id: "weak", metric: "correctCat", goal: 5, text: (c) => t("Trả lời đúng 5 câu nhóm {cat}", { cat: CAT_NAME[c.cat] || t("yếu nhất") }) },
+  { id: "review", metric: "review", goal: 1, text: () => t("Hoàn thành một lượt Ôn hôm nay") },
+  { id: "speed", metric: "speed15", goal: 1, text: () => t("Đạt từ 15 điểm ở chế độ ⚡ Tốc độ") },
+  { id: "survival", metric: "survive8", goal: 1, text: () => t("Trụ qua 8 câu ở chế độ ❤️ Sinh tồn") },
+  { id: "record", metric: "record", goal: 3, text: () => t("Ghi âm so sánh với mẫu 3 lần") },
+  { id: "stage", metric: "stage", goal: 1, text: () => t("Qua 1 màn bất kỳ (≥ 1 sao)") },
+  { id: "sentence", metric: "goodSentence", goal: 2, text: () => t("Đọc 2 câu đạt từ 80 điểm") }
 ];
 
 // Băm chuỗi ngày thành số (FNV-1a) để chọn nhiệm vụ ổn định trong ngày
@@ -34,6 +35,8 @@ export function makeQuests(day, weakCat) {
   }
   return { d: day, list, bonus: false };
 }
+// Chữ của nhiệm vụ theo ngôn ngữ hiện tại (không dùng chữ đã lưu, vì người dùng có thể đổi ngôn ngữ)
+export const questText = (it) => { const tp = TEMPLATES.find((x) => x.id === it.id); return tp ? tp.text({ cat: it.cat }) : it.text; };
 // Đảm bảo save.quests là của hôm nay
 export function ensureQuests(save, day, weakCat) {
   if (!save.quests || save.quests.d !== day) save.quests = makeQuests(day, weakCat);

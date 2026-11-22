@@ -1,6 +1,7 @@
 // Luật của các chế độ chơi nhanh (thuần, test được bằng Node).
 import { WORLDS, REAL, store, unlocked, maxTier, tierOf } from "./game.js";
 import { shuffle, pick } from "./util.js";
+import { tx } from "../i18n/index.js";
 
 export const SPEED_SECS = 60;
 // Hệ số combo: x1, cứ 3 câu đúng liên tiếp tăng 1, tối đa x4
@@ -39,7 +40,7 @@ export function survivalItem(correct, seen = new Set()) {
 
 // ---------- Boss của từng thế giới ----------
 // Mỗi boss "hiện thân" cho lỗi của thế giới đó
-export const BOSSES = {
+export const BOSSES = tx({
   final: { icon: "🦖", name: "Quái Nuốt Âm", taunt: "Ta sẽ nuốt hết âm cuối của ngươi!", lines: {
     half: "Khoan… sao ta nuốt mãi không trôi chữ T của ngươi? 😰", low: "Thôi được, ta ăn chay từ hôm nay 🥗",
     win: "Âm cuối… thật là… giòn tan… *gục* 🦖💤", lose: "Ngon! Thêm một âm cuối vào bụng ta. Lần sau nhớ giữ chặt nhé 😋" } },
@@ -67,7 +68,7 @@ export const BOSSES = {
   mix: { icon: "👑", name: "Vua Phát Âm", taunt: "Tất cả lỗi của ngươi đều phục tùng ta!", lines: {
     half: "Hừm, ngươi khá đấy. Nhưng vương miện vẫn của ta! 👑", low: "Không… không thể… thần dân của ta đâu hết rồi?! 😱",
     win: "Vương miện này… xứng với ngươi. Từ nay ngươi là Vua Phát Âm! 👑🎉", lose: "Quỳ xuống và đọc lại 'She sells seashells' một trăm lần! 🐚" } }
-};
+}, ["icon"]);
 // Lời thoại của boss theo lượng máu: start (còn đủ) · half (≤ 60%) · low (≤ 25%) · win/lose khi kết thúc
 export function bossLine(cat, { hp, result } = {}) {
   const B = BOSSES[cat], L = B.lines;

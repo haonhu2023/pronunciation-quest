@@ -1,11 +1,13 @@
 // Kho câu thoại của Vẹt Mo. Hai tính cách: "hien" (dịu dàng) và "khia" (cà khịa).
 // Nguyên tắc: chỉ trêu ÂM, trêu boss, trêu chính Mo – KHÔNG chê người học; không từ tục.
+// Ngôn ngữ khác: mỗi câu có câu tương ứng (viết lại cho buồn cười theo kiểu ngôn ngữ đó) trong src/i18n/<lang>.js.
+import { tx, fmt } from "../i18n/index.js";
 
-export const PERSONAS = { hien: "😇 Mo Hiền", khia: "😏 Mo Cà Khịa" };
+export const PERSONAS = tx({ hien: "😇 Mo Hiền", khia: "😏 Mo Cà Khịa" });
 export const DEFAULT_PERSONA = "khia";
 
 // Câu theo mức điểm
-export const SCORE_LINES = {
+export const SCORE_LINES = tx({
   hien: {
     great: ["Tuyệt vời! Chuẩn như người bản xứ 🎉", "Hoàn hảo! Mo nghe mà nở cả lông 🦜", "Đỉnh quá! Giữ phong độ nhé!"],
     good: ["Tốt lắm! Thêm chút nữa là hoàn hảo.", "Ổn rồi đó, Mo thấy bạn tiến bộ rõ!", "Hay! Thử đọc tự tin hơn chút xem?"],
@@ -20,7 +22,7 @@ export const SCORE_LINES = {
     low: ["Máy nghe xong đứng hình ba giây 😵‍💫 Thử lại nào!", "Không sao, Mo cũng từng kêu 'quạc' thay vì 'hello' 🦜", "Bình tĩnh, uống ngụm nước rồi đọc chậm lại, ta làm lại từ đầu 💪",
       "Âm thanh vừa rồi đã được gửi tới NASA để giải mã 🛸 Thử lại nhé!"]
   }
-};
+});
 
 // Họ lỗi: suy ra từ khóa lỗi do analyze()/interpret() sinh ra
 export function familyOf(key = "") {
@@ -39,7 +41,7 @@ export function familyOf(key = "") {
 }
 
 // Câu theo họ lỗi (ưu tiên hơn câu theo điểm khi có lỗi cụ thể)
-export const ERROR_LINES = {
+export const ERROR_LINES = tx({
   hien: {
     final: ["Nhớ giữ âm cuối nhé, nó quan trọng lắm đó!", "Âm cuối nhẹ thôi nhưng đừng bỏ nha."],
     ending: ["Đuôi -s, -ed nhỏ mà có võ: nó cho biết số nhiều và quá khứ đó!", "Nhớ bật đuôi ở cuối từ nhé."],
@@ -66,13 +68,14 @@ export const ERROR_LINES = {
     omit: ["Có một từ đã bốc hơi khỏi câu 🫥 Gọi nó về đi!"],
     other: ["Âm này hơi lạ, Mo phải tra từ điển cho vẹt 📖 Bấm 👄 xem nhé."]
   }
-};
+});
 
-export const GREETINGS = {
-  hien: { new: "Làm bài kiểm tra 4 phút để Mo biết bạn cần luyện gì nhé!", streak: (n) => `Chuỗi ${n} ngày rồi, giữ lửa nào! 🔥`, plain: "Mỗi ngày vài phút là đủ để tiến bộ đó!" },
-  khia: { new: "4 phút kiểm tra thôi, nhanh hơn chờ trà sữa đó 🧋", streak: (n) => `Chuỗi ${n} ngày! Bạn chăm hơn cả Mo rồi đó 😤🔥`, plain: "Mở app rồi thì luyện 5 phút đi, đừng chỉ ngắm Mo 🦜" }
-};
-export const FREEZE_LINES = {
+export const GREETINGS = tx({
+  hien: { new: "Làm bài kiểm tra 4 phút để Mo biết bạn cần luyện gì nhé!", streak: "Chuỗi {n} ngày rồi, giữ lửa nào! 🔥", plain: "Mỗi ngày vài phút là đủ để tiến bộ đó!" },
+  khia: { new: "4 phút kiểm tra thôi, nhanh hơn chờ trà sữa đó 🧋", streak: "Chuỗi {n} ngày! Bạn chăm hơn cả Mo rồi đó 😤🔥", plain: "Mở app rồi thì luyện 5 phút đi, đừng chỉ ngắm Mo 🦜" }
+});
+export const greetStreak = (p, n) => fmt(GREETINGS[p].streak, { n });
+export const FREEZE_LINES = tx({
   hien: "🧊 Mo dùng 1 lượt đóng băng để giữ chuỗi ngày cho bạn!",
   khia: "🧊 Hôm qua bạn trốn học, Mo đã lén dùng đóng băng che giấu tội lỗi 🤫"
-};
+});

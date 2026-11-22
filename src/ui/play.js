@@ -18,6 +18,7 @@ import { canRecord, record, release, drawWave } from "./recorder.js";
 import { phonesFromError } from "../engine/err-phone.js";
 import { ACCIDENTS } from "../data/worlds.js";
 import { compareHTML, resolvePhone } from "./mouth.js";
+import { t, gloss } from "../i18n/index.js";
 
 // Ghi nhận một câu trả lời ở bất kỳ chế độ nào: lịch ôn tập, nhiệm vụ/huy hiệu, thời gian luyện.
 // ms: thời gian làm câu đó.
@@ -43,10 +44,10 @@ export function play({ items, onExit, onFinish, mode = "stage" }) {
   function show() {
     const item = items[idx];
     shownAt = performance.now();
-    app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>
+    app().innerHTML = `<button class="back" id="bk">✕ ${t("Thoát")}</button>
       <div class="progress"><i style="width:${(idx / items.length) * 100}%"></i></div>
-      <p class="sub" style="text-align:center">Câu ${idx + 1}/${items.length} · ${CAT_NAME[item.cat] || "Tổng hợp"}</p>
-      <p class="keys">⌨️ 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục</p>
+      <p class="sub" style="text-align:center">${t("Câu {i}/{n}", { i: idx + 1, n: items.length })} · ${CAT_NAME[item.cat] || t("Tổng hợp")}</p>
+      <p class="keys">${t("⌨️ 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục")}</p>
       <div class="card" id="card"></div>`;
     $("#bk").onclick = onExit;
     if (window.__pq) window.__pq.lastItem = item; // móc cho kiểm thử
@@ -55,7 +56,7 @@ export function play({ items, onExit, onFinish, mode = "stage" }) {
   }
   show();
 }
-const nextBtn = (done, score, label = "Tiếp tục →") => {
+const nextBtn = (done, score, label = t("Tiếp tục →")) => {
   const b = document.createElement("div"); b.className = "row";
   b.innerHTML = `<button id="nx">${label}</button>`;
   b.querySelector("#nx").onclick = () => done(score);
@@ -67,8 +68,8 @@ export const RENDER = {
     const target = Math.random() < 0.5 ? a : b;
     if (window.__pq) window.__pq.lastTarget = target; // móc cho kiểm thử tự động (không nghe được âm thanh)
     const opts = shuffle([[a, ia], [b, ib]]);
-    card.innerHTML = `<p class="sub" style="text-align:center">Bạn nghe thấy từ nào?</p>
-      <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
+    card.innerHTML = `<p class="sub" style="text-align:center">${t("Bạn nghe thấy từ nào?")}</p>
+      <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe lại")}</button><button class="ghost" id="sl">🐢 ${t("Chậm")}</button></div><div class="voice" id="vlab"></div>
       <div class="row">${opts.map((o) => `<button class="opt" data-w="${o[0]}">${o[0]}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(target, { labelEl: card.querySelector("#vlab") });
     card.querySelector("#sl").onclick = () => speakVaried(target, { slow: true, labelEl: card.querySelector("#vlab") });
@@ -78,7 +79,7 @@ export const RENDER = {
       feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.w === target) x.classList.add("ok"); });
       const fb = card.querySelector("#fb");
-      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? "✅ Chính xác!" : "❌ Đáp án: " + target}</div>
+      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Chính xác!") : t("❌ Đáp án: {a}", { a: target })}</div>
         <div class="ipa">${opts.map((o) => `${o[0]} ${o[1]}`).join("  ≠  ")}</div>`;
       fb.appendChild(nextBtn(done, ok ? 100 : 0));
     }));
@@ -87,8 +88,8 @@ export const RENDER = {
     const [word, ans, kind] = item.d;
     const opts = kind === "ed" ? ["/t/", "/d/", "/ɪd/"] : ["/s/", "/z/", "/ɪz/"];
     card.innerHTML = `<div class="bigword">${esc(word)}</div>
-      <p class="sub" style="text-align:center">Đuôi <b>-${kind === "ed" ? "ed" : "s"}</b> trong từ này đọc là?</p>
-      <div class="row"><button class="ghost" id="rp">🔊 Nghe</button></div><div class="voice" id="vlab"></div>
+      <p class="sub" style="text-align:center">${t("Đuôi <b>-{k}</b> trong từ này đọc là?", { k: kind === "ed" ? "ed" : "s" })}</p>
+      <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe")}</button></div><div class="voice" id="vlab"></div>
       <div class="row">${opts.map((o) => `<button class="opt" data-o="${o}">${o}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
@@ -96,10 +97,10 @@ export const RENDER = {
       feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.o === ans) x.classList.add("ok"); });
       if (!ok && btn.dataset.o === "/ɪd/") logErr({ key: "-ed đọc thành /ɪd/" });
-      const rule = kind === "ed" ? "/ɪd/ chỉ sau t, d · /t/ sau p, k, f, s, sh, ch · /d/ với các âm còn lại"
-        : "/ɪz/ sau s, z, sh, ch, j · /s/ sau p, t, k, f · /z/ với các âm còn lại";
+      const rule = kind === "ed" ? t("/ɪd/ chỉ sau t, d · /t/ sau p, k, f, s, sh, ch · /d/ với các âm còn lại")
+        : t("/ɪz/ sau s, z, sh, ch, j · /s/ sau p, t, k, f · /z/ với các âm còn lại");
       const fb = card.querySelector("#fb");
-      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? "✅ Đúng!" : "❌ Đáp án: " + ans}</div><div>${rule}</div>`;
+      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Đúng!") : t("❌ Đáp án: {a}", { a: ans })}</div><div>${rule}</div>`;
       fb.appendChild(nextBtn(done, ok ? 100 : 0));
       speakVaried(word, { labelEl: card.querySelector("#vlab") });
     }));
@@ -108,8 +109,8 @@ export const RENDER = {
     const [word, syl, idx, vi] = item.d;
     const parts = syl.split("|");
     card.innerHTML = `<div class="bigword">${esc(word)}</div><div class="vi">${esc(vi)}</div>
-      <p class="sub" style="text-align:center">Nghe và chọn âm tiết được NHẤN MẠNH</p>
-      <div class="row"><button class="ghost" id="rp">🔊 Nghe</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
+      <p class="sub" style="text-align:center">${t("Nghe và chọn âm tiết được NHẤN MẠNH")}</p>
+      <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe")}</button><button class="ghost" id="sl">🐢 ${t("Chậm")}</button></div><div class="voice" id="vlab"></div>
       <div class="row">${parts.map((p, k) => `<button class="opt" data-k="${k}">${esc(p)}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
     card.querySelector("#sl").onclick = () => speakVaried(word, { slow: true, labelEl: card.querySelector("#vlab") });
@@ -121,7 +122,7 @@ export const RENDER = {
       if (!ok) logErr({ key: "Sai trọng âm" });
       const shown = parts.map((p, k) => (k === idx ? p.toUpperCase() : p)).join("·");
       const fb = card.querySelector("#fb");
-      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? "✅ Đúng!" : "❌ Chưa đúng"}</div><div class="ipa">${esc(shown)}</div>`;
+      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Đúng!") : t("❌ Chưa đúng")}</div><div class="ipa">${esc(shown)}</div>`;
       fb.appendChild(nextBtn(done, ok ? 100 : 0));
     }));
   },
@@ -129,11 +130,11 @@ export const RENDER = {
   accident(item, card, done) {
     const a = item.d, wrong = Math.random() < 0.5, spoken = wrong ? a.wrong : a.say;
     if (window.__pq) { window.__pq.lastItem = item; window.__pq.lastTarget = wrong ? "bad" : "ok"; } // móc cho kiểm thử
-    const opts = shuffle([["ok", a.okVi], ["bad", a.badVi]]);
-    card.innerHTML = `<div class="acc"><div class="sub">🚑 Tai nạn phát âm · Bạn muốn nói:</div>
-      <div class="sent">${esc(a.say)}</div><div class="vi">${esc(a.okVi)}</div>
-      <p class="sub" style="text-align:center">🎧 Nghe người này nói. Người bản xứ sẽ hiểu là…</p>
-      <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
+    const opts = shuffle([["ok", t(a.okVi)], ["bad", t(a.badVi)]]);
+    card.innerHTML = `<div class="acc"><div class="sub">🚑 ${t("Tai nạn phát âm · Bạn muốn nói:")}</div>
+      <div class="sent">${esc(a.say)}</div><div class="vi">${esc(t(a.okVi))}</div>
+      <p class="sub" style="text-align:center">${t("🎧 Nghe người này nói. Người bản xứ sẽ hiểu là…")}</p>
+      <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe lại")}</button><button class="ghost" id="sl">🐢 ${t("Chậm")}</button></div><div class="voice" id="vlab"></div>
       <div class="col">${opts.map(([k, t]) => `<button class="opt wide" data-k="${k}">${esc(t)}</button>`).join("")}</div>
       <div class="heard" id="fb" aria-live="polite"></div></div>`;
     const say = (slow) => speakVaried(spoken, { slow, labelEl: card.querySelector("#vlab") });
@@ -147,9 +148,9 @@ export const RENDER = {
       feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if ((x.dataset.k === "bad") === wrong) x.classList.add("ok"); });
       const e = analyze(a.pair[0], a.pair[1]);
-      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? "✅ Tai thính đó!" : "❌ Nghe lại nhé!"}</div>
+      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Tai thính đó!") : t("❌ Nghe lại nhé!")}</div>
         <div class="acccard ${wrong ? "crash" : "safe"}"><div class="accemo">${wrong ? a.emoji : "✅"}</div>
-          <div>${wrong ? `Người này nói <b>“${esc(a.wrong)}”</b><br>→ ${esc(a.badVi)}` : `Người này nói chuẩn <b>“${esc(a.say)}”</b><br>→ ${esc(a.okVi)}`}</div></div>
+          <div>${wrong ? `${t("Người này nói <b>“{s}”</b>", { s: esc(a.wrong) })}<br>→ ${esc(t(a.badVi))}` : `${t("Người này nói chuẩn <b>“{s}”</b>", { s: esc(a.say) })}<br>→ ${esc(t(a.okVi))}`}</div></div>
         <div class="ipa">${esc(a.pair[0])} ${esc(a.ipa[0])} ≠ ${esc(a.pair[1])} ${esc(a.ipa[1])}</div>
         ${e ? errHtml(e, a.ipa[0]) : ""}${moHTML(moLine(ok ? 95 : 40, { errKey: wrong ? e && e.key : null }))}`;
       fb.appendChild(nextBtn(done, ok ? 100 : 0));
@@ -162,7 +163,7 @@ export const RENDER = {
 const scCls = (v) => (v >= 80 ? "good" : v >= 60 ? "mid" : "low");
 function phChips(w) {
   if (!w) return "";
-  if (w.type === "Omission") return `<div class="diag">“${esc(w.w)}”: bị bỏ sót</div>`;
+  if (w.type === "Omission") return `<div class="diag">${t("“{w}”: bị bỏ sót", { w: esc(w.w) })}</div>`;
   return `<div class="phs"><b>${esc(w.w)}</b> ${w.phs.map((x) => `<span class="ph ${scCls(x.acc)}" title="${x.acc}/100">/${esc(x.p)}/<small>${x.acc}${x.got && x.acc < 60 ? ` → /${esc(x.got)}/` : ""}</small></span>`).join("")}</div>`;
 }
 // Khi đọc mà máy nghe ra đúng "từ tai nạn" của một mục ACCIDENTS (ví dụ rice → lice): hiện bong bóng 🚑
@@ -173,13 +174,13 @@ function accidentBubble(alts, text) {
   if (!a) return "";
   track("accident", { id: a.id });
   const exact = text.trim().toLowerCase() === a.say.toLowerCase();
-  return `<div class="acccard crash"><div class="accemo">${a.emoji}</div><div><b>🚑 Tai nạn phát âm!</b> Máy nghe “${esc(a.pair[0])}” thành <b>“${esc(a.pair[1])}”</b>${exact ? `<br>→ ${esc(a.badVi)}` : ""}</div></div>`;
+  return `<div class="acccard crash"><div class="accemo">${a.emoji}</div><div><b>🚑 ${t("Tai nạn phát âm!")}</b> ${t("Máy nghe “{a}” thành <b>“{b}”</b>", { a: esc(a.pair[0]), b: esc(a.pair[1]) })}${exact ? `<br>→ ${esc(t(a.badVi))}` : ""}</div></div>`;
 }
 // Một dòng lỗi, kèm nút xem khẩu hình nếu lỗi gắn với một âm cụ thể
 function errHtml(e, ipa = "") {
   const ph = phonesFromError(e.key, ipa, e.lost);
   const btn = ph && resolvePhone(ph.target)
-    ? ` <button class="mbtn" data-t="${esc(ph.target)}" data-p="${esc(ph.produced || "")}">👄 Xem khẩu hình</button><div class="mbox" hidden></div>` : "";
+    ? ` <button class="mbtn" data-t="${esc(ph.target)}" data-p="${esc(ph.produced || "")}">👄 ${t("Xem khẩu hình")}</button><div class="mbox" hidden></div>` : "";
   return `<div class="diag">🩺 ${e.word ? `<b>${esc(e.word)}</b>: ` : ""}${esc(e.msg)}${btn}</div>`;
 }
 // Bấm "Xem khẩu hình": mở/đóng hình so sánh ngay dưới dòng lỗi
@@ -190,36 +191,36 @@ function bindMouth(root) {
     const box = b.nextElementSibling;
     if (!box.innerHTML) box.innerHTML = compareHTML(b.dataset.t, b.dataset.p || null);
     box.hidden = !box.hidden;
-    b.textContent = box.hidden ? "👄 Xem khẩu hình" : "👄 Ẩn khẩu hình";
+    b.textContent = box.hidden ? "👄 " + t("Xem khẩu hình") : "👄 " + t("Ẩn khẩu hình");
   });
 }
 function azHtml(a, isSent) {
   const s = a.sub, f = (v) => (v == null ? "–" : Math.round(v));
-  const subs = `<div class="subs"><span>Độ chuẩn <b>${f(s.acc)}</b></span>${isSent ? `<span>Trôi chảy <b>${f(s.flu)}</b></span><span>Đầy đủ <b>${f(s.comp)}</b></span>${s.pros != null ? `<span>Ngữ điệu <b>${f(s.pros)}</b></span>` : ""}` : ""}</div>`;
+  const subs = `<div class="subs"><span>${t("Độ chuẩn")} <b>${f(s.acc)}</b></span>${isSent ? `<span>${t("Trôi chảy")} <b>${f(s.flu)}</b></span><span>${t("Đầy đủ")} <b>${f(s.comp)}</b></span>${s.pros != null ? `<span>${t("Ngữ điệu")} <b>${f(s.pros)}</b></span>` : ""}` : ""}</div>`;
   const words = isSent ? `<div class="sent" style="font-size:20px">${a.words.map((w, k) => `<span class="wd ${w.type === "Omission" ? "low" : scCls(w.acc)}" data-wi="${k}">${esc(w.w)}</span>`).join(" ")}</div>
-    <div class="sub" style="font-size:13px">Bấm vào một từ để xem điểm từng âm</div>` : "";
+    <div class="sub" style="font-size:13px">${t("Bấm vào một từ để xem điểm từng âm")}</div>` : "";
   const minPh = (w) => Math.min(w.acc, ...w.phs.map((x) => x.acc));
   const worst = isSent ? a.words.filter((w) => w.type !== "Omission" && w.phs.length).sort((x, y) => minPh(x) - minPh(y))[0] : a.words[0];
-  return `<div class="azbadge">Azure · chấm từng âm</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
+  return `<div class="azbadge">Azure · ${t("chấm từng âm")}</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
     a.errs.map(errHtml).join("");
 }
 // Khối "Ghi để so sánh": ghi giọng mình, xem dạng sóng, nghe xen kẽ với mẫu
 function shadowUI(el, text, isSent) {
   if (!canRecord()) { el.innerHTML = ""; return; }
-  el.innerHTML = `<div class="row"><button class="ghost" id="recb">🎙️ Ghi để so sánh với mẫu</button></div><div id="shw"></div>`;
+  el.innerHTML = `<div class="row"><button class="ghost" id="recb">🎙️ ${t("Ghi để so sánh với mẫu")}</button></div><div id="shw"></div>`;
   const btn = el.querySelector("#recb"), out = el.querySelector("#shw");
   let ctl = null;
   btn.onclick = async () => {
     if (ctl) { ctl.stop = true; return; }
     ctl = {};
     synth && synth.cancel();
-    btn.textContent = "⏹ Dừng ghi"; btn.classList.add("recording");
-    out.innerHTML = `<div class="sub">Đọc theo mẫu… (tự dừng khi bạn ngừng nói)</div>`;
+    btn.textContent = "⏹ " + t("Dừng ghi"); btn.classList.add("recording");
+    out.innerHTML = `<div class="sub">${t("Đọc theo mẫu… (tự dừng khi bạn ngừng nói)")}</div>`;
     try {
       const r = await record({ maxMs: isSent ? 8000 : 4000, ctl });
       track("record");
-      out.innerHTML = `<canvas class="wave" aria-label="Dạng sóng giọng bạn"></canvas>
-        <div class="row"><button class="ghost" id="pme">▶ Giọng mình</button><button class="ghost" id="pmo">▶ Mẫu</button><button class="ghost" id="pab">🔁 Mẫu rồi mình</button></div>
+      out.innerHTML = `<canvas class="wave" aria-label="${t("Dạng sóng giọng bạn")}"></canvas>
+        <div class="row"><button class="ghost" id="pme">▶ ${t("Giọng mình")}</button><button class="ghost" id="pmo">▶ ${t("Mẫu")}</button><button class="ghost" id="pab">🔁 ${t("Mẫu rồi mình")}</button></div>
         <audio id="myv" src="${r.url}" preload="auto"></audio>`;
       drawWave(out.querySelector(".wave"), r.buffer);
       const me = out.querySelector("#myv");
@@ -228,9 +229,9 @@ function shadowUI(el, text, isSent) {
       out.querySelector("#pmo").onclick = () => speak(text, 0.9);
       out.querySelector("#pab").onclick = async () => { await speak(text, 0.9); await playMe(); };
     } catch (e) {
-      out.innerHTML = `<span class="w-bad">${e && e.name === "NotAllowedError" ? "Hãy cho phép micro cho trang này để ghi âm." : "Không ghi âm được trên thiết bị này."}</span>`;
+      out.innerHTML = `<span class="w-bad">${e && e.name === "NotAllowedError" ? t("Hãy cho phép micro cho trang này để ghi âm.") : t("Không ghi âm được trên thiết bị này.")}</span>`;
     }
-    ctl = null; btn.textContent = "🎙️ Ghi lại"; btn.classList.remove("recording");
+    ctl = null; btn.textContent = "🎙️ " + t("Ghi lại"); btn.classList.remove("recording");
   };
 }
 // Chọn bộ chấm cho lần đọc này (xem engine/scorer.js)
@@ -239,16 +240,17 @@ function chooseScorer(item, force) {
   return pickScorer({ azureOn: azure.enabled(), hasSR: !!SR, mode: currentMode, skill: s.skill[item.cat], force,
     used: azureUsed(s, dayStr(Date.now())), limit: setting(s, "azLimit") });
 }
-const selfButtons = `<div class="row"><button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button></div>`;
+const selfRow = () => `<button class="ghost" data-self="40">😬 ${t("Chưa tốt")}</button><button class="ghost" data-self="75">🙂 ${t("Khá")}</button><button class="ghost ok" data-self="100">😎 ${t("Chuẩn")}</button>`;
+const selfButtons = () => `<div class="row">${selfRow()}</div>`;
 function speakItem(item, card, done, isSent) {
   const text = item.d[0];
   let tries = 0, best = 0, force = false;
   const planned = chooseScorer(item, false);
-  card.innerHTML = (isSent ? `<div class="sent">${esc(text)}</div><div class="vi">${esc(item.d[1])}</div>`
-      : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(item.d[2])}</div>`) +
-    `<div class="row"><button class="ghost" id="pl">🔊 Nghe mẫu</button><button class="ghost" id="sl">🐢 Nghe chậm</button></div>
-     <div class="row">${canSpeak() ? `<button class="mic" id="mic" aria-label="Bấm để đọc (phím Space)">🎙️</button>` : `<button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button>`}</div>
-     <div class="heard" id="fb" aria-live="polite">${canSpeak() ? (planned === "azure" ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Ghi âm, nghe lại so với mẫu rồi tự đánh giá"}</div>
+  card.innerHTML = (isSent ? `<div class="sent">${esc(text)}</div><div class="vi">${esc(gloss(item.d[1]))}</div>`
+      : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(gloss(item.d[2]))}</div>`) +
+    `<div class="row"><button class="ghost" id="pl">🔊 ${t("Nghe mẫu")}</button><button class="ghost" id="sl">🐢 ${t("Nghe chậm")}</button></div>
+     <div class="row">${canSpeak() ? `<button class="mic" id="mic" aria-label="${t("Bấm để đọc (phím Space)")}">🎙️</button>` : selfRow()}</div>
+     <div class="heard" id="fb" aria-live="polite">${canSpeak() ? (planned === "azure" ? t("Bấm micro và đọc to. Azure sẽ chấm từng âm") : t("Bấm micro và đọc to, rõ ràng")) : t("Ghi âm, nghe lại so với mẫu rồi tự đánh giá")}</div>
      <div class="shadow" id="shadow" ${canSpeak() ? "hidden" : ""}></div>`;
   const fb = card.querySelector("#fb");
   const shadow = card.querySelector("#shadow");
@@ -263,8 +265,8 @@ function speakItem(item, card, done, isSent) {
     const last = score >= 75 || tries >= 2;
     feedback(score >= 75);
     fb.innerHTML = `<div class="score ${cls}">${score}/100</div>${moHTML(moLine(score, { errKey }))}${html}
-      <div class="row">${last ? "" : `<button class="ghost" id="rt">🔁 Thử lại</button>`}<button id="nx">${last ? "Tiếp tục →" : "Bỏ qua"}</button></div>`;
-    if (!last) fb.querySelector("#rt").onclick = () => { fb.textContent = "Bấm micro và đọc lại"; };
+      <div class="row">${last ? "" : `<button class="ghost" id="rt">🔁 ${t("Thử lại")}</button>`}<button id="nx">${last ? t("Tiếp tục →") : t("Bỏ qua")}</button></div>`;
+    if (!last) fb.querySelector("#rt").onclick = () => { fb.textContent = t("Bấm micro và đọc lại"); };
     fb.querySelector("#nx").onclick = () => { release(); done(best); };
     shadow.hidden = false; // sau khi chấm mới mở phần ghi âm, để không tranh micro với bộ nhận dạng
   };
@@ -278,18 +280,18 @@ function speakItem(item, card, done, isSent) {
     const which = chooseScorer(item, force);
     force = false;
     if (which === "self") { // hết lượt Azure và trình duyệt không có nhận dạng: tự đánh giá
-      fb.innerHTML = `<div>Hôm nay đã hết lượt chấm Azure. Ghi âm, nghe lại rồi tự đánh giá nhé:</div>${selfButtons}`;
+      fb.innerHTML = `<div>${t("Hôm nay đã hết lượt chấm Azure. Ghi âm, nghe lại rồi tự đánh giá nhé:")}</div>${selfButtons()}`;
       bindSelf(fb); shadow.hidden = false; return;
     }
-    mic.classList.add("rec"); fb.textContent = "Đang nghe...";
+    mic.classList.add("rec"); fb.textContent = t("Đang nghe...");
     if (which === "azure") {
       const r = await azure.assess(text, isSent);
       mic.classList.remove("rec");
       if (!r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); }
-      if (r.error) { fb.innerHTML = `<span class="w-bad">${esc(r.error)}</span>${SR ? ` <button class="ghost" id="fbk">Dùng chấm của trình duyệt</button>` : ""}`;
-        const f = fb.querySelector("#fbk"); if (f) f.onclick = () => { azure.set({ on: false }); toast("Đã tắt Azure, dùng chấm của trình duyệt"); fb.textContent = "Bấm micro và đọc lại"; }; return; }
+      if (r.error) { fb.innerHTML = `<span class="w-bad">${esc(r.error)}</span>${SR ? ` <button class="ghost" id="fbk">${t("Dùng chấm của trình duyệt")}</button>` : ""}`;
+        const f = fb.querySelector("#fbk"); if (f) f.onclick = () => { azure.set({ on: false }); toast(t("Đã tắt Azure, dùng chấm của trình duyệt")); fb.textContent = t("Bấm micro và đọc lại"); }; return; }
       const a = r.json && interpret(r.json, isSent);
-      if (r.nomatch || !a || !a.words.length) { fb.textContent = "Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."; return; }
+      if (r.nomatch || !a || !a.words.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
       tries++;
       a.errs.forEach(logErr);
       logPhonemes(a.phStats);
@@ -301,20 +303,20 @@ function speakItem(item, card, done, isSent) {
     }
     const r = await listen();
     mic.classList.remove("rec");
-    if (r.error === "not-allowed" || r.error === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">Hãy cho phép micro cho trang này rồi thử lại.</span>`; return; }
-    if (!r.alts || !r.alts.length) { fb.textContent = "Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."; return; }
+    if (r.error === "not-allowed" || r.error === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">${t("Hãy cho phép micro cho trang này rồi thử lại.")}</span>`; return; }
+    if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
     tries++;
     if (isSent) {
       const s = scoreSentence(text, r.alts);
       s.errs.forEach(logErr);
       result(s.score, `<div class="sent" style="font-size:20px">${s.words.map((w, k) => `<span class="${s.marks[k] ? "w-ok" : "w-bad"}">${w}</span>`).join(" ")}</div>
-        <div>Máy nghe: “${esc(s.heard)}”</div>${s.errs.map(errHtml).join("")}${accidentBubble(r.alts, text)}`, s.errs[0] && s.errs[0].key);
+        <div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${s.errs.map(errHtml).join("")}${accidentBubble(r.alts, text)}`, s.errs[0] && s.errs[0].key);
       offerDeep();
     } else {
       const s = scoreWord(text, r.alts);
       const e = s.score < 85 ? analyze(text, s.heard) : null;
       logErr(e);
-      result(s.score, `<div>Máy nghe: “${esc(s.heard)}”</div>${e ? errHtml(e, item.d[1]) : s.score < 75 ? `<div class="diag">Nghe mẫu chậm rồi thử lại, chú ý mẹo của thế giới này.</div>` : ""}${accidentBubble(r.alts, text)}`, e && e.key);
+      result(s.score, `<div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${e ? errHtml(e, item.d[1]) : s.score < 75 ? `<div class="diag">${t("Nghe mẫu chậm rồi thử lại, chú ý mẹo của thế giới này.")}</div>` : ""}${accidentBubble(r.alts, text)}`, e && e.key);
       offerDeep();
     }
   };
@@ -323,8 +325,8 @@ function speakItem(item, card, done, isSent) {
     if (chooseScorer(item, true) !== "azure") return;
     const row = fb.querySelector(".row:last-of-type");
     const b = document.createElement("button");
-    b.className = "ghost"; b.id = "deep"; b.textContent = "🔬 Chấm kỹ (Azure)";
-    b.onclick = () => { force = true; fb.innerHTML = `<div>Bấm micro và đọc lại: lần này Azure sẽ chấm từng âm.</div>`; };
+    b.className = "ghost"; b.id = "deep"; b.textContent = "🔬 " + t("Chấm kỹ (Azure)");
+    b.onclick = () => { force = true; fb.innerHTML = `<div>${t("Bấm micro và đọc lại: lần này Azure sẽ chấm từng âm.")}</div>`; };
     row.prepend(b);
   }
 }

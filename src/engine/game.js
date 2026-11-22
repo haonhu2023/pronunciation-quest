@@ -1,18 +1,20 @@
 // Luật chơi và trạng thái người chơi. Không đụng tới DOM để test được bằng Node.
-import { WORLDS, PRIORITY } from "../data/worlds.js";
+import { WORLDS } from "../data/worlds.js";
+import { PRIORITY } from "../data/profiles.js";
+import { tx } from "../i18n/index.js";
 import { shuffle, pick, dayStr } from "./util.js";
 
-export const CAT_NAME = { final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", th: "Âm TH", stress: "Trọng âm" };
-export const RANKS = [[0, "🌱 Người mới"], [150, "🥉 Tập sự"], [400, "🥈 Khá"], [900, "🥇 Giỏi"], [1800, "💎 Chuẩn bản xứ"]];
-const FIRST = {
+export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", th: "Âm TH", stress: "Trọng âm" });
+export const RANKS = tx([[0, "🌱 Người mới"], [150, "🥉 Tập sự"], [400, "🥈 Khá"], [900, "🥇 Giỏi"], [1800, "💎 Chuẩn bản xứ"]]);
+const FIRST = tx({
   listen: { icon: "👂", name: "Nghe & phân biệt", desc: "Nghe 1 từ, chọn đúng trong cặp từ gần giống" },
   sort: { icon: "🧮", name: "Phân loại đuôi", desc: "Nghe từ, chọn cách đọc đúng của đuôi -s / -ed" },
   stress: { icon: "📢", name: "Tìm trọng âm", desc: "Nghe từ, chọn âm tiết được nhấn mạnh" }
-};
-const SPEAK = {
+});
+const SPEAK = tx({
   words: { icon: "🗣️", name: "Đọc từ", desc: "Đọc to từng từ, máy chấm điểm và gọi tên lỗi" },
   sent: { icon: "💬", name: "Đọc câu", desc: "Đọc cả câu, xem từ nào bị sai" }
-};
+});
 export const firstKind = (w) => (w.sorts ? "sort" : w.stress ? "stress" : "listen");
 export const stagesOf = (w) => [firstKind(w), "words", "sent"];
 export const stageInfo = (k) => FIRST[k] || SPEAK[k];

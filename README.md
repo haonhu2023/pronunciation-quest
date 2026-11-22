@@ -44,6 +44,15 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
 
+**🌐 Đa ngôn ngữ, cho mọi quốc gia (v3.6)**
+- **Giao diện Tiếng Việt / English.** App tự chọn theo ngôn ngữ của máy, đổi được ở Cài đặt hoặc ngay bước 1 của hướng dẫn. Có hơn 700 câu đã dịch, kể cả câu đùa của Mo và lời thoại boss (viết lại cho hợp kiểu đùa tiếng Anh, không dịch máy).
+- **Hồ sơ theo tiếng mẹ đẻ**, chọn trong Cài đặt:
+  - 🇻🇳 **Người Việt**: thứ tự ưu tiên và bằng chứng từ nghiên cứu về người học Việt Nam (như trước).
+  - 🌍 **Người học quốc tế**: xếp theo *Lingua Franca Core* (Jenkins 2000) và tải chức năng (Munro & Derwing 2006). Phụ âm cuối, cụm phụ âm, nguyên âm dài – ngắn, L–R và trọng âm được ưu tiên; TH xuống thấp nhất vì hiếm khi làm người nghe quốc tế hiểu sai. Phần "Vì sao cần luyện" nêu lỗi điển hình của người nói tiếng Trung, Nhật, Hàn, Tây Ban Nha, Ả Rập…
+- Ở tiếng Anh, câu luyện không hiện nghĩa tiếng Việt. Câu "Tai nạn phát âm" hiện nghĩa bằng tiếng Anh, kèm emoji.
+- **Thêm ngôn ngữ mới:** tạo `src/i18n/<mã>.js` (khóa là câu tiếng Việt trong code), thêm vào `LANGS` trong `src/i18n/index.js`, rồi chạy `node tools/i18n-keys.mjs <mã>` để biết còn thiếu câu nào. Unit test `tests/unit/i18n.test.js` kiểm tra không thiếu câu nào, các chỗ `{n}` và thẻ HTML được giữ nguyên.
+- Trang thí điểm cho giáo viên (`pilot.html`) và `guide.html` hiện vẫn chỉ có tiếng Việt.
+
 **Dễ dùng cho mọi người**
 - Giao diện **sáng/tối** (theo máy hoặc tự chọn), **chữ lớn**, tôn trọng "giảm chuyển động" của hệ thống.
 - **Bàn phím**: 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục. Hỗ trợ trình đọc màn hình (`aria-live`, nhãn nút, chuyển tiêu điểm).
@@ -143,6 +152,8 @@ src/engine/              logic thuần (test được bằng Node)
   session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO
   ics.js                 tạo tệp lịch nhắc luyện (.ics lặp hằng ngày)
 src/data/humor.js        câu thoại Vẹt Mo (Hiền / Cà khịa) theo điểm và theo họ lỗi
+src/data/profiles.js     hồ sơ tiếng mẹ đẻ (vi / quốc tế): mức ưu tiên, cấp độ, bằng chứng
+src/i18n/                index.js (t, tx, chọn ngôn ngữ), en.js (từ điển tiếng Anh)
 src/ui/                  giao diện: màn hình, trình chơi, âm thanh, client Azure,
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
@@ -162,7 +173,8 @@ npx playwright install chromium   # lần đầu
 npm run test:e2e       # E2E: micro/Azure giả lập, ôn tập (tua đồng hồ), ghi âm, khẩu hình, tiến bộ,
                        #      nhiệm vụ, Tốc độ/Sinh tồn/Boss, chấm kết hợp, chia sẻ, offline, sao lưu,
                        #      giao diện sáng/tối, bàn phím, hướng dẫn lần đầu, cài app/bản mới, thí điểm → pilot.html,
-                       #      Luyện 5 phút, tai nạn phát âm, Mo hai tính cách, boss thoại, líu lưỡi, .ics, chơi thử
+                       #      Luyện 5 phút, tai nạn phát âm, Mo hai tính cách, boss thoại, líu lưỡi, .ics, chơi thử,
+                       #      giao diện tiếng Anh + hồ sơ quốc tế (không sót chữ tiếng Việt)
 ```
 GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
 

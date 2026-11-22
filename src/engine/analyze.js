@@ -1,5 +1,6 @@
 // Suy ra loại lỗi phát âm từ chữ máy nghe được (nhận dạng của trình duyệt).
 import { norm, lev } from "./util.js";
+import { t as tr } from "../i18n/index.js";
 
 // [chữ trong từ đích, chữ máy nghe được, nhãn lỗi, lời khuyên]
 export const SUBS = [
@@ -33,7 +34,18 @@ export const SUBS = [
   ["e", "a", "/e/ → /æ/", "Há miệng vừa phải cho /e/."],
   ["a", "u", "/æ/ → /ʌ/", "/æ/ há rộng, kéo khóe môi ngang."],
   ["u", "a", "/ʌ/ → /æ/", "/ʌ/ ngắn, miệng mở nhẹ."]
-];
+].map(([a, b, k, tip]) => [a, b, k, tr(tip)]);
+// Các khóa lỗi cố định (lưu trong dữ liệu, dịch khi hiển thị)
+export const ERR_KEYS = ["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s", "Thêm /s/ thừa", "-ed đọc thành /ɪd/", "Chèn nguyên âm vào cụm",
+  "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều"];
+// Tên lỗi để hiển thị (khóa lỗi lưu trong dữ liệu luôn là tiếng Việt)
+export function errName(key = "") {
+  let m = key.match(/^Bỏ âm cuối (\/.+\/)$/);
+  if (m) return tr("Bỏ âm cuối {p}", { p: m[1] });
+  m = key.match(/^(\/.+\/) chưa chuẩn$/);
+  if (m) return tr("{p} chưa chuẩn", { p: m[1] });
+  return tr(key);
+}
 const VOW = "aeiou";
 export function analyze(target, heard) {
   const t = norm(target), h = norm(heard);
@@ -42,13 +54,13 @@ export function analyze(target, heard) {
   const splitsDigraph = t.length === h.length + 1 && t.endsWith("h") && /[tsc]$/.test(h);
   if (t.startsWith(h) && h.length >= 2 && !splitsDigraph) {
     const lost = t.slice(h.length);
-    if (/^(e?d)$/.test(lost)) return { key: "Bỏ đuôi -ed", msg: "Bạn bỏ mất đuôi -ed. Đọc rõ /t/, /d/ hoặc /ɪd/ ở cuối." };
-    if (/^(e?s)$/.test(lost)) return { key: "Bỏ đuôi -s", msg: "Bạn bỏ mất đuôi -s. Giữ âm /s/, /z/ hoặc /ɪz/ ở cuối." };
-    return { key: "Bỏ âm cuối", msg: `Bạn bỏ mất âm cuối “${lost}”. Bật nhẹ hoặc giữ âm cuối thật rõ.`, lost };
+    if (/^(e?d)$/.test(lost)) return { key: "Bỏ đuôi -ed", msg: tr("Bạn bỏ mất đuôi -ed. Đọc rõ /t/, /d/ hoặc /ɪd/ ở cuối.") };
+    if (/^(e?s)$/.test(lost)) return { key: "Bỏ đuôi -s", msg: tr("Bạn bỏ mất đuôi -s. Giữ âm /s/, /z/ hoặc /ɪz/ ở cuối.") };
+    return { key: "Bỏ âm cuối", msg: tr("Bạn bỏ mất âm cuối “{lost}”. Bật nhẹ hoặc giữ âm cuối thật rõ.", { lost }), lost };
   }
-  if (h === t + "s" || h === t + "es") return { key: "Thêm /s/ thừa", msg: "Bạn thêm âm /s/ thừa ở cuối từ." };
+  if (h === t + "s" || h === t + "es") return { key: "Thêm /s/ thừa", msg: tr("Bạn thêm âm /s/ thừa ở cuối từ.") };
   if (/ed$/.test(t) && (h === t.slice(0, -2) + "id" || h === t.slice(0, -1) + "id" || h === t.slice(0, -2) + "ead"))
-    return { key: "-ed đọc thành /ɪd/", msg: "Đuôi -ed ở đây không đọc /ɪd/. Chỉ đọc /ɪd/ sau t, d." };
+    return { key: "-ed đọc thành /ɪd/", msg: tr("Đuôi -ed ở đây không đọc /ɪd/. Chỉ đọc /ɪd/ sau t, d.") };
   // Thử thay thế âm: lần 1 khớp chính xác, lần 2 cho lệch 1 ký tự (vì máy ghi chính tả: she → "see", very → "berry")
   const subs = (tol) => {
     for (const [a, b, key, tip] of SUBS) {
@@ -56,7 +68,7 @@ export function analyze(target, heard) {
       let p = t.indexOf(a);
       while (p !== -1) {
         const c = t.slice(0, p) + b + t.slice(p + a.length);
-        if (c === h || (tol && c.length >= 2 && h.length >= 2 && lev(c, h) <= tol)) return { key, msg: `Lỗi ${key}: máy nghe thành “${h}”. ${tip}` };
+        if (c === h || (tol && c.length >= 2 && h.length >= 2 && lev(c, h) <= tol)) return { key, msg: tr("Lỗi {key}: máy nghe thành “{h}”. {tip}", { key: tr(key), h, tip }) };
         p = t.indexOf(a, p + 1);
       }
     }
@@ -65,11 +77,11 @@ export function analyze(target, heard) {
   const exact = subs(0);
   if (exact) return exact;
   const groups = (s) => (s.match(/[aeiouy]+/g) || []).length;
-  const epen = { key: "Chèn nguyên âm vào cụm", msg: "Bạn chèn thêm nguyên âm vào cụm phụ âm (kiểu sport → support). Ghép các phụ âm sát nhau, không thêm 'ơ'." };
+  const epen = { key: "Chèn nguyên âm vào cụm", msg: tr("Bạn chèn thêm nguyên âm vào cụm phụ âm (kiểu sport → support). Ghép các phụ âm sát nhau, không thêm 'ơ'.") };
   for (let i = 0; i < h.length; i++) if (VOW.includes(h[i]) && h.slice(0, i) + h.slice(i + 1) === t) return epen;
   for (let i = 0; i < t.length; i++)
     if (!VOW.includes(t[i]) && t.slice(0, i) + t.slice(i + 1) === h)
-      return { key: "Bỏ phụ âm trong cụm", msg: `Bạn bỏ mất phụ âm “${t[i]}”. Đọc đủ từng phụ âm trong cụm.` };
+      return { key: "Bỏ phụ âm trong cụm", msg: tr("Bạn bỏ mất phụ âm “{c}”. Đọc đủ từng phụ âm trong cụm.", { c: t[i] }) };
   const fuzzy = subs(1);
   if (fuzzy) return fuzzy;
   // Âm cuối bị nuốt nhưng máy viết thành từ đồng âm (seat → "see", bike → "buy")
@@ -77,7 +89,7 @@ export function analyze(target, heard) {
   const m = base.match(/[^aeiouy]+$/);
   const stem = m ? base.slice(0, -m[0].length) : "";
   if (m && stem && h.length < t.length && lev(stem, h) <= (h.length >= 3 ? 2 : 1))
-    return { key: "Bỏ âm cuối", msg: `Có vẻ bạn bỏ mất âm cuối “${m[0]}” (máy nghe thành “${h}”). Bật nhẹ hoặc giữ âm cuối thật rõ.`, lost: m[0] };
+    return { key: "Bỏ âm cuối", msg: tr("Có vẻ bạn bỏ mất âm cuối “{lost}” (máy nghe thành “{h}”). Bật nhẹ hoặc giữ âm cuối thật rõ.", { lost: m[0], h }), lost: m[0] };
   if (h.length > t.length && groups(h) > groups(t) && lev(h, t) <= 2) return epen;
   return null;
 }

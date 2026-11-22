@@ -1,5 +1,6 @@
 // Huy hiệu: mỗi cái là điều kiện thuần trên dữ liệu lưu. Mở khóa một lần, ghi ngày.
 import { REAL, complete, progressSince } from "./game.js";
+import { t } from "../i18n/index.js";
 
 export const BADGE_XP = 30;
 const st = (s, k) => (s.stats && s.stats[k]) || 0;
@@ -30,6 +31,7 @@ export const BADGES = [
   { id: "accident1", icon: "🚑", name: "Tai nạn đầu tiên", desc: "Mở thẻ Tai nạn phát âm đầu tiên", test: (s) => Object.keys(s.accidents || {}).length >= 1 },
   { id: "accident10", icon: "📒", name: "Nhà sưu tầm tai nạn", desc: "Mở 10 thẻ trong Sổ tai nạn", test: (s) => Object.keys(s.accidents || {}).length >= 10 }
 ];
+for (const b of BADGES) { b.name = t(b.name); b.desc = t(b.desc); }
 // Trả về danh sách huy hiệu vừa mở (và ghi vào save.badges)
 export function checkBadges(save, day) {
   const fresh = [];

@@ -1,4 +1,5 @@
 // Giọng mẫu (speechSynthesis) và nhận dạng giọng nói của trình duyệt.
+import { t } from "../i18n/index.js";
 import { azure } from "./azure-client.js";
 import { toast } from "./dom.js";
 import { pickVariant } from "../engine/voices.js";
@@ -11,7 +12,7 @@ export const canSpeak = () => !!SR || useAz();
 // Đọc mẫu bằng một giọng en-US ổn định (để bắt chước); trả về Promise xong khi đọc hết
 // (có hạn chờ để không treo nếu trình duyệt không báo).
 export function speak(text, rate = 0.85, opts = {}) {
-  if (!synth) { toast("Trình duyệt không hỗ trợ đọc mẫu"); return Promise.resolve(); }
+  if (!synth) { toast(t("Trình duyệt không hỗ trợ đọc mẫu")); return Promise.resolve(); }
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-US"; u.rate = rate;
@@ -30,7 +31,7 @@ export function speak(text, rate = 0.85, opts = {}) {
 export function speakVaried(text, { slow = false, labelEl = null } = {}) {
   const v = pickVariant(synth ? synth.getVoices() : []);
   const rate = slow ? 0.5 : v.rate;
-  if (labelEl) labelEl.textContent = `🎧 ${slow ? v.label.replace(/ · .*$/, " · rất chậm") : v.label}`;
+  if (labelEl) labelEl.textContent = `🎧 ${slow ? v.label.replace(/ · .*$/, " · " + t("rất chậm")) : v.label}`;
   return speak(text, rate, { voice: v.voice, pitch: v.pitch });
 }
 export function listen() {

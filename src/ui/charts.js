@@ -1,4 +1,5 @@
 // Thẻ tiến bộ (stat tile): tên nhóm · điểm hiện tại · thay đổi so với mốc đầu (▲/▼ + số có dấu) · sparkline.
+import { t } from "../i18n/index.js";
 // Một chuỗi mỗi thẻ nên không cần chú giải; số liệu đầy đủ có ở bảng bên dưới (tooltip chỉ để bổ sung).
 import { esc } from "../engine/util.js";
 
@@ -23,9 +24,9 @@ export function sparkline(points, label) {
   const y = (v) => PAD + ((hi - v) * (H - 2 * PAD)) / (hi - lo);
   const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ");
   const last = points[points.length - 1];
-  const dots = points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="10" fill="transparent"><title>${fmtDay(p.d)}: ${p.v} điểm</title></circle>`).join("");
+  const dots = points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="10" fill="transparent"><title>${fmtDay(p.d)}: ${t("{n} điểm", { n: p.v })}</title></circle>`).join("");
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(label)}: ${points.map((p) => p.v).join(", ")}">
-    <line x1="${PAD}" x2="${W - PAD}" y1="${y(points[0].v).toFixed(1)}" y2="${y(points[0].v).toFixed(1)}" style="stroke:var(--track,${TRACK})" stroke-width="1"><title>Mốc đầu: ${points[0].v} điểm</title></line>
+    <line x1="${PAD}" x2="${W - PAD}" y1="${y(points[0].v).toFixed(1)}" y2="${y(points[0].v).toFixed(1)}" style="stroke:var(--track,${TRACK})" stroke-width="1"><title>${t("Mốc đầu: {n} điểm", { n: points[0].v })}</title></line>
     ${points.length > 1 ? `<path d="${line}" fill="none" style="stroke:var(--pri,${ACCENT})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
     <circle cx="${x(points.length - 1).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="4" style="fill:var(--pri,${ACCENT});stroke:var(--ring,#0f172a)" stroke-width="2"/>
     ${dots}
@@ -35,13 +36,13 @@ export function sparkline(points, label) {
 // p: kết quả progressSince (có thể null)
 export function progressTile(name, icon, p, points) {
   const v = p ? p.to : null;
-  const delta = !p || p.points < 2 ? `<span class="dl flat">mới đo 1 lần</span>`
+  const delta = !p || p.points < 2 ? `<span class="dl flat">${t("mới đo 1 lần")}</span>`
     : p.delta > 0 ? `<span class="dl up">▲ +${p.delta}</span>`
     : p.delta < 0 ? `<span class="dl down">▼ ${p.delta}</span>` : `<span class="dl flat">■ 0</span>`;
   return `<div class="tile" tabindex="0">
     <div class="tl">${icon} ${esc(name)}</div>
     <div class="tv">${v == null ? "–" : v}<small>${v == null ? "" : "/100"}</small></div>
-    <div class="td">${v == null ? `<span class="dl flat">chưa có dữ liệu</span>` : `${delta}${p.points >= 2 ? ` <small>từ ${fmtDay(p.fromDay)}</small>` : ""}`}</div>
+    <div class="td">${v == null ? `<span class="dl flat">${t("chưa có dữ liệu")}</span>` : `${delta}${p.points >= 2 ? ` <small>${t("từ {d}", { d: fmtDay(p.fromDay) })}</small>` : ""}`}</div>
     ${sparkline(points, name)}
   </div>`;
 }
@@ -49,6 +50,6 @@ export function progressTile(name, icon, p, points) {
 // Bảng số liệu: mỗi hàng một ngày, mỗi cột một nhóm
 export function historyTable(hist, cats, names) {
   const rows = hist.slice(-30).reverse();
-  return `<div class="tblwrap"><table class="htbl"><thead><tr><th>Ngày</th>${cats.map((c) => `<th>${esc(names[c])}</th>`).join("")}</tr></thead>
+  return `<div class="tblwrap"><table class="htbl"><thead><tr><th>${t("Ngày")}</th>${cats.map((c) => `<th>${esc(names[c])}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((h) => `<tr><td>${fmtDay(h.d)}</td>${cats.map((c) => `<td>${h.skill[c] ?? "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }

@@ -1,4 +1,5 @@
 // Lưu tiến độ: IndexedDB (dự phòng localStorage), tự chuyển dữ liệu từ bản cũ, xuất/nhập sao lưu.
+import { t } from "../i18n/index.js";
 export const SAVE_VERSION = 3;
 export const LEGACY_KEYS = ["pq-save-v2"];
 const FALLBACK_KEY = "pq-save-v3";
@@ -40,11 +41,11 @@ export function exportText(save, now = new Date()) {
 }
 export function parseImport(text) {
   let o;
-  try { o = JSON.parse(text); } catch (e) { throw new Error("File không phải JSON hợp lệ"); }
-  if (!o || typeof o !== "object") throw new Error("File sao lưu không hợp lệ");
-  if (o.app && o.app !== "pronunciation-quest") throw new Error("File sao lưu của ứng dụng khác");
+  try { o = JSON.parse(text); } catch (e) { throw new Error(t("File không phải JSON hợp lệ")); }
+  if (!o || typeof o !== "object") throw new Error(t("File sao lưu không hợp lệ"));
+  if (o.app && o.app !== "pronunciation-quest") throw new Error(t("File sao lưu của ứng dụng khác"));
   const raw = o.save || o;
-  if (typeof raw.xp !== "number") throw new Error("File sao lưu thiếu dữ liệu tiến độ");
+  if (typeof raw.xp !== "number") throw new Error(t("File sao lưu thiếu dữ liệu tiến độ"));
   return normalize(raw);
 }
 

@@ -1,7 +1,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { PERSONAS, SCORE_LINES, ERROR_LINES, GREETINGS, FREEZE_LINES, familyOf } from "../../src/data/humor.js";
+import { PERSONAS, SCORE_LINES, ERROR_LINES, GREETINGS, FREEZE_LINES, familyOf, greetStreak } from "../../src/data/humor.js";
 import { SUBS } from "../../src/engine/analyze.js";
 import { BOSSES, bossLine } from "../../src/engine/modes.js";
 import { WORLDS, ACCIDENTS, TWISTERS } from "../../src/data/worlds.js";
@@ -20,7 +20,7 @@ const AZURE_KEYS = ["/θ/ → /t/", "/ð/ → /d/", "/r/ → /l/", "/ʃ/ → /s/
 test("Mo: hai tính cách đủ mọi mức điểm, câu chào, câu đóng băng; không câu rỗng", () => {
   for (const p of Object.keys(PERSONAS)) {
     for (const b of ["great", "good", "mid", "low"]) { assert.ok(SCORE_LINES[p][b].length >= 3, `${p}.${b}`); assert.ok(SCORE_LINES[p][b].every((l) => l.trim().length > 5)); }
-    assert.ok(GREETINGS[p].new && GREETINGS[p].plain && GREETINGS[p].streak(5).includes("5"));
+    assert.ok(GREETINGS[p].new && GREETINGS[p].plain && greetStreak(p, 5).includes("5"));
     assert.ok(FREEZE_LINES[p]);
   }
 });

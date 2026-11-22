@@ -1,4 +1,5 @@
 // Sơ đồ khẩu hình (mặt cắt nhìn ngang, mặt quay sang phải) vẽ bằng SVG theo tham số.
+import { t, tx } from "../i18n/index.js";
 // Đây là sơ đồ đơn giản hóa để gợi ý vị trí lưỡi/môi, không phải ảnh giải phẫu chính xác.
 // Không đụng tới DOM nên dùng được cả trong test Node.
 import { TIPS } from "../engine/azure-interpret.js";
@@ -23,7 +24,7 @@ const TONGUE = {
 };
 // Âm → tham số. lips: neutral|spread|round|closed|labiodental|open; jaw: độ mở (0..1);
 // flow: hiss (xát, hơi thoát liên tục) | stop (bật hơi) | nasal | approx (lướt) | vowel
-const P = (name, tongue, lips, jaw, voiced, flow, long = false) => ({ name, tongue, lips, jaw, voiced, flow, long });
+const P = (name, tongue, lips, jaw, voiced, flow, long = false) => ({ name: t(name), tongue, lips, jaw, voiced, flow, long });
 export const PHONES = {
   "θ": P("TH vô thanh (think)", "dental", "neutral", 0.35, false, "hiss"),
   "ð": P("TH hữu thanh (this)", "dental", "neutral", 0.35, true, "hiss"),
@@ -67,8 +68,8 @@ export const FOCUS = {
   sh: ["s", "ʃ", "z", "dʒ"], vowel: ["iː", "ɪ", "æ", "ʌ"], th: ["θ", "ð", "t", "s"], stress: []
 };
 
-const FLOW_TEXT = { hiss: "hơi xát liên tục", stop: "chặn rồi bật hơi", nasal: "hơi qua mũi", approx: "lướt, không chặn hơi", vowel: "nguyên âm" };
-const LIPS_TEXT = { neutral: "môi tự nhiên", spread: "môi bẹt, kéo ngang", round: "chu môi tròn", closed: "mím môi", labiodental: "răng trên chạm môi dưới", open: "há miệng rộng" };
+const FLOW_TEXT = tx({ hiss: "hơi xát liên tục", stop: "chặn rồi bật hơi", nasal: "hơi qua mũi", approx: "lướt, không chặn hơi", vowel: "nguyên âm" });
+const LIPS_TEXT = tx({ neutral: "môi tự nhiên", spread: "môi bẹt, kéo ngang", round: "chu môi tròn", closed: "mím môi", labiodental: "răng trên chạm môi dưới", open: "há miệng rộng" });
 
 // Vẽ một sơ đồ. color: màu nhấn (lưỡi). Trả về chuỗi SVG.
 export function mouthSVG(sym, { color = "#f472b6", size = 150, label = "" } = {}) {
@@ -98,9 +99,9 @@ export function mouthSVG(sym, { color = "#f472b6", size = 150, label = "" } = {}
   const air = nasal ? arrow(84, 52, 176, 44) : ph.flow === "vowel" || ph.flow === "approx" ? arrow(150, 88 + d * 0.5, 186, 88 + d * 0.5)
     : arrow(160, ph.lips === "labiodental" ? 76 : 80 + d * 0.3, 190, ph.lips === "labiodental" ? 76 : 80 + d * 0.3);
   const voice = ph.voiced
-    ? `<path d="M22 122 l5 -6 l5 6 l5 -6 l5 6 l5 -6" stroke="#4ade80" stroke-width="2.5" fill="none"><title>rung cổ họng</title></path>`
-    : `<path d="M22 119 h30" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3 3"><title>không rung</title></path>`;
-  return `<svg class="mouth" viewBox="0 0 200 160" width="${size}" height="${size * 0.8}" role="img" aria-label="Khẩu hình ${ph.name}">
+    ? `<path d="M22 122 l5 -6 l5 6 l5 -6 l5 6 l5 -6" stroke="#4ade80" stroke-width="2.5" fill="none"><title>${t("rung cổ họng")}</title></path>`
+    : `<path d="M22 119 h30" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3 3"><title>${t("không rung")}</title></path>`;
+  return `<svg class="mouth" viewBox="0 0 200 160" width="${size}" height="${size * 0.8}" role="img" aria-label="${t("Khẩu hình {p}", { p: ph.name })}">
   <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker></defs>
   <style>.mt{font:10px system-ui,sans-serif;fill:var(--mut,#94a3b8)}.ln{fill:none;stroke:var(--line,#cbd5e1);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}</style>
   <path class="ln" d="M60 20 Q120 14 160 30 L178 46 Q182 52 172 54 L160 56"/>
@@ -123,7 +124,7 @@ export function phoneCaption(sym) {
   const k = resolvePhone(sym);
   if (!k) return "";
   const ph = PHONES[k];
-  return `${LIPS_TEXT[ph.lips]} · ${FLOW_TEXT[ph.flow]}${ph.voiced ? " · rung cổ họng" : " · không rung"}${ph.long ? " · kéo dài" : ""}`;
+  return `${LIPS_TEXT[ph.lips]} · ${FLOW_TEXT[ph.flow]}${ph.voiced ? " · " + t("rung cổ họng") : " · " + t("không rung")}${ph.long ? " · " + t("kéo dài") : ""}`;
 }
 export const phoneTip = (sym) => TIPS[sym] || TIPS[resolvePhone(sym)] || "";
 
@@ -132,7 +133,7 @@ export function compareHTML(target, produced) {
   const card = (sym, title, color) => resolvePhone(sym)
     ? `<figure class="mfig">${mouthSVG(sym, { color, size: 128 })}<figcaption><b>${title} /${sym}/</b><br><small>${phoneCaption(sym)}</small></figcaption></figure>` : "";
   const tip = phoneTip(target);
-  return `<div class="mcompare">${card(target, "Âm đúng", "#4ade80")}${produced ? card(produced, "Bạn đang đọc", "#f87171") : ""}</div>` +
+  return `<div class="mcompare">${card(target, t("Âm đúng"), "#4ade80")}${produced ? card(produced, t("Bạn đang đọc"), "#f87171") : ""}</div>` +
     (tip ? `<div class="sub" style="text-align:left">💡 ${tip}</div>` : "") +
-    `<div class="sub mnote">Sơ đồ đơn giản hóa: vòng vàng = chỗ lưỡi/môi chạm, mũi tên = đường hơi.</div>`;
+    `<div class="sub mnote">${t("Sơ đồ đơn giản hóa: vòng vàng = chỗ lưỡi/môi chạm, mũi tên = đường hơi.")}</div>`;
 }
