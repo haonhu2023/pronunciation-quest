@@ -37,10 +37,12 @@ export function parseReport(text) {
   return o;
 }
 
-// Bài đọc thí điểm: câu đầu tiên của mỗi thế giới (8 nhóm lỗi) + 2 câu Boss tổng hợp → 10 câu cố định
+// Bài đọc thí điểm: câu đầu tiên của mỗi thế giới (8 nhóm lỗi ban đầu) + 2 câu Boss tổng hợp → 10 câu cố định.
+// Giữ cố định danh sách nhóm để bài đọc trước/sau của một đợt thí điểm luôn so sánh được, kể cả khi thêm thế giới mới.
+export const PILOT_CATS = ["final", "ending", "cluster", "lrn", "sh", "vowel", "th", "stress", "mix"];
 export function pilotSentences() {
   const out = [];
-  for (const w of WORLDS) {
+  for (const w of WORLDS.filter((x) => PILOT_CATS.includes(x.cat))) {
     const take = w.cat === "mix" ? 2 : 1;
     w.sentences.slice(0, take).forEach((d) => out.push({ type: "sent", d, cat: w.cat, w: w.id }));
   }

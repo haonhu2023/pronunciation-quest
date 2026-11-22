@@ -9,7 +9,7 @@ export const STEPS = tx([
   { title: "Chào bạn, mình là Vẹt Mo! 🦜", body: L1 === "vi" ? "Pronunciation Quest giúp người Việt sửa đúng những lỗi phát âm hay gặp nhất: nuốt âm cuối, đuôi -s/-ed, TH, L–R–N… Mỗi ngày chỉ cần 5–10 phút. Chọn kiểu Mo bạn muốn nói chuyện cùng:"
     : "Pronunciation Quest giúp bạn sửa những lỗi phát âm tiếng Anh làm người nghe khó hiểu nhất: nuốt âm cuối, cụm phụ âm, L–R, nguyên âm dài – ngắn, trọng âm… Mỗi ngày chỉ cần 5–10 phút. Chọn kiểu Mo bạn muốn nói chuyện cùng:" },
   { title: "🎙️ Vì sao cần micro?", body: "Bạn đọc to, máy chấm và gọi tên lỗi, kèm hình khẩu hình để sửa. Tiến độ chỉ lưu trên máy này. Giọng đọc được gửi tới dịch vụ nhận dạng của trình duyệt (hoặc Azure nếu bật) để chấm, game không lưu bản ghi." },
-  { title: "🩺 Bắt đầu bằng 4 phút kiểm tra", body: "16 câu ngắn để Mo biết bạn yếu ở đâu, rồi xếp lộ trình riêng. Cứ làm theo cảm nhận, đừng đoán bừa nhé!" }
+  { title: "🩺 Bắt đầu bằng 5 phút kiểm tra", body: "18 câu ngắn để Mo biết bạn yếu ở đâu, rồi xếp lộ trình riêng. Cứ làm theo cảm nhận, đừng đoán bừa nhé!" }
 ]);
 export const needsOnboarding = () => !store.save.diag && !(store.save.settings && store.save.settings.onboarded);
 export function markOnboarded() {

@@ -79,6 +79,22 @@ test.describe("máy tiếng Anh", () => {
   });
 });
 
+test.describe("máy tiếng Anh: hướng dẫn", () => {
+  test.use({ locale: "en-US" });
+  test("Cài đặt dẫn tới trang hướng dẫn tiếng Anh; hai trang hướng dẫn trỏ sang nhau", async ({ page }) => {
+    await page.addInitScript(seed);
+    await page.goto("/");
+    await page.locator('nav button[data-go="set"]').click();
+    await page.locator('a[href="guide-en.html"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h2")).toHaveText("📖 Guide");
+    expect(await page.evaluate((re) => new RegExp(re, "i").test(document.querySelector("main").innerText.replace("Hướng dẫn tiếng Việt", "")), VI.source)).toBe(false);
+    await page.locator('a[href="guide.html"]').click();
+    await expect(page.locator("h2")).toHaveText("📖 Hướng dẫn");
+    await expect(page.locator('a[href="guide-en.html"]')).toBeVisible();
+  });
+});
+
 test.describe("máy tiếng Anh: các màn còn lại", () => {
   test.use({ locale: "en-GB" });
   test("hướng dẫn 3 bước, chơi thử, Tốc độ, Sinh tồn, líu lưỡi: không còn chữ tiếng Việt", async ({ page }) => {

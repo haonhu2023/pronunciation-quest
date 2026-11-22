@@ -19,7 +19,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 ## Cách hoạt động
 **Học hiệu quả**
-1. **Kiểm tra đầu vào** (16 câu, khoảng 4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc. Sau 14 ngày, game nhắc kiểm tra lại.
+1. **Kiểm tra đầu vào** (18 câu, khoảng 5 phút): đo điểm của bạn ở 9 nhóm lỗi hay gặp. Sau 14 ngày, game nhắc kiểm tra lại.
 2. **Lộ trình cá nhân**: 3 thế giới ưu tiên được tính bằng (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu, và được mở khóa ngay.
 3. **Luyện theo bậc khó**: mỗi thế giới có 3 bậc; câu hỏi được chọn theo kỹ năng của bạn.
 4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng và tốc độ mỗi lần phát (high variability phonetic training).
@@ -40,9 +40,15 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **🚑 Tai nạn phát âm** (26 câu): nghe một người nói "I love rice" hay "I love lice", rồi đoán người bản xứ hiểu là "Tôi mê cơm" hay "Tôi mê… chấy 🐛". Khi bạn đọc mà máy nghe ra đúng từ "tai nạn", Mo hiện bong bóng 🚑. Các thẻ đã gặp được gom vào **📒 Sổ tai nạn** trong Hồ sơ.
 - **🦜 Vẹt Mo hai tính cách**: 😏 **Cà khịa** (mặc định) hoặc 😇 **Hiền**. Câu thoại hợp với từng họ lỗi, ví dụ "Âm cuối đi đâu rồi? Mo báo công an tìm giúp 🚓". Chỉ đùa về âm, về boss và về chính Mo, không bao giờ chê người học.
 - **⚔️ Boss biết nói**: lời thoại đổi theo lượng máu và khi thắng hoặc thua.
-- **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (16 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
+- **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (17 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
+
+**🦷 Thế giới V – W – B – P – F (v3.7)**
+- Thế giới thứ 9, nằm trước TH. Gồm 27 cặp từ (very/berry, vest/west, fan/pan, pig/big, coffee/copy…), 24 từ, 10 câu, 4 câu "Tai nạn phát âm" mới (very → berry 🫐, vote → boat ⛵, coffee → copy 📠, bear → pear 🍐), 1 câu líu lưỡi và boss 🐝 **Ong Vò Ve**.
+- Máy nhận ra thêm các lỗi W → V, V → F, F → P, P → F, P → B, B → P, kèm hình khẩu hình so sánh. Bước so "khung phụ âm" mới giúp bắt lỗi cả khi máy ghi chính tả khác (vote → "boat", coffee → "copy").
+- Mức ưu tiên: hồ sơ quốc tế 75% (lỗi rất phổ biến ở người nói tiếng Tây Ban Nha, Đức, Hindi, Nhật, Hàn, Ả Rập); hồ sơ người Việt 55% (thiếu /p/ đầu từ, very → "berry"; chủ yếu là quan sát giảng dạy).
+- Bài kiểm tra đầu vào giờ có 18 câu (2 câu × 9 nhóm), khoảng 5 phút. Bài đọc thí điểm vẫn giữ 10 câu cũ để so sánh trước/sau được.
 
 **🌐 Đa ngôn ngữ, cho mọi quốc gia (v3.6)**
 - **Giao diện Tiếng Việt / English.** App tự chọn theo ngôn ngữ của máy, đổi được ở Cài đặt hoặc ngay bước 1 của hướng dẫn. Có hơn 700 câu đã dịch, kể cả câu đùa của Mo và lời thoại boss (viết lại cho hợp kiểu đùa tiếng Anh, không dịch máy).
@@ -51,7 +57,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
   - 🌍 **Người học quốc tế**: xếp theo *Lingua Franca Core* (Jenkins 2000) và tải chức năng (Munro & Derwing 2006). Phụ âm cuối, cụm phụ âm, nguyên âm dài – ngắn, L–R và trọng âm được ưu tiên; TH xuống thấp nhất vì hiếm khi làm người nghe quốc tế hiểu sai. Phần "Vì sao cần luyện" nêu lỗi điển hình của người nói tiếng Trung, Nhật, Hàn, Tây Ban Nha, Ả Rập…
 - Ở tiếng Anh, câu luyện không hiện nghĩa tiếng Việt. Câu "Tai nạn phát âm" hiện nghĩa bằng tiếng Anh, kèm emoji.
 - **Thêm ngôn ngữ mới:** tạo `src/i18n/<mã>.js` (khóa là câu tiếng Việt trong code), thêm vào `LANGS` trong `src/i18n/index.js`, rồi chạy `node tools/i18n-keys.mjs <mã>` để biết còn thiếu câu nào. Unit test `tests/unit/i18n.test.js` kiểm tra không thiếu câu nào, các chỗ `{n}` và thẻ HTML được giữ nguyên.
-- Trang thí điểm cho giáo viên (`pilot.html`) và `guide.html` hiện vẫn chỉ có tiếng Việt.
+- Trang hướng dẫn có hai bản: `guide.html` (tiếng Việt) và `guide-en.html` (tiếng Anh), trỏ sang nhau. Trang thí điểm cho giáo viên (`pilot.html`) hiện vẫn chỉ có tiếng Việt.
 
 **Dễ dùng cho mọi người**
 - Giao diện **sáng/tối** (theo máy hoặc tự chọn), **chữ lớn**, tôn trọng "giảm chuyển động" của hệ thống.
@@ -76,7 +82,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 |---|---|---|
 | 1 | Âm cuối bị nuốt · Đuôi -s/-ed | Nghe phân biệt · Phân loại đuôi /t d ɪd/, /s z ɪz/ |
 | 2 | Cụm phụ âm · L–R–N | Nghe phân biệt |
-| 3 | S–SH–Z–J · Nguyên âm dài/ngắn | Nghe phân biệt |
+| 3 | S–SH–Z–J · Nguyên âm dài/ngắn · V–W–B–P–F | Nghe phân biệt |
 | 4 | Âm TH · Trọng âm từ | Nghe phân biệt · Tìm âm tiết nhấn |
 | 5 | Đấu trường Boss | Tổng hợp |
 
@@ -133,7 +139,7 @@ Khi thêm hoặc đổi tên file trong `src/` hay `icons/`, cập nhật `PRECA
 ```
 index.html, style.css, manifest.webmanifest, sw.js, icons/
 src/main.js              khởi động, điều hướng, đăng ký service worker
-src/data/worlds.js       nội dung 9 thế giới (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
+src/data/worlds.js       nội dung 10 thế giới (9 nhóm lỗi + Boss) (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
 src/engine/              logic thuần (test được bằng Node)
   analyze.js             suy loại lỗi từ chữ máy nghe được
   scoring.js             chấm điểm từ/câu

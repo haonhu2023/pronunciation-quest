@@ -4,7 +4,7 @@
 // sorts: [từ, đáp án, "ed"|"s", bậc] · stress: [từ, "âm|tiết", vị trí trọng âm (0-based), nghĩa, bậc]
 
 // Trọng số ưu tiên: mức ảnh hưởng tới độ dễ hiểu (tải chức năng + mức bằng chứng)
-export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6};
+export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6,"vb":0.55};
 
 export const WORLDS = [
  {
@@ -2314,6 +2314,405 @@ export const WORLDS = [
   ]
  },
  {
+  "id": "vb",
+  "cat": "vb",
+  "icon": "🦷",
+  "title": "V – W – B – P – F",
+  "sounds": "/v/ /w/ /b/ /p/ /f/",
+  "level": "Cấp 3",
+  "evidence": "Tiếng Việt không có /p/ ở đầu từ (trừ vài từ mượn như 'pin'), nên người học hay đọc park thành 'bark', pen thành 'ben'. /v/ tiếng Anh cần răng trên chạm môi dưới và giữ hơi xát; khi đọc nhanh, very dễ thành 'berry' và /v/ cuối từ (five, love) hay bị bỏ hoặc thành /f/. Đây chủ yếu là quan sát trong giảng dạy, nên game xếp nhóm này sau các lỗi đã được nghiên cứu nhiều hơn.",
+  "tip": "/v/ và /f/: răng trên chạm nhẹ môi dưới; /v/ rung cổ họng, /f/ chỉ thổi hơi. /b/ và /p/: mím hai môi rồi bật ra; /p/ đầu từ bật mạnh hơi (để tờ giấy trước miệng sẽ rung), /b/ thì không. /w/: chu tròn môi rồi mở ra, răng KHÔNG chạm môi.",
+  "pairs": [
+   [
+    "very",
+    "berry",
+    "/ˈveri/",
+    "/ˈberi/",
+    1
+   ],
+   [
+    "vest",
+    "best",
+    "/vest/",
+    "/best/",
+    1
+   ],
+   [
+    "vote",
+    "boat",
+    "/voʊt/",
+    "/boʊt/",
+    1
+   ],
+   [
+    "van",
+    "ban",
+    "/væn/",
+    "/bæn/",
+    1
+   ],
+   [
+    "vest",
+    "west",
+    "/vest/",
+    "/west/",
+    1
+   ],
+   [
+    "vine",
+    "wine",
+    "/vaɪn/",
+    "/waɪn/",
+    1
+   ],
+   [
+    "fan",
+    "pan",
+    "/fæn/",
+    "/pæn/",
+    1
+   ],
+   [
+    "pig",
+    "big",
+    "/pɪɡ/",
+    "/bɪɡ/",
+    1
+   ],
+   [
+    "pear",
+    "bear",
+    "/per/",
+    "/ber/",
+    1
+   ],
+   [
+    "fan",
+    "van",
+    "/fæn/",
+    "/væn/",
+    1
+   ],
+   [
+    "vet",
+    "bet",
+    "/vet/",
+    "/bet/",
+    2
+   ],
+   [
+    "verse",
+    "worse",
+    "/vɜːrs/",
+    "/wɜːrs/",
+    2
+   ],
+   [
+    "vent",
+    "went",
+    "/vent/",
+    "/went/",
+    2
+   ],
+   [
+    "vow",
+    "wow",
+    "/vaʊ/",
+    "/waʊ/",
+    2
+   ],
+   [
+    "fast",
+    "past",
+    "/fæst/",
+    "/pæst/",
+    2
+   ],
+   [
+    "feel",
+    "peel",
+    "/fiːl/",
+    "/piːl/",
+    2
+   ],
+   [
+    "coffee",
+    "copy",
+    "/ˈkɑːfi/",
+    "/ˈkɑːpi/",
+    2
+   ],
+   [
+    "pack",
+    "back",
+    "/pæk/",
+    "/bæk/",
+    2
+   ],
+   [
+    "pull",
+    "bull",
+    "/pʊl/",
+    "/bʊl/",
+    2
+   ],
+   [
+    "leaf",
+    "leave",
+    "/liːf/",
+    "/liːv/",
+    2
+   ],
+   [
+    "safe",
+    "save",
+    "/seɪf/",
+    "/seɪv/",
+    2
+   ],
+   [
+    "curve",
+    "curb",
+    "/kɜːrv/",
+    "/kɜːrb/",
+    3
+   ],
+   [
+    "viper",
+    "wiper",
+    "/ˈvaɪpər/",
+    "/ˈwaɪpər/",
+    3
+   ],
+   [
+    "fork",
+    "pork",
+    "/fɔːrk/",
+    "/pɔːrk/",
+    3
+   ],
+   [
+    "cap",
+    "cab",
+    "/kæp/",
+    "/kæb/",
+    3
+   ],
+   [
+    "ferry",
+    "very",
+    "/ˈferi/",
+    "/ˈveri/",
+    3
+   ],
+   [
+    "marvel",
+    "marble",
+    "/ˈmɑːrvəl/",
+    "/ˈmɑːrbəl/",
+    3
+   ]
+  ],
+  "words": [
+   [
+    "very",
+    "/ˈveri/",
+    "rất",
+    1
+   ],
+   [
+    "video",
+    "/ˈvɪdioʊ/",
+    "video",
+    1
+   ],
+   [
+    "voice",
+    "/vɔɪs/",
+    "giọng nói",
+    1
+   ],
+   [
+    "visit",
+    "/ˈvɪzɪt/",
+    "thăm",
+    1
+   ],
+   [
+    "water",
+    "/ˈwɔːtər/",
+    "nước",
+    1
+   ],
+   [
+    "window",
+    "/ˈwɪndoʊ/",
+    "cửa sổ",
+    1
+   ],
+   [
+    "pen",
+    "/pen/",
+    "cây bút",
+    1
+   ],
+   [
+    "big",
+    "/bɪɡ/",
+    "to, lớn",
+    1
+   ],
+   [
+    "travel",
+    "/ˈtrævəl/",
+    "du lịch",
+    2
+   ],
+   [
+    "vegetables",
+    "/ˈvedʒtəbəlz/",
+    "rau củ",
+    2
+   ],
+   [
+    "wave",
+    "/weɪv/",
+    "con sóng",
+    2
+   ],
+   [
+    "favorite",
+    "/ˈfeɪvərɪt/",
+    "yêu thích",
+    2
+   ],
+   [
+    "private",
+    "/ˈpraɪvət/",
+    "riêng tư",
+    2
+   ],
+   [
+    "problem",
+    "/ˈprɑːbləm/",
+    "vấn đề",
+    2
+   ],
+   [
+    "popular",
+    "/ˈpɑːpjələr/",
+    "phổ biến",
+    2
+   ],
+   [
+    "weekend",
+    "/ˈwiːˌkend/",
+    "cuối tuần",
+    2
+   ],
+   [
+    "vivid",
+    "/ˈvɪvəd/",
+    "sống động",
+    3
+   ],
+   [
+    "everywhere",
+    "/ˈevriˌwer/",
+    "mọi nơi",
+    3
+   ],
+   [
+    "November",
+    "/noʊˈvembər/",
+    "tháng Mười Một",
+    3
+   ],
+   [
+    "obviously",
+    "/ˈɑːbviəsli/",
+    "rõ ràng là",
+    3
+   ],
+   [
+    "wolves",
+    "/wʊlvz/",
+    "những con sói",
+    3
+   ],
+   [
+    "developer",
+    "/dɪˈveləpər/",
+    "lập trình viên",
+    3
+   ],
+   [
+    "reservation",
+    "/ˌrezərˈveɪʃən/",
+    "sự đặt chỗ",
+    3
+   ],
+   [
+    "proverb",
+    "/ˈprɑːvərb/",
+    "tục ngữ",
+    3
+   ]
+  ],
+  "sentences": [
+   [
+    "My best friend has a very good voice.",
+    "Bạn thân của mình có giọng rất hay.",
+    1
+   ],
+   [
+    "We visit our village every week.",
+    "Tuần nào chúng mình cũng về thăm làng.",
+    1
+   ],
+   [
+    "Can I borrow your pen and paper?",
+    "Mình mượn bút và giấy của bạn được không?",
+    1
+   ],
+   [
+    "The water is very warm.",
+    "Nước rất ấm.",
+    1
+   ],
+   [
+    "I want to travel with my family in November.",
+    "Mình muốn đi du lịch cùng gia đình vào tháng Mười Một.",
+    2
+   ],
+   [
+    "Her favorite video is about wild wolves.",
+    "Video yêu thích của cô ấy nói về những con sói hoang.",
+    2
+   ],
+   [
+    "We went to the west beach by van.",
+    "Chúng mình đi xe van ra bãi biển phía tây.",
+    2
+   ],
+   [
+    "Please put the vegetables in the bowl.",
+    "Cho rau vào bát giúp mình nhé.",
+    2
+   ],
+   [
+    "Seven brave wolves walked over the river.",
+    "Bảy con sói dũng cảm đi qua sông.",
+    3
+   ],
+   [
+    "Every weekend we review our vocabulary.",
+    "Cuối tuần nào chúng mình cũng ôn từ vựng.",
+    3
+   ]
+  ]
+ },
+ {
   "id": "th",
   "cat": "th",
   "icon": "👅",
@@ -3272,6 +3671,74 @@ export const WORLDS = [
 // 🚑 Tai nạn phát âm: {id, cat, say, wrong, okVi, badVi, emoji, pair:[đúng, sai], ipa:[đúng, sai]}
 export const ACCIDENTS = [
  {
+  "id": "vb-very-berry",
+  "cat": "vb",
+  "say": "It's very good.",
+  "wrong": "It's berry good.",
+  "okVi": "Rất ngon/rất tốt.",
+  "badVi": "Quả mọng… ngon. 🫐",
+  "emoji": "🫐",
+  "pair": [
+   "very",
+   "berry"
+  ],
+  "ipa": [
+   "/ˈveri/",
+   "/ˈberi/"
+  ]
+ },
+ {
+  "id": "vb-vote-boat",
+  "cat": "vb",
+  "say": "Let's vote.",
+  "wrong": "Let's boat.",
+  "okVi": "Mình bỏ phiếu đi.",
+  "badVi": "Mình… đi thuyền đi. ⛵",
+  "emoji": "⛵",
+  "pair": [
+   "vote",
+   "boat"
+  ],
+  "ipa": [
+   "/voʊt/",
+   "/boʊt/"
+  ]
+ },
+ {
+  "id": "vb-coffee-copy",
+  "cat": "vb",
+  "say": "This coffee is hot.",
+  "wrong": "This copy is hot.",
+  "okVi": "Cà phê này nóng.",
+  "badVi": "Bản photo này… nóng hổi. 📠",
+  "emoji": "📠",
+  "pair": [
+   "coffee",
+   "copy"
+  ],
+  "ipa": [
+   "/ˈkɑːfi/",
+   "/ˈkɑːpi/"
+  ]
+ },
+ {
+  "id": "vb-bear-pear",
+  "cat": "vb",
+  "say": "I see a bear.",
+  "wrong": "I see a pear.",
+  "okVi": "Tôi thấy một con gấu!",
+  "badVi": "Tôi thấy… một quả lê. 🍐",
+  "emoji": "🍐",
+  "pair": [
+   "bear",
+   "pear"
+  ],
+  "ipa": [
+   "/ber/",
+   "/per/"
+  ]
+ },
+ {
   "id": "final-seat-sea",
   "cat": "final",
   "say": "Can I have a seat?",
@@ -3717,6 +4184,11 @@ export const ACCIDENTS = [
 
 // 🌀 Câu líu lưỡi: [câu, nghĩa, nhóm lỗi]
 export const TWISTERS = [
+ [
+  "Vincent vowed vengeance very vehemently.",
+  "Vincent thề trả thù rất quyết liệt.",
+  "vb"
+ ],
  [
   "She sells seashells by the seashore.",
   "Cô ấy bán vỏ sò bên bờ biển.",

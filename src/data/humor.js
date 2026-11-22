@@ -32,7 +32,7 @@ export function familyOf(key = "") {
   if (/^TH|\/[θð]\//.test(key)) return "th";
   if (/^(SH|S|CH|J|Z) →|\/(ʃ|ʒ|tʃ|dʒ|s|z)\//.test(key)) return "sh";
   if (/^(R|L|N) →|\/(r|ɹ|l|n)\//.test(key)) return "lrn";
-  if (/^V →|\/[vwbf]\//.test(key)) return "v";
+  if (/^(V|W|F|P|B) →|\/[vwbfp]\//.test(key)) return "v";
   if (/[Nn]guyên âm|\/(æ|e|ɛ|ʌ|ɑ|ɑː|ɔ|ɔː|ə|ɪ|i|iː|ʊ|u|uː|eɪ|aɪ|oʊ|aʊ|ɔɪ|ɝ|ɚ|ɜː)\//.test(key)) return "vowel";
   if (/trọng âm|đều đều/.test(key)) return "stress";
   if (/sót từ/.test(key)) return "omit";
@@ -49,7 +49,7 @@ export const ERROR_LINES = tx({
     th: ["Thè nhẹ đầu lưỡi ra giữa hai răng nhé, không ai cười đâu!", "TH cần lưỡi giữa răng, thử lại chậm nhé."],
     sh: ["Chu môi ra một chút cho /ʃ/ êm hơn nhé.", "/s/ và /ʃ/ khác nhau ở môi đó, để ý nha!"],
     lrn: ["/r/ cuộn lưỡi, không chạm vòm miệng; /l/ chạm chân răng nhé.", "L, R, N dễ lẫn lắm, đọc chậm từng âm nhé."],
-    v: ["/v/: răng trên chạm môi dưới, có rung nhé.", "Đừng mím môi khi đọc /v/ nha."],
+    v: ["/v/: răng trên chạm môi dưới, có rung nhé.", "Đừng mím môi khi đọc /v/ nha.", "/p/ đầu từ nhớ bật hơi mạnh một chút nhé."],
     vowel: ["Âm dài kéo dài ra, âm ngắn gọn lại nhé.", "Để ý độ mở miệng của nguyên âm nha."],
     stress: ["Nhấn mạnh đúng âm tiết là người nghe hiểu ngay!", "Lên xuống giọng một chút cho tự nhiên nhé."],
     omit: ["Có một từ bị sót, đọc lại đủ cả câu nhé."],
@@ -62,7 +62,8 @@ export const ERROR_LINES = tx({
     th: ["Lưỡi ơi, ra chào thế giới một chút đi, đừng ngại! 👅", "TH thành T rồi… 'Thank you' sắp thành 'Xe tăng bạn' đó 🪖", "Thè lưỡi đi, người bản xứ làm suốt, không ai bắt phạt đâu 😛"],
     sh: ["Chu môi lên như sắp hôn gió là ra /ʃ/ ngay 😗", "She thành See, cô ấy bỗng thành… cái nhìn 👀"],
     lrn: ["Light hay right? Mo cũng rẽ nhầm hướng luôn rồi 🧭", "L với R đánh nhau trong miệng bạn kìa 🥊", "Rice thành lice là cả nồi cơm… có chấy 🐛"],
-    v: ["/v/ không phải /b/ đâu, không thì 'very' thành 'berry' (quả mọng) 🫐", "Răng trên cắn nhẹ môi dưới thôi, đừng cắn thật nha 😬"],
+    v: ["/v/ không phải /b/ đâu, không thì 'very' thành 'berry' (quả mọng) 🫐", "Răng trên cắn nhẹ môi dưới thôi, đừng cắn thật nha 😬",
+      "Coffee thành copy rồi… cho Mo một ly bản photo nóng nhé 📠"],
     vowel: ["Ship hay sheep? Con cừu vừa được lên tàu du lịch miễn phí 🚢🐑", "Âm dài bị cắt ngắn như phim chiếu rạp ở Việt Nam ✂️", "'Full' thành 'fool' là từ no bụng thành… ngốc 🤡"],
     stress: ["Đọc đều đều như robot đọc thời sự 🤖 Nhấn một chỗ thôi!", "Trọng âm đặt sai nhà rồi, dọn về đúng chỗ đi 🏠"],
     omit: ["Có một từ đã bốc hơi khỏi câu 🫥 Gọi nó về đi!"],
@@ -71,8 +72,8 @@ export const ERROR_LINES = tx({
 });
 
 export const GREETINGS = tx({
-  hien: { new: "Làm bài kiểm tra 4 phút để Mo biết bạn cần luyện gì nhé!", streak: "Chuỗi {n} ngày rồi, giữ lửa nào! 🔥", plain: "Mỗi ngày vài phút là đủ để tiến bộ đó!" },
-  khia: { new: "4 phút kiểm tra thôi, nhanh hơn chờ trà sữa đó 🧋", streak: "Chuỗi {n} ngày! Bạn chăm hơn cả Mo rồi đó 😤🔥", plain: "Mở app rồi thì luyện 5 phút đi, đừng chỉ ngắm Mo 🦜" }
+  hien: { new: "Làm bài kiểm tra 5 phút để Mo biết bạn cần luyện gì nhé!", streak: "Chuỗi {n} ngày rồi, giữ lửa nào! 🔥", plain: "Mỗi ngày vài phút là đủ để tiến bộ đó!" },
+  khia: { new: "5 phút kiểm tra thôi, nhanh hơn chờ trà sữa đó 🧋", streak: "Chuỗi {n} ngày! Bạn chăm hơn cả Mo rồi đó 😤🔥", plain: "Mở app rồi thì luyện 5 phút đi, đừng chỉ ngắm Mo 🦜" }
 });
 export const greetStreak = (p, n) => fmt(GREETINGS[p].streak, { n });
 export const FREEZE_LINES = tx({

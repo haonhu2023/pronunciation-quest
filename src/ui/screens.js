@@ -64,14 +64,14 @@ export function home() {
   const due = countDue(store.save);
   const onboard = needsOnboarding();
   app().innerHTML = (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : !store.save.diag ? `<div class="card hero"><h2>🩺 ${t("Bắt đầu bằng bài kiểm tra đầu vào")}</h2>
-      <p>${L1 === "vi" ? t("16 câu (khoảng 4 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở 8 nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.") : t("16 câu (khoảng 4 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở 8 nhóm lỗi người học tiếng Anh hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.")}</p>
+      <p>${L1 === "vi" ? t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length }) : t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người học tiếng Anh hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length })}</p>
       <button id="go-diag">${t("Kiểm tra ngay")}</button></div>`
     : `<div class="card hero main"><button class="big" id="go-quick">▶️ ${t("Luyện 5 phút")}</button>
       <p class="sub" style="margin:8px 0 0;text-align:center">${t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: due })}</b> · ` : ""}${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
       <p class="sub" style="margin:8px 0 0">🎯 ${t("Lộ trình")}: ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : t("đã hoàn thành mọi thế giới!")}</p>
       <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: due })}` : ""}</button><button class="ghost small" id="go-prof">${t("Xem hồ sơ")}</button></div></div>` + todayCard() + twisterCard() + modesCard()) +
     (daysSinceDiag() >= RETEST_DAYS ? `<div class="card retest">🩺 ${t("Đã {n} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.", { n: daysSinceDiag() })}
-      <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">${t("Kiểm tra lại (4 phút)")}</button></div></div>` : "") +
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">${t("Kiểm tra lại (5 phút)")}</button></div></div>` : "") +
     `<h2>${t("Bản đồ cấp độ")}</h2><p class="sub">${t("Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem “Cơ sở”). Thế giới được đề xuất sẽ mở khóa sớm.")}</p>` +
     WORLDS.map((w, i) => {
       const ok = unlocked(i);
@@ -139,7 +139,7 @@ export function startStage(i, kind) {
 export function startDiag() {
   nav("diag");
   app().innerHTML = `<div class="card"><h2>🩺 ${t("Bài kiểm tra đầu vào")}</h2>
-    <p>${t("Bài gồm 16 câu, mỗi nhóm lỗi 2 câu: nghe phân biệt cặp từ, đọc từ để máy chấm, phân loại đuôi -ed/-s và tìm trọng âm.")}</p>
+    <p>${t("Bài gồm {q} câu, mỗi nhóm lỗi 2 câu: nghe phân biệt cặp từ, đọc từ để máy chấm, phân loại đuôi -ed/-s và tìm trọng âm.", { q: REAL.length * 2 })}</p>
     <p class="sub">${t("Hãy làm ở nơi yên tĩnh, đeo tai nghe nếu có. Đừng đoán: nếu không chắc, cứ chọn theo cảm nhận để kết quả phản ánh đúng trình độ của bạn.")}</p>
     <div class="row"><button id="start">${t("Bắt đầu")}</button></div></div>`;
   $("#start").onclick = () => play({ items: diagItems(canSpeak()), mode: "diag", onExit: home, onFinish: (scores, items) => {
@@ -159,7 +159,7 @@ export function startWarmup() {
     const right = scores.filter((x) => x >= 75).length;
     app().innerHTML = `<div class="card" style="text-align:center"><h2>🚑 ${t("{n}/3 tai nạn được phát hiện!", { n: right })}</h2>
       ${moHTML(right === 3 ? t("Tai thính ghê! Giờ thử xem miệng có thính như tai không 😏") : t("Thấy chưa, phát âm sai một chút là thành chuyện cười ngay 😆 Mo giúp bạn tìm đúng lỗi của mình nhé!"))}
-      <p>${t("Làm <b>bài kiểm tra 4 phút</b> để Mo xếp lộ trình riêng cho bạn.")}</p>
+      <p>${t("Làm <b>bài kiểm tra 5 phút</b> để Mo xếp lộ trình riêng cho bạn.")}</p>
       <div class="row"><button id="go-diag2">🩺 ${t("Kiểm tra ngay")}</button><button class="ghost" id="back">${t("Để sau")}</button></div></div>`;
     $("#go-diag2").onclick = startDiag; $("#back").onclick = home;
   } });
@@ -313,7 +313,7 @@ export function settings(msg) {
     <p class="sub">${t("Mỗi tiếng mẹ đẻ có lỗi phát âm riêng. Hồ sơ quyết định thứ tự ưu tiên các thế giới và phần “Vì sao cần luyện”.")}</p>
     <b>🎯 ${t("Mục tiêu mỗi ngày")}</b>
     <div class="seg" id="goalseg">${[3, 5, 10, 15].map((m) => `<label><input type="radio" name="goal" value="${m}" ${m === goal ? "checked" : ""}> ${t("{n} phút", { n: m })}</label>`).join("")}</div>
-    <p class="sub">${t("Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần.")} ${LANG === "vi" ? `<a href="guide.html" style="color:var(--pri)">📖 Hướng dẫn cho học sinh & giáo viên</a>` : ""}</p>
+    <p class="sub">${t("Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần.")} <a href="${LANG === "vi" ? "guide.html" : "guide-en.html"}" style="color:var(--pri)">📖 ${t("Hướng dẫn cho học sinh & giáo viên")}</a></p>
     <label class="chk"><input type="checkbox" id="sfx" ${setting(store.save, "sfx") ? "checked" : ""}> 🔊 ${t("Âm thanh hiệu ứng")}</label>
     <label class="chk"><input type="checkbox" id="vib" ${setting(store.save, "vib") ? "checked" : ""}> 📳 ${t("Rung khi trả lời (điện thoại)")}</label>
     <b>🦜 ${t("Tính cách của Mo")}</b>

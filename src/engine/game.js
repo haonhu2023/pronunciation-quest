@@ -4,7 +4,7 @@ import { PRIORITY } from "../data/profiles.js";
 import { tx } from "../i18n/index.js";
 import { shuffle, pick, dayStr } from "./util.js";
 
-export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", th: "Âm TH", stress: "Trọng âm" });
+export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", vb: "V–W–B–P–F", th: "Âm TH", stress: "Trọng âm" });
 export const RANKS = tx([[0, "🌱 Người mới"], [150, "🥉 Tập sự"], [400, "🥈 Khá"], [900, "🥇 Giỏi"], [1800, "💎 Chuẩn bản xứ"]]);
 const FIRST = tx({
   listen: { icon: "👂", name: "Nghe & phân biệt", desc: "Nghe 1 từ, chọn đúng trong cặp từ gần giống" },

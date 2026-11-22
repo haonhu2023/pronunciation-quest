@@ -62,10 +62,10 @@ test("mọi huy hiệu có điều kiện chạy được trên dữ liệu tr�
   assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length);
   assert.deepEqual(checkBadges(store.save, "2026-11-22"), []);
 });
-test("huy hiệu Bá chủ cần thắng boss cả 8 thế giới", () => {
-  for (const w of REAL.slice(0, 7)) store.save.boss[w.id] = "2026-11-22";
+test("huy hiệu Bá chủ cần thắng boss của mọi thế giới", () => {
+  for (const w of REAL.slice(0, -1)) store.save.boss[w.id] = "2026-11-22";
   assert.ok(!checkBadges(store.save, "d").some((b) => b.id === "boss_all"));
-  store.save.boss[REAL[7].id] = "2026-11-22";
+  store.save.boss[REAL[REAL.length - 1].id] = "2026-11-22";
   assert.ok(checkBadges(store.save, "d").some((b) => b.id === "boss_all"));
 });
 test("chuỗi ngày: lỡ 1 ngày dùng đóng băng; mỗi 7 ngày được thêm (tối đa 2)", () => {

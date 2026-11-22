@@ -196,6 +196,35 @@ export const LISTS = {
       ["Look at the full moon, Luke.", "Nhìn trăng tròn kìa, Luke.", 3]
     ]
   },
+  vb: {
+    pairs: [
+      ["very", "berry", 1], ["vest", "best", 1], ["vote", "boat", 1], ["van", "ban", 1], ["vest", "west", 1], ["vine", "wine", 1],
+      ["fan", "pan", 1], ["pig", "big", 1], ["pear", "bear", 1], ["fan", "van", 1],
+      ["vet", "bet", 2], ["verse", "worse", 2], ["vent", "went", 2], ["vow", "wow", 2], ["fast", "past", 2], ["feel", "peel", 2],
+      ["coffee", "copy", 2], ["pack", "back", 2], ["pull", "bull", 2], ["leaf", "leave", 2], ["safe", "save", 2],
+      ["curve", "curb", 3], ["viper", "wiper", 3], ["fork", "pork", 3], ["cap", "cab", 3], ["ferry", "very", 3], ["marvel", "marble", 3]
+    ],
+    words: [
+      ["very", "rất", 1], ["video", "video", 1], ["voice", "giọng nói", 1], ["visit", "thăm", 1],
+      ["water", "nước", 1], ["window", "cửa sổ", 1], ["pen", "cây bút", 1], ["big", "to, lớn", 1],
+      ["travel", "du lịch", 2], ["vegetables", "rau củ", 2], ["wave", "con sóng", 2], ["favorite", "yêu thích", 2],
+      ["private", "riêng tư", 2], ["problem", "vấn đề", 2], ["popular", "phổ biến", 2], ["weekend", "cuối tuần", 2],
+      ["vivid", "sống động", 3], ["everywhere", "mọi nơi", 3], ["November", "tháng Mười Một", 3], ["obviously", "rõ ràng là", 3],
+      ["wolves", "những con sói", 3], ["developer", "lập trình viên", 3], ["reservation", "sự đặt chỗ", 3], ["proverb", "tục ngữ", 3]
+    ],
+    sentences: [
+      ["My best friend has a very good voice.", "Bạn thân của mình có giọng rất hay.", 1],
+      ["We visit our village every week.", "Tuần nào chúng mình cũng về thăm làng.", 1],
+      ["Can I borrow your pen and paper?", "Mình mượn bút và giấy của bạn được không?", 1],
+      ["The water is very warm.", "Nước rất ấm.", 1],
+      ["I want to travel with my family in November.", "Mình muốn đi du lịch cùng gia đình vào tháng Mười Một.", 2],
+      ["Her favorite video is about wild wolves.", "Video yêu thích của cô ấy nói về những con sói hoang.", 2],
+      ["We went to the west beach by van.", "Chúng mình đi xe van ra bãi biển phía tây.", 2],
+      ["Please put the vegetables in the bowl.", "Cho rau vào bát giúp mình nhé.", 2],
+      ["Seven brave wolves walked over the river.", "Bảy con sói dũng cảm đi qua sông.", 3],
+      ["Every weekend we review our vocabulary.", "Cuối tuần nào chúng mình cũng ôn từ vựng.", 3]
+    ]
+  },
   th: {
     pairs: [
       ["think", "sink", 1], ["three", "tree", 1], ["thin", "tin", 1], ["thank", "tank", 1], ["they", "day", 1], ["then", "den", 1],
@@ -287,6 +316,10 @@ export const LISTS = {
 // Chỉ đùa về âm, không dùng từ nhạy cảm. build-data kiểm: khác đúng một từ, cả hai từ có trong CMUdict và đọc khác nhau.
 //   [nhóm lỗi, say, wrong, nghĩa đúng, nghĩa "tai nạn", emoji]
 export const ACCIDENTS = [
+  ["vb", "It's very good.", "It's berry good.", "Rất ngon/rất tốt.", "Quả mọng… ngon. 🫐", "🫐"],
+  ["vb", "Let's vote.", "Let's boat.", "Mình bỏ phiếu đi.", "Mình… đi thuyền đi. ⛵", "⛵"],
+  ["vb", "This coffee is hot.", "This copy is hot.", "Cà phê này nóng.", "Bản photo này… nóng hổi. 📠", "📠"],
+  ["vb", "I see a bear.", "I see a pear.", "Tôi thấy một con gấu!", "Tôi thấy… một quả lê. 🍐", "🍐"],
   ["final", "Can I have a seat?", "Can I have a sea?", "Cho tôi một chỗ ngồi nhé?", "Cho tôi… một cái biển? 🌊", "🌊"],
   ["final", "What time is it?", "What tie is it?", "Mấy giờ rồi?", "Cái cà vạt nào đây? 👔", "👔"],
   ["final", "I lost my phone.", "I lost my foe.", "Tôi làm mất điện thoại.", "Tôi làm mất… kẻ thù của mình. 🦹", "🦹"],
@@ -317,6 +350,7 @@ export const ACCIDENTS = [
 
 // 🌀 Câu líu lưỡi cho thử thách tuần: [câu, nghĩa/ghi chú, nhóm lỗi luyện nhiều nhất]
 export const TWISTERS = [
+  ["Vincent vowed vengeance very vehemently.", "Vincent thề trả thù rất quyết liệt.", "vb"],
   ["She sells seashells by the seashore.", "Cô ấy bán vỏ sò bên bờ biển.", "sh"],
   ["Red lorry, yellow lorry.", "Xe tải đỏ, xe tải vàng.", "lrn"],
   ["Peter Piper picked a peck of pickled peppers.", "Peter Piper hái một đấu ớt ngâm.", "cluster"],

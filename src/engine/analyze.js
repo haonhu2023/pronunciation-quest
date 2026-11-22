@@ -24,6 +24,12 @@ export const SUBS = [
   ["kn", "l", "N → L", "/n/: hơi đi qua mũi."],
   ["v", "w", "V → W", "Răng trên chạm môi dưới cho /v/."],
   ["v", "b", "V → B", "/v/ là âm xát: răng trên chạm môi dưới, không mím môi."],
+  ["w", "v", "W → V", "/w/: chu tròn môi, răng KHÔNG chạm môi."],
+  ["v", "f", "V → F", "/v/ có rung cổ họng, /f/ thì không."],
+  ["f", "p", "F → P", "/f/: răng trên chạm môi dưới và thổi hơi liên tục, không mím môi bật ra như /p/."],
+  ["p", "f", "P → F", "/p/: mím hai môi rồi bật hơi."],
+  ["p", "b", "P → B", "/p/ đầu từ bật mạnh hơi, không rung cổ họng (để tờ giấy trước miệng sẽ rung)."],
+  ["b", "p", "B → P", "/b/ có rung cổ họng, bật nhẹ."],
   ["ee", "i", "Nguyên âm dài → ngắn", "Kéo dài /iː/, căng môi như cười."],
   ["ea", "i", "Nguyên âm dài → ngắn", "Kéo dài /iː/, căng môi như cười."],
   ["i", "ee", "Nguyên âm ngắn → dài", "/ɪ/ ngắn và thả lỏng."],
@@ -84,6 +90,13 @@ export function analyze(target, heard) {
       return { key: "Bỏ phụ âm trong cụm", msg: tr("Bạn bỏ mất phụ âm “{c}”. Đọc đủ từng phụ âm trong cụm.", { c: t[i] }) };
   const fuzzy = subs(1);
   if (fuzzy) return fuzzy;
+  // Khung phụ âm: máy ghi chính tả khác (vote → "boat", coffee → "copy") nhưng phụ âm khớp sau khi thay đúng một loại phụ âm
+  const skel = (s) => s.replace(/[aeiouy]+/g, "").replace(/(.)\1+/g, "$1");
+  const hs = skel(h);
+  if (hs.length >= 2 && skel(t) !== hs) for (const [a, b, key, tip] of SUBS) {
+    if (VOW.includes(a[0]) || VOW.includes(b[0]) || !t.includes(a)) continue;
+    if (skel(t.split(a).join(b)) === hs) return { key, msg: tr("Lỗi {key}: máy nghe thành “{h}”. {tip}", { key: tr(key), h, tip }) };
+  }
   // Âm cuối bị nuốt nhưng máy viết thành từ đồng âm (seat → "see", bike → "buy")
   const base = t.length > 3 ? t.replace(/e$/, "") : t; // bỏ "e" câm: bike → bik
   const m = base.match(/[^aeiouy]+$/);

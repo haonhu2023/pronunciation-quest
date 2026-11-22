@@ -11,6 +11,12 @@ test("từ điển tiếng Anh có đủ mọi câu cần dịch", async () => {
   assert.deepEqual(miss, [], `Thiếu ${miss.length} câu: chạy node tools/i18n-keys.mjs en`);
 });
 
+test("từ điển không còn câu thừa (câu đã bị xóa/sửa trong code)", async () => {
+  const all = await collectKeys("xx"); // ngôn ngữ không có từ điển: gom đủ mọi câu
+  const stale = Object.keys(EN).filter((k) => !all.has(k));
+  assert.deepEqual(stale, []);
+});
+
 test("mỗi bản dịch giữ đúng chỗ trống {x} và thẻ HTML, không còn chữ tiếng Việt", () => {
   const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
   const tags = (s) => (s.match(/<\/?\w+/g) || []).sort().join();
@@ -42,7 +48,7 @@ test("tiếng Anh + hồ sơ quốc tế: thế giới, ưu tiên, Mo, boss, l�
   const { analyze, errName } = await import("../../src/engine/analyze.js" + q);
   const { CAT_NAME } = await import("../../src/engine/game.js" + q);
   // Ưu tiên theo Lingua Franca Core: TH thấp nhất, đủ 8 nhóm
-  assert.equal(Object.keys(PRIORITY).length, 8);
+  assert.equal(Object.keys(PRIORITY).length, 9);
   assert.equal(Math.min(...Object.values(PRIORITY)), PRIORITY.th);
   assert.equal(PROFILE.name, "Người học quốc tế (mọi tiếng mẹ đẻ)");
   const all = [];

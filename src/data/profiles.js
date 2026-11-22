@@ -9,8 +9,8 @@ export const PROFILES = {
   vi: { name: "Người Việt học tiếng Anh", priority: VI_PRIORITY },
   intl: {
     name: "Người học quốc tế (mọi tiếng mẹ đẻ)",
-    priority: { final: 0.9, cluster: 0.9, vowel: 0.85, lrn: 0.85, stress: 0.85, ending: 0.8, sh: 0.75, th: 0.4 },
-    level: { final: 1, cluster: 1, vowel: 2, lrn: 2, stress: 2, ending: 2, sh: 3, th: 4, mix: 5 },
+    priority: { final: 0.9, cluster: 0.9, vowel: 0.85, lrn: 0.85, stress: 0.85, ending: 0.8, sh: 0.75, vb: 0.75, th: 0.4 },
+    level: { final: 1, cluster: 1, vowel: 2, lrn: 2, stress: 2, ending: 2, sh: 3, vb: 3, th: 4, mix: 5 },
     evidence: {
       final: "Bỏ hoặc làm yếu phụ âm cuối là lỗi rất phổ biến ở người nói tiếng Trung, Nhật, Hàn, Thái, Tây Ban Nha… Theo Lingua Franca Core (Jenkins 2000), các phụ âm (trừ TH) là phần cốt lõi để người nghe quốc tế hiểu bạn; mất âm cuối làm nhiều từ trùng nhau (seat/see, bike/buy).",
       ending: "Đuôi -s và -ed mang nghĩa ngữ pháp (số nhiều, quá khứ). Người học có tiếng mẹ đẻ không biến đổi từ (Trung, Thái, Việt…) hay bỏ đuôi; người học tiếng Nhật, Hàn thường chèn thêm nguyên âm (walked → 'wokudo').",
@@ -18,6 +18,7 @@ export const PROFILES = {
       lrn: "L–R là cặp có tải chức năng rất cao (light/right, glass/grass). Lẫn L–R rất hay gặp ở người học tiếng Nhật, Hàn, Trung; lẫn N–L gặp ở một số vùng của Trung Quốc. Munro & Derwing (2006): lỗi ở cặp tải cao làm người nghe khó hiểu hơn hẳn lỗi tải thấp.",
       sh: "/s/–/ʃ/ là cặp tải chức năng cao (see/she, sip/ship). Người học tiếng Tây Ban Nha, Hàn, Nhật, Hy Lạp hay lẫn hai âm này; /z/ và /dʒ/ cũng thường bị đọc vô thanh thành /s/, /tʃ/.",
       vowel: "Lingua Franca Core coi phân biệt nguyên âm dài – ngắn là cốt lõi. Người học tiếng Tây Ban Nha, Ý, Ả Rập, Nhật, Trung thường gộp ship/sheep, full/fool vì tiếng mẹ đẻ có ít nguyên âm hơn tiếng Anh.",
+      vb: "V, W, B, P, F lẫn nhau rất phổ biến: tiếng Tây Ban Nha không phân biệt b/v (very → 'berry'); người nói tiếng Đức, Hindi, Trung hay lẫn v/w (vest/west); tiếng Nhật, Hàn thường thay /v/ bằng /b/, tiếng Hàn còn thay /f/ bằng /p/ (coffee → 'copy'); tiếng Ả Rập không có /p/ nên park thành 'bark'. Lingua Franca Core coi các phụ âm này là cốt lõi để người nghe quốc tế hiểu bạn.",
       th: "Ai cũng thấy TH khó, nhưng theo Lingua Franca Core, thay /θ ð/ bằng /f v/ hay /t d/ hiếm khi làm người nghe quốc tế hiểu sai, và TH có tải chức năng thấp. Vì vậy với hồ sơ quốc tế, TH được xếp ưu tiên thấp nhất.",
       stress: "Lingua Franca Core coi trọng âm nhấn (nhấn đúng từ quan trọng trong câu) là cốt lõi. Field (2005) cho thấy đặt sai trọng âm từ làm người nghe khó nhận ra từ, kể cả người bản xứ. Người học từ các ngôn ngữ đọc theo nhịp âm tiết (Tây Ban Nha, Pháp, Trung…) hay đọc đều từng tiếng.",
       mix: "Màn tổng hợp: trộn tất cả các nhóm lỗi vào câu dài và tongue twister, giống tình huống nói thật."

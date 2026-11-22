@@ -11,7 +11,7 @@ import { SR, listen, speak } from "./audio.js";
 import { canRecord, record, drawWave, release } from "./recorder.js";
 import { $, app, nav, toast, downloadBlob } from "./dom.js";
 
-export const APP_VERSION = "3.6.0";
+export const APP_VERSION = "3.7.0";
 const P = () => store.save.pilot;
 
 export function pilotCardHTML() {

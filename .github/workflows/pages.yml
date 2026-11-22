@@ -23,7 +23,7 @@ jobs:
       - name: Chỉ lấy các file của game (không đưa server, test lên)
         run: |
           mkdir _site
-          cp -r index.html guide.html pilot.html style.css sw.js manifest.webmanifest icons src _site/
+          cp -r index.html guide.html guide-en.html pilot.html style.css sw.js manifest.webmanifest icons src _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

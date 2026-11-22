@@ -43,7 +43,7 @@ test("bài kiểm tra đầu vào dùng Azure cho câu đọc", async ({ page })
   await setup(page, { skill: {} });
   await page.locator("#go-diag").click();
   await page.locator("#start").click();
-  for (let k = 0; k < 16; k++) {
+  for (let k = 0; k < 18; k++) {
     if (await page.locator("#mic").count()) {
       await page.locator("#mic").click();
       await expect(page.locator(".azbadge")).toBeVisible();

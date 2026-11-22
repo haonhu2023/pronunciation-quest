@@ -7,7 +7,8 @@
     "stress": 0.8,
     "sh": 0.75,
     "vowel": 0.75,
-    "th": 0.6
+    "th": 0.6,
+    "vb": 0.55
   },
   "worlds": [
     {
@@ -69,6 +70,16 @@
       "level": "Cấp 3",
       "evidence": "Các nghiên cứu ghi nhận lỗi độ dài nguyên âm do thói quen tiếng mẹ đẻ. /iː/–/ɪ/ là cặp có tải chức năng cao. Theo Gao & Weinberger (2018), người nghe đánh giá lỗi nguyên âm là 'nặng giọng' hơn lỗi phụ âm.",
       "tip": "Âm dài /iː/ /uː/: căng môi, kéo dài gấp đôi (sheep, pool). Âm ngắn /ɪ/ /ʊ/: thả lỏng, ngắn gọn, gần 'i' và 'ư' (ship, pull). /æ/ (cat): há miệng rộng, kéo khóe môi sang ngang. /e/ (bed): há vừa. /ʌ/ (cut): ngắn, giống 'ă'."
+    },
+    {
+      "id": "vb",
+      "cat": "vb",
+      "icon": "🦷",
+      "title": "V – W – B – P – F",
+      "sounds": "/v/ /w/ /b/ /p/ /f/",
+      "level": "Cấp 3",
+      "evidence": "Tiếng Việt không có /p/ ở đầu từ (trừ vài từ mượn như 'pin'), nên người học hay đọc park thành 'bark', pen thành 'ben'. /v/ tiếng Anh cần răng trên chạm môi dưới và giữ hơi xát; khi đọc nhanh, very dễ thành 'berry' và /v/ cuối từ (five, love) hay bị bỏ hoặc thành /f/. Đây chủ yếu là quan sát trong giảng dạy, nên game xếp nhóm này sau các lỗi đã được nghiên cứu nhiều hơn.",
+      "tip": "/v/ và /f/: răng trên chạm nhẹ môi dưới; /v/ rung cổ họng, /f/ chỉ thổi hơi. /b/ và /p/: mím hai môi rồi bật ra; /p/ đầu từ bật mạnh hơi (để tờ giấy trước miệng sẽ rung), /b/ thì không. /w/: chu tròn môi rồi mở ra, răng KHÔNG chạm môi."
     },
     {
       "id": "th",

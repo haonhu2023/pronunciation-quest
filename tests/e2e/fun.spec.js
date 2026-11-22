@@ -45,7 +45,7 @@ test("▶️ Luyện 5 phút: 8 câu có 1 tai nạn, xong thì tổng kết và
   await page.locator("#back").click();
   await page.locator('nav button[data-go="prof"]').click();
   await expect(page.locator(".accpage.got")).toHaveCount(1);
-  await expect(page.locator("h3", { hasText: "Sổ tai nạn" })).toContainText("1/26");
+  await expect(page.locator("h3", { hasText: "Sổ tai nạn" })).toContainText("1/30");
 });
 
 test("🚑 Câu tai nạn: chọn sai vẫn hiện thẻ hài hước và nút xem khẩu hình", async ({ page }) => {
@@ -166,4 +166,29 @@ test("🎮 Lần đầu: chọn Mo hiền, chơi thử 3 câu tai nạn rồi đ
   expect(st).toMatchObject({ mo: "hien", onboarded: true });
   await page.locator("#go-diag2").click();
   await expect(page.locator(".card").first()).toBeVisible();
+});
+
+test("🦷 Thế giới V–W–B–P–F: mở theo đề xuất, có khẩu hình; đọc 'very' mà máy nghe 'berry' thì gọi đúng lỗi V → B", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() { const el = document.querySelector(".bigword,.sent"); setTimeout(() => this.onresult({ results: [[{ transcript: (el ? el.textContent : "").replace(/v/gi, "b") }]] }), 30); }
+    };
+  });
+  await page.addInitScript(seed, { skill: { final: 90, ending: 90, cluster: 90, lrn: 90, sh: 90, vowel: 90, vb: 10, th: 90, stress: 90 } });
+  await page.goto("/");
+  const vb = page.locator(".world", { hasText: "V – W – B – P – F" });
+  await expect(vb).toContainText("Ưu tiên #1");
+  await vb.click();
+  await expect(page.locator("h2")).toContainText("🦷 V – W – B – P – F");
+  await expect(page.locator(".mfig")).toHaveCount(5);
+  await expect(page.locator(".bosscard")).toContainText("Ong Vò Ve");
+  await page.evaluate(async () => {
+    const { RENDER } = await import("/src/ui/play.js");
+    document.querySelector("#app").innerHTML = `<div class="card" id="card"></div>`;
+    RENDER.word({ type: "word", d: ["very", "/ˈveri/", "rất", 1], cat: "vb", w: "vb" }, document.querySelector("#card"), () => {});
+  });
+  await page.locator("#mic").click();
+  await expect(page.locator(".diag")).toContainText("Lỗi V → B");
+  await page.locator(".mbtn").click();
+  await expect(page.locator(".mcompare svg")).toHaveCount(2);
 });

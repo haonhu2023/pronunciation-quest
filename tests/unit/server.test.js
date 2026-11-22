@@ -38,6 +38,13 @@ test("service worker: danh sách lưu offline khớp với file thật", () => {
   for (const f of list.filter((f) => f !== "./")) assert.ok(fs.existsSync(path.join(ROOT, f)), `thiếu ${f}`);
   const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
   for (const f of [...walk("src"), ...walk("icons")]) assert.ok(list.includes(f), `sw.js chưa lưu ${f}`);
+  // Mọi trang HTML ở thư mục gốc phải được lưu offline, được server.js phục vụ và được chép khi triển khai GitHub Pages
+  const pages = fs.readFileSync(path.join(ROOT, ".github/workflows/pages.yml"), "utf8");
+  for (const f of fs.readdirSync(ROOT).filter((f) => f.endsWith(".html"))) {
+    assert.ok(list.includes(f), `sw.js chưa lưu ${f}`);
+    assert.ok(resolveStatic("/" + f), `server.js không phục vụ ${f}`);
+    assert.match(pages, new RegExp(`cp -r [^\n]*\\b${f.replace(".", "\\.")}\\b`), `pages.yml chưa chép ${f}`);
+  }
 });
 test("giới hạn token mỗi IP mỗi ngày (mặc định 100), sang ngày mới thì tính lại", async () => {
   const { overDaily } = await import("../../server.js");

@@ -9,7 +9,7 @@ test("hướng dẫn lần đầu: 3 bước, chỉ hiện một lần; 'Kiểm 
   await ob.locator("#ob-next").click();
   await expect(ob).toContainText("Vì sao cần micro");
   await ob.locator("#ob-next").click();
-  await expect(ob).toContainText("4 phút kiểm tra");
+  await expect(ob).toContainText("5 phút kiểm tra");
   await expect(ob.locator(".dots i.on")).toHaveCount(1);
   await ob.locator("#ob-done").click();
   await expect(page.locator(".onboard")).toHaveCount(0);

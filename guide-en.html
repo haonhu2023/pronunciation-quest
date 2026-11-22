@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guide – Pronunciation Quest</title>
+<meta name="description" content="How to use Pronunciation Quest: a guide for learners and teachers">
+<meta name="theme-color" content="#1e293b">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<script>
+try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings || {}, r = document.documentElement;
+  if (st.theme === "light" || st.theme === "dark") r.dataset.theme = st.theme;
+  if (st.text === "large") r.dataset.text = "large"; } catch (e) {}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><h1><a href="./" style="color:inherit;text-decoration:none">🎤 Pronunciation Quest</a></h1><a class="btn" href="./" style="background:var(--pri);color:var(--on-pri);text-decoration:none">Play</a></header>
+<main class="guide">
+  <h2>📖 Guide</h2>
+  <p class="sub">An English pronunciation game. Levels are ordered by how much each error affects whether listeners understand you, based on the <i>Lingua Franca Core</i> and functional load research. Pick your first-language profile in ⚙️ Settings. <a href="guide.html" lang="vi" hreflang="vi">🌐 Hướng dẫn tiếng Việt</a></p>
+  <nav class="toc" aria-label="Contents"><a href="#learners">Learners</a> · <a href="#teachers">Teachers</a> · <a href="#privacy">Privacy</a></nav>
+
+  <section class="card" id="learners">
+    <h3>🎒 For learners: 10 minutes a day</h3>
+    <ol>
+      <li><b>First time:</b> take the <b>placement test</b> (18 questions, about 5 minutes). The game picks your 3 priority worlds. Want to warm up first? Tap <b>🎮 Try it for 1 minute</b>.</li>
+      <li><b>Every day:</b> tap the big <b>▶️ 5-minute practice</b> button (yesterday's mistakes, your weak spots and one "pronunciation accident"), then play a stage on your path if you have time.</li>
+      <li><b>When you get it wrong:</b> tap <b>👄 Show mouth position</b> to see where your tongue and lips go, then <b>🎙️ Record to compare</b> and listen to "Model, then me".</li>
+      <li><b>For fun:</b> play <b>⚡ Speed</b> and <b>❤️ Survival</b> to train your ear, try the <b>🌀 Tongue twister of the week</b> and send the challenge image to friends; clear all 3 stages of a world to fight its <b>⚔️ Boss</b>.</li>
+      <li><b>Stay on track:</b> in ⚙️ Settings → <b>⏰ Remind me to practise every day</b> adds a daily reminder to your Calendar app.</li>
+      <li><b>After 14 days:</b> retake the test and check <b>📊 Profile</b> to see how much you've improved.</li>
+    </ol>
+    <p class="sub">Tips: use a headset with a microphone and find a quiet place. On a computer: 1/2/3 choose · R replay · Space mic · Enter continue.</p>
+  </section>
+
+  <section class="card" id="teachers">
+    <h3>🧑‍🏫 For teachers</h3>
+    <ul>
+      <li><b>Setup:</b> students open the game in Chrome (Android/desktop) or Safari (iPhone) and choose "Add to Home Screen" to use it like an app, even offline.</li>
+      <li><b>First-language profile:</b> ⚙️ Settings → <b>Your first language</b>. "International learner" follows the Lingua Franca Core (final consonants, clusters, vowel length, L–R, word stress first; TH last). "Vietnamese speaker" uses research on Vietnamese learners.</li>
+      <li><b>Assigning work:</b> assign by world (e.g. "this week: Final sounds + V–W–B–P–F") and ask for at least 2 stars per stage. Students can send a <b>📤 Share achievements</b> image as proof.</li>
+      <li><b>Per-sound scoring with Azure</b> (optional): needs an Azure Speech resource. See "Azure Pronunciation Assessment" in the README to run the token server; the game caps daily usage to control cost.</li>
+      <li><b>Data stays on the student's device.</b> To switch devices, use ⚙️ Settings → Export / Import backup.</li>
+      <li>The classroom pilot tools (anonymous reports, <code>pilot.html</code>) are currently available in Vietnamese only.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="privacy">
+    <h3>🔒 Privacy</h3>
+    <ul>
+      <li>No account. Progress is stored only on the device.</li>
+      <li>With browser scoring, Chrome/Edge send audio to Google's/Microsoft's recognition service. With Azure scoring, audio is sent to Azure Speech. The game keeps no recordings.</li>
+      <li>Comparison recordings stay in the page's memory only.</li>
+    </ul>
+  </section>
+  <p class="sub" style="text-align:center"><a href="./">← Back to the game</a></p>
+</main>
+</body>
+</html>

@@ -59,6 +59,9 @@ export const BOSSES = tx({
   vowel: { icon: "🎻", name: "Phù Thủy Dài Ngắn", taunt: "Ship hay sheep? Ta sẽ đánh tráo hết!", lines: {
     half: "Âm dài của ngươi dài thật… dài hơn cả bài hát của ta 🎻", low: "Phép thuật của ta… bị kéo dãn ra rồi! 🪄",
     win: "Ta về tu luyện thêm, chứ ngươi đọc chuẩn quá rồi 🧙", lose: "Chúc mừng! Ngươi vừa đưa con cừu lên tàu du lịch 🚢🐑" } },
+  vb: { icon: "🐝", name: "Ong Vò Ve", taunt: "Very hay berry? Ta vo ve cho ngươi lẫn hết!", lines: {
+    half: "Ơ, răng ngươi chạm môi chuẩn thế? Tiếng vo ve của ta lạc giọng rồi 🦷", low: "Vo… ve… ta hết hơi rồi… 🔇",
+    win: "Bzzz… ta thua. Very, very good – không phải berry good đâu nhé! 🐝💤", lose: "Very good thành berry good – cảm ơn giỏ quả mọng nhé 🫐" } },
   th: { icon: "👺", name: "Yêu Tinh Thụt Lưỡi", taunt: "Đừng hòng thè lưỡi ra trước mặt ta!", lines: {
     half: "Ngươi… ngươi dám thè lưỡi thật à?! 😳", low: "Đừng nhìn ta bằng ánh mắt /θ/ đó nữa! 🙈",
     win: "Thank you… à không, xe tăng… à không, cảm ơn vì đã đánh bại ta 🪖", lose: "Three kids thành tree kids – nhà ngươi trồng cây giỏi đó 🌳" } },

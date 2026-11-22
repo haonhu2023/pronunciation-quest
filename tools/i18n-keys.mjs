@@ -17,7 +17,7 @@ export async function collectKeys(lang = "en") {
   // Dịch lúc tải module: chạy ở ngôn ngữ đích với cả hai hồ sơ
   for (const l1 of ["vi", "intl"]) {
     i18n.setLang(lang, l1);
-    const q = `?l1=${l1}`;
+    const q = `?l1=${l1}&lang=${lang}`;
     for (const m of ["src/data/worlds.js", "src/data/profiles.js", "src/data/humor.js", "src/engine/game.js", "src/engine/modes.js", "src/engine/achievements.js",
       "src/engine/analyze.js", "src/engine/azure-interpret.js", "src/engine/voices.js", "src/ui/onboarding.js", "src/ui/mouth.js"]) {
       try { await import(pathToFileURL(join(ROOT, m)) + q); } catch (e) { if (!/document|window|navigator|localStorage/.test(e.message)) throw e; }
@@ -26,9 +26,12 @@ export async function collectKeys(lang = "en") {
   for (const k of i18n.MISSING) keys.add(k);
   // Chuỗi dịch lúc hiển thị từ dữ liệu: tên lỗi, nghĩa câu Tai nạn, tên hồ sơ
   const { SUBS, ERR_KEYS } = await import(pathToFileURL(join(ROOT, "src/engine/analyze.js")));
-  const { ACCIDENTS } = await import(pathToFileURL(join(ROOT, "src/data/worlds.js")));
+  // Nội dung thế giới lấy từ bản worlds.js chưa bị bản địa hóa (profiles.js sửa trực tiếp mảng WORLDS khi tải)
+  const { ACCIDENTS, WORLDS } = await import(pathToFileURL(join(ROOT, "src/data/worlds.js")) + `?raw=${Date.now()}`);
+  for (const w of WORLDS) for (const k of ["title", "sounds", "tip", "evidence"]) if (i18n.hasVi(w[k])) keys.add(w[k]);
+  keys.add("Cấp {n}");
   const { PROFILES } = await import(pathToFileURL(join(ROOT, "src/data/profiles.js")));
-  for (const k of [...ERR_KEYS, ...SUBS.map((s) => s[2]), ...ACCIDENTS.flatMap((a) => [a.okVi, a.badVi]), ...Object.values(PROFILES).map((p) => p.name)])
+  for (const k of [...ERR_KEYS, ...SUBS.map((s) => s[2]), ...ACCIDENTS.flatMap((a) => [a.okVi, a.badVi]), ...Object.values(PROFILES).flatMap((p) => [p.name, ...Object.values(p.evidence || {})])])
     if (i18n.hasVi(k)) keys.add(k);
   return keys;
 }

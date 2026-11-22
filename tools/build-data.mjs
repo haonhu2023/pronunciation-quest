@@ -10,7 +10,7 @@ import { ipaOf, stressInfo, endingOf, sentenceWords, known } from "./cmu-ipa.js"
 const META = JSON.parse(fs.readFileSync(new URL("./meta.json", import.meta.url), "utf8"));
 export const OUT = new URL("../src/data/worlds.js", import.meta.url);
 // Tên riêng trong câu, không cần có trong từ điển
-const NAMES = new Set(["larry", "jim", "luke", "peter", "piper", "betty"]);
+const NAMES = new Set(["larry", "jim", "luke", "peter", "piper", "betty", "vincent"]);
 
 export function build() {
   const problems = [];
