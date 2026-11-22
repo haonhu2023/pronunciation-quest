@@ -18,10 +18,14 @@ Sau lần mở đầu tiên, game **chơi được cả khi không có mạng**,
 Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ liệu** để xuất hoặc nhập file sao lưu khi đổi máy.
 
 ## Cách hoạt động
-1. **Kiểm tra đầu vào** (16 câu, ~4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc.
-2. **Hồ sơ phát âm**: điểm từng nhóm, và các lỗi máy phát hiện nhiều nhất (bỏ âm cuối, bỏ đuôi -ed, TH→T, SH→S, L→N, chèn nguyên âm…).
-3. **Lộ trình cá nhân**: 3 thế giới ưu tiên = (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu. Các thế giới này được mở khóa ngay.
-4. **Luyện điểm yếu**: 8 câu trộn từ 2 nhóm yếu nhất.
+1. **Kiểm tra đầu vào** (16 câu, khoảng 4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc. Sau 14 ngày, game nhắc kiểm tra lại.
+2. **Lộ trình cá nhân**: 3 thế giới ưu tiên được tính bằng (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu, và được mở khóa ngay.
+3. **Luyện theo bậc khó**: mỗi thế giới có 3 bậc. Câu hỏi được chọn theo kỹ năng của bạn: dưới 50 điểm chỉ bậc 1, từ 50 tới bậc 2, từ 80 mọi bậc.
+4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng (Mỹ, Anh, Úc… tùy máy có giọng nào) và tốc độ mỗi lần phát, để tai quen với nhiều cách nói (high variability phonetic training).
+5. **Chẩn đoán lỗi + khẩu hình**: máy gọi tên lỗi (bỏ âm cuối, TH→T, SH→S, L→N, chèn nguyên âm…). Nút **👄 Xem khẩu hình** hiện sơ đồ "Âm đúng" cạnh "Bạn đang đọc".
+6. **Ghi âm để so sánh**: sau khi chấm, ghi lại giọng mình, xem dạng sóng và nghe xen kẽ "Mẫu rồi mình". Âm thanh chỉ nằm trong máy.
+7. **Ôn hôm nay** (ôn tập ngắt quãng kiểu Leitner): mục đọc sai quay lại ngày hôm sau; đọc đúng thì giãn dần 3 → 7 → 14 → 30 ngày.
+8. **Hồ sơ phát âm**: 8 thẻ tiến bộ (điểm hiện tại, ▲/▼ so với lần đầu, đường xu hướng), bảng số liệu theo ngày, các lỗi gặp nhiều nhất.
 
 ## Cấp độ (thứ tự theo mức ảnh hưởng + bằng chứng)
 | Cấp | Thế giới | Thử thách 1 |
@@ -58,21 +62,33 @@ Vào **⚙️ Cài đặt**, chọn "Nhập key trực tiếp", điền key + re
 Azure Speech SDK (v1.53.0) được tải từ jsDelivr khi cần. Nếu Azure lỗi, game cho phép quay lại chấm bằng trình duyệt.
 
 ## Thêm nội dung
-Sửa `src/data/worlds.js`. Trọng số ưu tiên nằm trong `PRIORITY`. Chạy `npm test` để kiểm tra dữ liệu hợp lệ.
-Khi thêm hoặc đổi tên file trong `src/` hay `icons/`, cập nhật danh sách `PRECACHE` và tăng `VERSION` trong `sw.js` (có test báo nếu quên).
+Nội dung được soạn trong `tools/lists.mjs`: từ, nghĩa, câu, bậc khó 1–3. Mô tả mỗi thế giới nằm trong `tools/meta.json`. Sau khi sửa, chạy:
+```bash
+npm run build:data
+```
+Script sẽ sinh `src/data/worlds.js`, lấy **IPA, đáp án đuôi -s/-ed và vị trí trọng âm từ CMUdict**, và dừng lại nếu có vấn đề: từ không có trong từ điển, cặp từ đọc giống nhau, số âm tiết không khớp, mục trùng.
+Khi CMUdict chọn sai cách đọc (từ đồng hình khác âm như *live*, *lead*), thêm vào `PRON_OVERRIDES` kèm lý do.
+`npm test` sẽ báo nếu quên chạy build.
+
+Khi thêm hoặc đổi tên file trong `src/` hay `icons/`, cập nhật `PRECACHE` và tăng `VERSION` trong `sw.js`. Có test báo nếu quên.
 
 ## Cấu trúc
 ```
 index.html, style.css, manifest.webmanifest, sw.js, icons/
 src/main.js              khởi động, điều hướng, đăng ký service worker
-src/data/worlds.js       nội dung 9 thế giới
+src/data/worlds.js       nội dung 9 thế giới (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
 src/engine/              logic thuần (test được bằng Node)
   analyze.js             suy loại lỗi từ chữ máy nghe được
   scoring.js             chấm điểm từ/câu
   azure-interpret.js     diễn giải kết quả Azure theo âm vị
   game.js                trạng thái, lộ trình, mở khóa, tạo câu hỏi
   storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
-src/ui/                  giao diện (màn hình, trình chơi, âm thanh, client Azure)
+  srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
+  err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc
+  voices.js              chọn giọng vùng, tốc độ (nghe nhiều giọng)
+src/ui/                  giao diện: màn hình, trình chơi, âm thanh, client Azure,
+                         recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ)
+tools/                   soạn nội dung + sinh dữ liệu từ CMUdict (chỉ dùng khi phát triển)
 server.js                phục vụ game + /api/speech-token
 tests/unit, tests/e2e    kiểm thử
 ```
@@ -82,7 +98,7 @@ tests/unit, tests/e2e    kiểm thử
 npm install            # lần đầu
 npm test               # unit test (Node)
 npx playwright install chromium   # lần đầu
-npm run test:e2e       # E2E: micro/Azure giả lập, chơi offline, sao lưu, giao diện điện thoại
+npm run test:e2e       # E2E: micro/Azure giả lập, ôn tập (tua đồng hồ), ghi âm, khẩu hình, tiến bộ, offline, sao lưu
 ```
 GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
 

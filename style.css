@@ -46,7 +46,7 @@ nav button{background:none;color:var(--mut);padding:6px 10px;font-weight:600}
 nav button.on{background:var(--card2);color:var(--text)}
 .hero{border:2px solid var(--pri)}
 .hero h2{margin-top:0}
-.badge{background:var(--gold);color:#222;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+.badge{background:var(--gold);color:#222;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap;display:inline-block}
 .evid{border-left-color:var(--pri)}
 .opt.ok{outline:3px solid var(--ok)}
 .diag{background:var(--card2);border-radius:8px;padding:8px 10px;margin-top:8px;text-align:left;color:var(--text)}
