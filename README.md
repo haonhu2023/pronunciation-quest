@@ -5,7 +5,7 @@ Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trê
 ## Chạy
 Mở `index.html` bằng **Chrome hoặc Edge** (cần hai trình duyệt này để nhận dạng giọng nói; cho phép micro khi được hỏi).
 Trình duyệt khác vẫn chơi được: bài kiểm tra chỉ dùng câu nghe, phần đọc chuyển sang tự đánh giá.
-Hoặc chạy `node pronunciation-quest/server.js` rồi mở http://localhost:8000 (cần thiết nếu dùng Azure, xem bên dưới).
+Hoặc chạy `node server.js` rồi mở http://localhost:8000 (cần thiết nếu dùng Azure, xem bên dưới).
 
 ## Cách hoạt động
 1. **Kiểm tra đầu vào** (16 câu, ~4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc.
@@ -34,9 +34,9 @@ Có hai bộ chấm:
 1. Tạo tài nguyên **Speech** trên portal.azure.com, rồi lấy **KEY 1** và **Region** ở mục *Keys and Endpoint*.
 2. Chạy (cần Node ≥ 18, không cần `npm install`):
    ```bash
-   AZURE_SPEECH_KEY=<key> AZURE_SPEECH_REGION=southeastasia node pronunciation-quest/server.js
+   AZURE_SPEECH_KEY=<key> AZURE_SPEECH_REGION=southeastasia node server.js
    ```
-   PowerShell: `$env:AZURE_SPEECH_KEY="<key>"; $env:AZURE_SPEECH_REGION="southeastasia"; node pronunciation-quest\server.js`
+   PowerShell: `$env:AZURE_SPEECH_KEY="<key>"; $env:AZURE_SPEECH_REGION="southeastasia"; node server.js`
 3. Mở http://localhost:8000. Game tự nhận token server và bật Azure.
 
 Server chỉ phát các file của game và `/api/speech-token`. Token sống 10 phút, mỗi IP được xin tối đa 30 lần/phút.
