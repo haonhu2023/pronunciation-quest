@@ -10,6 +10,8 @@ import { azure } from "./azure-client.js";
 import { speak, listen, synth, SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast } from "./dom.js";
 import { canRecord, record, release, drawWave } from "./recorder.js";
+import { phonesFromError } from "../engine/err-phone.js";
+import { compareHTML, resolvePhone } from "./mouth.js";
 
 export function play({ items, onExit, onFinish }) {
   const scores = [];
@@ -107,6 +109,24 @@ function phChips(w) {
   if (w.type === "Omission") return `<div class="diag">“${esc(w.w)}”: bị bỏ sót</div>`;
   return `<div class="phs"><b>${esc(w.w)}</b> ${w.phs.map((x) => `<span class="ph ${scCls(x.acc)}" title="${x.acc}/100">/${esc(x.p)}/<small>${x.acc}${x.got && x.acc < 60 ? ` → /${esc(x.got)}/` : ""}</small></span>`).join("")}</div>`;
 }
+// Một dòng lỗi, kèm nút xem khẩu hình nếu lỗi gắn với một âm cụ thể
+function errHtml(e, ipa = "") {
+  const ph = phonesFromError(e.key, ipa);
+  const btn = ph && resolvePhone(ph.target)
+    ? ` <button class="mbtn" data-t="${esc(ph.target)}" data-p="${esc(ph.produced || "")}">👄 Xem khẩu hình</button><div class="mbox" hidden></div>` : "";
+  return `<div class="diag">🩺 ${e.word ? `<b>${esc(e.word)}</b>: ` : ""}${esc(e.msg)}${btn}</div>`;
+}
+// Bấm "Xem khẩu hình": mở/đóng hình so sánh ngay dưới dòng lỗi
+function bindMouth(root) {
+  root.addEventListener("click", (ev) => {
+    const b = ev.target.closest(".mbtn");
+    if (!b) return;
+    const box = b.nextElementSibling;
+    if (!box.innerHTML) box.innerHTML = compareHTML(b.dataset.t, b.dataset.p || null);
+    box.hidden = !box.hidden;
+    b.textContent = box.hidden ? "👄 Xem khẩu hình" : "👄 Ẩn khẩu hình";
+  });
+}
 function azHtml(a, isSent) {
   const s = a.sub, f = (v) => (v == null ? "–" : Math.round(v));
   const subs = `<div class="subs"><span>Độ chuẩn <b>${f(s.acc)}</b></span>${isSent ? `<span>Trôi chảy <b>${f(s.flu)}</b></span><span>Đầy đủ <b>${f(s.comp)}</b></span>${s.pros != null ? `<span>Ngữ điệu <b>${f(s.pros)}</b></span>` : ""}` : ""}</div>`;
@@ -115,7 +135,7 @@ function azHtml(a, isSent) {
   const minPh = (w) => Math.min(w.acc, ...w.phs.map((x) => x.acc));
   const worst = isSent ? a.words.filter((w) => w.type !== "Omission" && w.phs.length).sort((x, y) => minPh(x) - minPh(y))[0] : a.words[0];
   return `<div class="azbadge">Azure · chấm từng âm</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
-    a.errs.map((e) => `<div class="diag">🩺 ${e.word ? `<b>${esc(e.word)}</b>: ` : ""}${esc(e.msg)}</div>`).join("");
+    a.errs.map(errHtml).join("");
 }
 // Khối "Ghi để so sánh": ghi giọng mình, xem dạng sóng, nghe xen kẽ với mẫu
 function shadowUI(el, text, isSent) {
@@ -158,6 +178,7 @@ function speakItem(item, card, done, isSent) {
   const fb = card.querySelector("#fb");
   const shadow = card.querySelector("#shadow");
   shadowUI(shadow, text, isSent);
+  bindMouth(fb);
   card.querySelector("#pl").onclick = () => speak(text, 0.9);
   card.querySelector("#sl").onclick = () => speak(text, 0.55);
   if (!isSent) setTimeout(() => speak(text, 0.85), 300);
@@ -203,12 +224,12 @@ function speakItem(item, card, done, isSent) {
       const s = scoreSentence(text, r.alts);
       s.errs.forEach(logErr);
       result(s.score, `<div class="sent" style="font-size:20px">${s.words.map((w, k) => `<span class="${s.marks[k] ? "w-ok" : "w-bad"}">${w}</span>`).join(" ")}</div>
-        <div>Máy nghe: “${esc(s.heard)}”</div>${s.errs.map((e) => `<div class="diag">🩺 <b>${esc(e.word)}</b>: ${esc(e.msg)}</div>`).join("")}`);
+        <div>Máy nghe: “${esc(s.heard)}”</div>${s.errs.map(errHtml).join("")}`);
     } else {
       const s = scoreWord(text, r.alts);
       const e = s.score < 85 ? analyze(text, s.heard) : null;
       logErr(e);
-      result(s.score, `<div>Máy nghe: “${esc(s.heard)}”</div>${e ? `<div class="diag">🩺 ${esc(e.msg)}</div>` : s.score < 75 ? `<div class="diag">Nghe mẫu chậm rồi thử lại, chú ý mẹo của thế giới này.</div>` : ""}`);
+      result(s.score, `<div>Máy nghe: “${esc(s.heard)}”</div>${e ? errHtml(e, item.d[1]) : s.score < 75 ? `<div class="diag">Nghe mẫu chậm rồi thử lại, chú ý mẹo của thế giới này.</div>` : ""}`);
     }
   };
 }

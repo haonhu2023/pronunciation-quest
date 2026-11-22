@@ -8,6 +8,7 @@ import { azure } from "./azure-client.js";
 import { SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast, header, nav } from "./dom.js";
 import { play } from "./play.js";
+import { FOCUS, PHONES, mouthSVG, phoneCaption } from "./mouth.js";
 import { dueItems, countDue, itemKey, PASS } from "../engine/srs.js";
 
 export function home() {
@@ -44,7 +45,10 @@ export function worldScreen(i) {
   app().innerHTML = `<button class="back" id="bk">← Bản đồ</button>
     <h2>${w.icon} ${w.title}</h2><p class="sub">${w.level} · ${w.sounds}</p>
     <div class="tipbox evid">📚 <b>Vì sao cần luyện:</b> ${w.evidence}</div>
-    <div class="tipbox">💡 <b>Mẹo phát âm:</b> ${w.tip}</div>` +
+    <div class="tipbox">💡 <b>Mẹo phát âm:</b> ${w.tip}</div>
+    ${(FOCUS[w.cat] || []).length ? `<div class="card"><b>👄 Khẩu hình các âm trọng tâm</b>
+      <div class="mgallery">${FOCUS[w.cat].map((p) => `<figure class="mfig">${mouthSVG(p)}<figcaption><b>/${p}/</b> ${PHONES[p].name.replace(/^\/.+?\/ ?/, "")}<br><small>${phoneCaption(p)}</small></figcaption></figure>`).join("")}</div>
+      <div class="sub mnote">Sơ đồ đơn giản hóa: vòng vàng = chỗ lưỡi/môi chạm, mũi tên = đường hơi, sóng xanh = rung cổ họng.</div></div>` : ""}` +
     stagesOf(w).map((k) => { const s = stageInfo(k); return `<div class="card stage"><div><b>${s.icon} ${s.name}</b><br><small class="sub">${s.desc}</small></div>
       <div style="text-align:right"><div class="stars">${starStr(stars(w.id, k))}</div><button data-s="${k}">Chơi</button></div></div>`; }).join("");
   $("#bk").onclick = home;
