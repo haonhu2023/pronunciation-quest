@@ -11,6 +11,12 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PronQuest">
+<script>
+// Áp giao diện (sáng/tối, cỡ chữ) ngay trước khi vẽ, từ bản sao lưu đồng bộ, để không bị nháy nền tối khi mở app
+try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings || {}, r = document.documentElement;
+  if (st.theme === "light" || st.theme === "dark") r.dataset.theme = st.theme;
+  if (st.text === "large") r.dataset.text = "large"; } catch (e) {}
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
