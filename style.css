@@ -74,3 +74,6 @@ code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:13px}
 .btn.ghost{background:var(--card2);color:var(--text)}
 button.danger{color:var(--bad)}
 body{padding-bottom:env(safe-area-inset-bottom)}
+.shadow{margin-top:12px;border-top:1px dashed var(--card2);padding-top:6px}
+.shadow .wave{display:block;width:100%;height:56px;background:var(--bg);border-radius:8px;margin-top:8px}
+button.recording{background:var(--bad);color:#fff;animation:pulse 1s infinite}

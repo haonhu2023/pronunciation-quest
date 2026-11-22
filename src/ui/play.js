@@ -9,6 +9,7 @@ import { persist } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
 import { speak, listen, synth, SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast } from "./dom.js";
+import { canRecord, record, release, drawWave } from "./recorder.js";
 
 export function play({ items, onExit, onFinish }) {
   const scores = [];
@@ -116,6 +117,35 @@ function azHtml(a, isSent) {
   return `<div class="azbadge">Azure · chấm từng âm</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
     a.errs.map((e) => `<div class="diag">🩺 ${e.word ? `<b>${esc(e.word)}</b>: ` : ""}${esc(e.msg)}</div>`).join("");
 }
+// Khối "Ghi để so sánh": ghi giọng mình, xem dạng sóng, nghe xen kẽ với mẫu
+function shadowUI(el, text, isSent) {
+  if (!canRecord()) { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="row"><button class="ghost" id="recb">🎙️ Ghi để so sánh với mẫu</button></div><div id="shw"></div>`;
+  const btn = el.querySelector("#recb"), out = el.querySelector("#shw");
+  let ctl = null;
+  btn.onclick = async () => {
+    if (ctl) { ctl.stop = true; return; }
+    ctl = {};
+    synth && synth.cancel();
+    btn.textContent = "⏹ Dừng ghi"; btn.classList.add("recording");
+    out.innerHTML = `<div class="sub">Đọc theo mẫu… (tự dừng khi bạn ngừng nói)</div>`;
+    try {
+      const r = await record({ maxMs: isSent ? 8000 : 4000, ctl });
+      out.innerHTML = `<canvas class="wave" aria-label="Dạng sóng giọng bạn"></canvas>
+        <div class="row"><button class="ghost" id="pme">▶ Giọng mình</button><button class="ghost" id="pmo">▶ Mẫu</button><button class="ghost" id="pab">🔁 Mẫu rồi mình</button></div>
+        <audio id="myv" src="${r.url}" preload="auto"></audio>`;
+      drawWave(out.querySelector(".wave"), r.buffer);
+      const me = out.querySelector("#myv");
+      const playMe = () => new Promise((res) => { me.currentTime = 0; me.onended = res; me.play().catch(res); });
+      out.querySelector("#pme").onclick = playMe;
+      out.querySelector("#pmo").onclick = () => speak(text, 0.9);
+      out.querySelector("#pab").onclick = async () => { await speak(text, 0.9); await playMe(); };
+    } catch (e) {
+      out.innerHTML = `<span class="w-bad">${e && e.name === "NotAllowedError" ? "Hãy cho phép micro cho trang này để ghi âm." : "Không ghi âm được trên thiết bị này."}</span>`;
+    }
+    ctl = null; btn.textContent = "🎙️ Ghi lại"; btn.classList.remove("recording");
+  };
+}
 function speakItem(item, card, done, isSent) {
   const text = item.d[0];
   let tries = 0, best = 0;
@@ -123,8 +153,11 @@ function speakItem(item, card, done, isSent) {
       : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(item.d[2])}</div>`) +
     `<div class="row"><button class="ghost" id="pl">🔊 Nghe mẫu</button><button class="ghost" id="sl">🐢 Nghe chậm</button></div>
      <div class="row">${canSpeak() ? `<button class="mic" id="mic">🎙️</button>` : `<button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button>`}</div>
-     <div class="heard" id="fb">${canSpeak() ? (useAz() ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Đọc to, nghe mẫu rồi tự đánh giá"}</div>`;
+     <div class="heard" id="fb">${canSpeak() ? (useAz() ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Ghi âm, nghe lại so với mẫu rồi tự đánh giá"}</div>
+     <div class="shadow" id="shadow" ${canSpeak() ? "hidden" : ""}></div>`;
   const fb = card.querySelector("#fb");
+  const shadow = card.querySelector("#shadow");
+  shadowUI(shadow, text, isSent);
   card.querySelector("#pl").onclick = () => speak(text, 0.9);
   card.querySelector("#sl").onclick = () => speak(text, 0.55);
   if (!isSent) setTimeout(() => speak(text, 0.85), 300);
@@ -135,7 +168,8 @@ function speakItem(item, card, done, isSent) {
     fb.innerHTML = `<div class="score ${cls}">${score}/100</div>${html}
       <div class="row">${last ? "" : `<button class="ghost" id="rt">🔁 Thử lại</button>`}<button id="nx">${last ? "Tiếp tục →" : "Bỏ qua"}</button></div>`;
     if (!last) fb.querySelector("#rt").onclick = () => { fb.textContent = "Bấm micro và đọc lại"; };
-    fb.querySelector("#nx").onclick = () => done(best);
+    fb.querySelector("#nx").onclick = () => { release(); done(best); };
+    shadow.hidden = false; // sau khi chấm mới mở phần ghi âm, để không tranh micro với bộ nhận dạng
   };
   card.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { tries = 2; result(+b.dataset.self, ""); }));
   if (!canSpeak()) return;
