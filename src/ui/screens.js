@@ -13,6 +13,7 @@ import { track, streak } from "./rewards.js";
 import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
 import { shareCard } from "./share.js";
+import { needsOnboarding, renderOnboarding } from "./onboarding.js";
 import { BOSSES } from "../engine/modes.js";
 import { ensureQuests } from "../engine/quests.js";
 import { dayProgress, setting, DEFAULT_SETTINGS } from "../engine/events.js";
@@ -44,7 +45,8 @@ export function home() {
   nav("home");
   const rec = recommended();
   const due = countDue(store.save);
-  app().innerHTML = moHTML(moGreeting(), "greet") + (!store.save.diag ? `<div class="card hero"><h2>🩺 Bắt đầu bằng bài kiểm tra đầu vào</h2>
+  const onboard = needsOnboarding();
+  app().innerHTML = (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : !store.save.diag ? `<div class="card hero"><h2>🩺 Bắt đầu bằng bài kiểm tra đầu vào</h2>
       <p>16 câu (khoảng 4 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở 8 nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.</p>
       <button id="go-diag">Kiểm tra ngay</button></div>`
     : `<div class="card hero"><b>🎯 Lộ trình của bạn:</b> ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}
@@ -66,7 +68,8 @@ export function home() {
     }).join("") +
     (canSpeak() ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-  g("#go-diag", startDiag); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
+  g("#go-diag", startDiag);
+  if (onboard) renderOnboarding($("#ob"), startDiag, home); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
   app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
   app().querySelectorAll(".world.locked").forEach((el) => (el.onclick = () => toast(WORLDS[+el.dataset.i].cat === "mix" ? "Hoàn thành 5 thế giới để mở Boss" : "Hoàn thành thế giới trước để mở khóa")));
 }

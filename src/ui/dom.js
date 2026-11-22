@@ -26,3 +26,28 @@ export function applyLook(settings = {}) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = getComputedStyle(root).getPropertyValue("--card").trim() || "#1e293b";
 }
+
+// Phím tắt toàn cục: 1–4 chọn đáp án · Space micro/dừng ghi · Enter tiếp tục · R nghe lại
+const visible = (el) => el && !el.disabled && el.offsetParent !== null;
+export function handleKey(e) {
+  const t = e.target;
+  if (e.ctrlKey || e.metaKey || e.altKey || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return false;
+  document.documentElement.classList.add("kb"); // đang dùng bàn phím: hiện gợi ý phím
+  const app = document.querySelector("#app");
+  const click = (el) => { if (visible(el)) { e.preventDefault(); el.click(); return true; } return false; };
+  if (/^[1-4]$/.test(e.key)) {
+    const opts = [...app.querySelectorAll(".opt")].filter(visible);
+    return click(opts[+e.key - 1]);
+  }
+  if (e.key === " ") return click(app.querySelector("#recb.recording")) || click(app.querySelector("#mic"));
+  if (e.key === "Enter" && (!t || t.tagName !== "BUTTON")) return click(app.querySelector("#nx"));
+  if (e.key === "r" || e.key === "R") return click(app.querySelector("#rp")) || click(app.querySelector("#pl"));
+  return false;
+}
+export const installKeys = () => document.addEventListener("keydown", handleKey);
+// Đưa tiêu điểm vào thẻ câu hỏi mới (trình đọc màn hình đọc câu mới, bàn phím bắt đầu từ đây)
+export function focusCard(el) {
+  if (!el) return;
+  el.setAttribute("tabindex", "-1");
+  el.focus({ preventScroll: true });
+}

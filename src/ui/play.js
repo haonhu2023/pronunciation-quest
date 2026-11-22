@@ -13,7 +13,7 @@ import { dayStr } from "../engine/util.js";
 import { feedback, moHTML, moLine } from "./fx.js";
 import { azure } from "./azure-client.js";
 import { speak, speakVaried, listen, synth, SR, useAz, canSpeak } from "./audio.js";
-import { $, app, toast } from "./dom.js";
+import { $, app, toast, focusCard } from "./dom.js";
 import { canRecord, record, release, drawWave } from "./recorder.js";
 import { phonesFromError } from "../engine/err-phone.js";
 import { compareHTML, resolvePhone } from "./mouth.js";
@@ -45,9 +45,11 @@ export function play({ items, onExit, onFinish, mode = "stage" }) {
     app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>
       <div class="progress"><i style="width:${(idx / items.length) * 100}%"></i></div>
       <p class="sub" style="text-align:center">Câu ${idx + 1}/${items.length} · ${CAT_NAME[item.cat] || "Tổng hợp"}</p>
+      <p class="keys">⌨️ 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục</p>
       <div class="card" id="card"></div>`;
     $("#bk").onclick = onExit;
     RENDER[item.type](item, $("#card"), next);
+    focusCard($("#card"));
   }
   show();
 }
@@ -65,7 +67,7 @@ export const RENDER = {
     const opts = shuffle([[a, ia], [b, ib]]);
     card.innerHTML = `<p class="sub" style="text-align:center">Bạn nghe thấy từ nào?</p>
       <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
-      <div class="row">${opts.map((o) => `<button class="opt" data-w="${o[0]}">${o[0]}</button>`).join("")}</div><div class="heard" id="fb"></div>`;
+      <div class="row">${opts.map((o) => `<button class="opt" data-w="${o[0]}">${o[0]}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(target, { labelEl: card.querySelector("#vlab") });
     card.querySelector("#sl").onclick = () => speakVaried(target, { slow: true, labelEl: card.querySelector("#vlab") });
     setTimeout(() => speakVaried(target, { labelEl: card.querySelector("#vlab") }), 300);
@@ -85,7 +87,7 @@ export const RENDER = {
     card.innerHTML = `<div class="bigword">${esc(word)}</div>
       <p class="sub" style="text-align:center">Đuôi <b>-${kind === "ed" ? "ed" : "s"}</b> trong từ này đọc là?</p>
       <div class="row"><button class="ghost" id="rp">🔊 Nghe</button></div><div class="voice" id="vlab"></div>
-      <div class="row">${opts.map((o) => `<button class="opt" data-o="${o}">${o}</button>`).join("")}</div><div class="heard" id="fb"></div>`;
+      <div class="row">${opts.map((o) => `<button class="opt" data-o="${o}">${o}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = btn.dataset.o === ans;
@@ -106,7 +108,7 @@ export const RENDER = {
     card.innerHTML = `<div class="bigword">${esc(word)}</div><div class="vi">${esc(vi)}</div>
       <p class="sub" style="text-align:center">Nghe và chọn âm tiết được NHẤN MẠNH</p>
       <div class="row"><button class="ghost" id="rp">🔊 Nghe</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
-      <div class="row">${parts.map((p, k) => `<button class="opt" data-k="${k}">${esc(p)}</button>`).join("")}</div><div class="heard" id="fb"></div>`;
+      <div class="row">${parts.map((p, k) => `<button class="opt" data-k="${k}">${esc(p)}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
     card.querySelector("#sl").onclick = () => speakVaried(word, { slow: true, labelEl: card.querySelector("#vlab") });
     setTimeout(() => speakVaried(word, { labelEl: card.querySelector("#vlab") }), 300);
@@ -202,8 +204,8 @@ function speakItem(item, card, done, isSent) {
   card.innerHTML = (isSent ? `<div class="sent">${esc(text)}</div><div class="vi">${esc(item.d[1])}</div>`
       : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(item.d[2])}</div>`) +
     `<div class="row"><button class="ghost" id="pl">🔊 Nghe mẫu</button><button class="ghost" id="sl">🐢 Nghe chậm</button></div>
-     <div class="row">${canSpeak() ? `<button class="mic" id="mic">🎙️</button>` : `<button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button>`}</div>
-     <div class="heard" id="fb">${canSpeak() ? (planned === "azure" ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Ghi âm, nghe lại so với mẫu rồi tự đánh giá"}</div>
+     <div class="row">${canSpeak() ? `<button class="mic" id="mic" aria-label="Bấm để đọc (phím Space)">🎙️</button>` : `<button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button>`}</div>
+     <div class="heard" id="fb" aria-live="polite">${canSpeak() ? (planned === "azure" ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Ghi âm, nghe lại so với mẫu rồi tự đánh giá"}</div>
      <div class="shadow" id="shadow" ${canSpeak() ? "hidden" : ""}></div>`;
   const fb = card.querySelector("#fb");
   const shadow = card.querySelector("#shadow");

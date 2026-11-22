@@ -5,7 +5,7 @@ import { SPEED_SECS, comboMult, speedPool, SURVIVAL_LIVES, survivalTier, surviva
   BOSSES, BOSS_HP, BOSS_SHIELDS, SHIELD_BREAK, bossHit, bossSentences, bossTurn } from "../engine/modes.js";
 import { persist } from "../engine/storage.js";
 import { speakVaried, synth } from "./audio.js";
-import { $, app, nav } from "./dom.js";
+import { $, app, nav, focusCard } from "./dom.js";
 import { RENDER, recordAnswer, setMode } from "./play.js";
 import { track, streak } from "./rewards.js";
 import { feedback, sfx, buzz, celebrate } from "./fx.js";
@@ -25,7 +25,7 @@ export function speedMode(onExit) {
     <div class="progress timebar"><i id="tb" style="width:100%"></i></div>
     <p class="sub" style="text-align:center">Nghe và chọn thật nhanh! Đúng liên tiếp để nhân điểm.</p>
     <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button></div><div class="voice" id="vlab"></div>
-    <div class="row" id="opts"></div><div class="heard" id="fb"></div></div>`;
+    <div class="row" id="opts"></div><div class="heard" id="fb" aria-live="polite"></div></div>`;
   const stop = () => { ended = true; clearInterval(timer); synth && synth.cancel(); };
   $("#bk").onclick = () => { stop(); onExit(); };
   const next = () => {
@@ -88,6 +88,7 @@ export function survivalMode(onExit) {
       <div class="card" id="card"></div>`;
     $("#bk").onclick = onExit;
     shownAt = performance.now();
+    focusCard($("#card"));
     RENDER[item.type](item, $("#card"), (score) => {
       recordAnswer(item, score, performance.now() - shownAt);
       if (score >= 75) correct++; else lives--;
@@ -129,6 +130,7 @@ export function bossBattle(w, onExit) {
       <div class="card" id="card"></div>`;
     $("#bk").onclick = onExit;
     shownAt = performance.now();
+    focusCard($("#card"));
     RENDER.sent(item, $("#card"), (score) => {
       recordAnswer(item, score, performance.now() - shownAt);
       state = bossTurn(state, score);
