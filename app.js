@@ -19,7 +19,7 @@ const stageInfo = (k) => FIRST[k] || SPEAK[k];
 const REAL = WORLDS.filter((w) => w.cat !== "mix");
 
 // ---------- lưu trữ ----------
-let save = { xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "" };
+let save = { xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 const dayStr = (t) => new Date(t).toISOString().slice(0, 10);
@@ -66,6 +66,9 @@ function speak(text, rate = 0.85) {
   synth.speak(u);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const AZ = window.AzurePA;
+const useAz = () => !!(AZ && AZ.enabled());
+const canSpeak = () => !!SR || useAz();
 function listen() {
   return new Promise((resolve) => {
     const r = new SR();
@@ -225,10 +228,10 @@ function diagItems() {
     if (w.stress) { const [a, b] = shuffle(w.stress); out.push(it("stress", a), it("stress", b)); }
     else if (w.sorts) {
       out.push(it("sort", pick(w.sorts.filter((s) => s[2] === "ed" && s[1] !== "/ɪd/"))));
-      out.push(SR ? it("word", pick(w.words)) : it("sort", pick(w.sorts.filter((s) => s[2] === "s"))));
+      out.push(canSpeak() ? it("word", pick(w.words)) : it("sort", pick(w.sorts.filter((s) => s[2] === "s"))));
     } else {
       const [a, b] = shuffle(w.pairs);
-      out.push(it("listen", a), SR ? it("word", pick(w.words)) : it("listen", b));
+      out.push(it("listen", a), canSpeak() ? it("word", pick(w.words)) : it("listen", b));
     }
   }
   return shuffle(out);
@@ -328,14 +331,30 @@ const RENDER = {
   word(item, card, done) { speakItem(item, card, done, false); },
   sent(item, card, done) { speakItem(item, card, done, true); }
 };
+const scCls = (v) => (v >= 80 ? "good" : v >= 60 ? "mid" : "low");
+function phChips(w) {
+  if (!w) return "";
+  if (w.type === "Omission") return `<div class="diag">“${esc(w.w)}”: bị bỏ sót</div>`;
+  return `<div class="phs"><b>${esc(w.w)}</b> ${w.phs.map((x) => `<span class="ph ${scCls(x.acc)}" title="${x.acc}/100">/${esc(x.p)}/<small>${x.acc}${x.got && x.acc < 60 ? ` → /${esc(x.got)}/` : ""}</small></span>`).join("")}</div>`;
+}
+function azHtml(a, isSent) {
+  const s = a.sub, f = (v) => (v == null ? "–" : Math.round(v));
+  const subs = `<div class="subs"><span>Độ chuẩn <b>${f(s.acc)}</b></span>${isSent ? `<span>Trôi chảy <b>${f(s.flu)}</b></span><span>Đầy đủ <b>${f(s.comp)}</b></span>${s.pros != null ? `<span>Ngữ điệu <b>${f(s.pros)}</b></span>` : ""}` : ""}</div>`;
+  const words = isSent ? `<div class="sent" style="font-size:20px">${a.words.map((w, k) => `<span class="wd ${w.type === "Omission" ? "low" : scCls(w.acc)}" data-wi="${k}">${esc(w.w)}</span>`).join(" ")}</div>
+    <div class="sub" style="font-size:13px">Bấm vào một từ để xem điểm từng âm</div>` : "";
+  const minPh = (w) => Math.min(w.acc, ...w.phs.map((x) => x.acc));
+  const worst = isSent ? a.words.filter((w) => w.type !== "Omission" && w.phs.length).sort((x, y) => minPh(x) - minPh(y))[0] : a.words[0];
+  return `<div class="azbadge">Azure · chấm từng âm</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
+    a.errs.map((e) => `<div class="diag">🩺 ${e.word ? `<b>${esc(e.word)}</b>: ` : ""}${esc(e.msg)}</div>`).join("");
+}
 function speakItem(item, card, done, isSent) {
   const text = item.d[0];
   let tries = 0, best = 0;
   card.innerHTML = (isSent ? `<div class="sent">${esc(text)}</div><div class="vi">${esc(item.d[1])}</div>`
       : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(item.d[2])}</div>`) +
     `<div class="row"><button class="ghost" id="pl">🔊 Nghe mẫu</button><button class="ghost" id="sl">🐢 Nghe chậm</button></div>
-     <div class="row">${SR ? `<button class="mic" id="mic">🎙️</button>` : `<button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button>`}</div>
-     <div class="heard" id="fb">${SR ? "Bấm micro và đọc to, rõ ràng" : "Đọc to, nghe mẫu rồi tự đánh giá"}</div>`;
+     <div class="row">${canSpeak() ? `<button class="mic" id="mic">🎙️</button>` : `<button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button>`}</div>
+     <div class="heard" id="fb">${canSpeak() ? (useAz() ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Đọc to, nghe mẫu rồi tự đánh giá"}</div>`;
   const fb = card.querySelector("#fb");
   card.querySelector("#pl").onclick = () => speak(text, 0.9);
   card.querySelector("#sl").onclick = () => speak(text, 0.55);
@@ -350,12 +369,28 @@ function speakItem(item, card, done, isSent) {
     fb.querySelector("#nx").onclick = () => done(best);
   };
   card.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { tries = 2; result(+b.dataset.self, ""); }));
-  if (!SR) return;
+  if (!canSpeak()) return;
   const mic = card.querySelector("#mic");
   mic.onclick = async () => {
     if (mic.classList.contains("rec")) return;
     synth && synth.cancel();
     mic.classList.add("rec"); fb.textContent = "Đang nghe...";
+    if (useAz()) {
+      const r = await AZ.assess(text, isSent);
+      mic.classList.remove("rec");
+      if (r.error) { fb.innerHTML = `<span class="w-bad">${esc(r.error)}</span>${SR ? ` <button class="ghost" id="fbk">Dùng chấm của trình duyệt</button>` : ""}`;
+        const f = fb.querySelector("#fbk"); if (f) f.onclick = () => { AZ.set({ on: false }); toast("Đã tắt Azure, dùng chấm của trình duyệt"); fb.textContent = "Bấm micro và đọc lại"; }; return; }
+      const a = r.json && AZ.interpret(r.json, isSent);
+      if (r.nomatch || !a || !a.words.length) { fb.textContent = "Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."; return; }
+      tries++;
+      a.errs.forEach(logErr);
+      a.phStats.forEach(([p, v]) => { const o = (save.ph[p] = save.ph[p] || { n: 0, sum: 0 }); o.n++; o.sum += v; });
+      result(a.score, azHtml(a, isSent));
+      fb.querySelectorAll("[data-wi]").forEach((el) => (el.onclick = () => {
+        const box = fb.querySelector("#phbox"); box.innerHTML = phChips(a.words[+el.dataset.wi]);
+      }));
+      return;
+    }
     const r = await listen();
     mic.classList.remove("rec");
     if (r.error === "not-allowed" || r.error === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">Hãy cho phép micro cho trang này rồi thử lại.</span>`; return; }
@@ -400,7 +435,7 @@ function home() {
         <small>${w.sounds}${sk != null ? ` · kỹ năng ${sk}%` : ""}</small></div>
         <div class="stars"><small>${total}/9 ★</small></div></div>`;
     }).join("") +
-    (SR ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome hoặc Edge để được chấm điểm tự động. Trên trình duyệt này, bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
+    (canSpeak() ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   g("#go-diag", startDiag); g("#go-weak", startWeak); g("#go-prof", profile);
   app.querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
@@ -475,12 +510,15 @@ function profile(fromDiag) {
   }
   const rows = REAL.map((w) => ({ w, sk: save.skill[w.cat] ?? null })).sort((a, b) => need(b.w) - need(a.w));
   const errs = Object.entries(save.errs).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const phRows = Object.entries(save.ph).filter(([, o]) => o.n >= 3).map(([p, o]) => [p, Math.round(o.sum / o.n), o.n]).sort((a, b) => a[1] - b[1]).slice(0, 8);
   const rec = recommended();
   app.innerHTML = `<div class="card"><h2>📊 Hồ sơ phát âm ${fromDiag ? "– kết quả kiểm tra" : ""}</h2>
     <p class="sub">Kiểm tra ngày ${save.diag}. Điểm được cập nhật mỗi khi bạn luyện. Danh sách xếp theo mức cần ưu tiên = (100 − điểm) × mức ảnh hưởng.</p>
     ${rows.map(({ w, sk }) => { const v = sk ?? 0; const c = v >= 80 ? "var(--ok)" : v >= 55 ? "var(--gold)" : "var(--bad)";
       return `<div class="bar"><span>${w.icon} ${CAT_NAME[w.cat]}</span><div class="track"><i style="width:${v}%;background:${c}"></i></div><b>${sk ?? "–"}%</b></div>`; }).join("")}
     </div>
+    ${phRows.length ? `<div class="card"><h3>🔬 Âm vị yếu nhất (Azure)</h3><p class="sub">Điểm trung bình của từng âm qua các lần đọc. Chỉ tính âm đã đọc ít nhất 3 lần.</p>
+      ${phRows.map(([p, v, n]) => `<div class="bar"><span>/${esc(p)}/ <small class="sub">${n} lần</small></span><div class="track"><i style="width:${v}%;background:${v >= 80 ? "var(--ok)" : v >= 60 ? "var(--gold)" : "var(--bad)"}"></i></div><b>${v}</b></div>`).join("")}</div>` : ""}
     <div class="card"><h3>🩺 Lỗi máy phát hiện nhiều nhất</h3>${errs.length ? errs.map(([k, n]) => `<div class="stage"><span>${esc(k)}</span><b>${n} lần</b></div>`).join("")
       : `<p class="sub">Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.</p>`}</div>
     <div class="card"><h3>🎯 Đề xuất</h3>${rec.length ? rec.map((id, k) => { const w = WORLDS.find((x) => x.id === id);
@@ -510,9 +548,40 @@ function research() {
     </ul></div>`;
 }
 
-document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => ({ home, diag: startDiag, prof: () => profile(), res: research })[b.dataset.go]()));
+function settings(msg) {
+  nav("set");
+  const c = AZ ? AZ.cfg : null;
+  if (!c) { app.innerHTML = `<div class="card">Không tải được azure.js</div>`; return; }
+  app.innerHTML = `<div class="card"><h2>⚙️ Cài đặt chấm điểm</h2>
+    <p>Đang dùng: <b>${useAz() ? "Azure Pronunciation Assessment (chấm từng âm vị)" : SR ? "Nhận dạng giọng nói của trình duyệt" : "Tự đánh giá"}</b></p>
+    <label class="chk"><input type="checkbox" id="on" ${c.on ? "checked" : ""}> Dùng Azure để chấm phát âm</label>
+    <div class="seg"><label><input type="radio" name="mode" value="token" ${c.mode === "token" ? "checked" : ""}> Token server (khuyên dùng)</label>
+      <label><input type="radio" name="mode" value="key" ${c.mode === "key" ? "checked" : ""}> Nhập key trực tiếp</label></div>
+    <div id="m-token" ${c.mode === "token" ? "" : "hidden"}><label>URL token server<input id="turl" value="${esc(c.tokenUrl)}"></label>
+      <p class="sub">Chạy <code>node server.js</code> kèm biến môi trường <code>AZURE_SPEECH_KEY</code>, <code>AZURE_SPEECH_REGION</code>. Key được giữ trên server; trình duyệt chỉ nhận token sống 10 phút.</p></div>
+    <div id="m-key" ${c.mode === "key" ? "" : "hidden"}>
+      <div class="warn">Key sẽ lưu trong trình duyệt này. Chỉ dùng trên máy cá nhân, KHÔNG dùng khi đưa game lên mạng cho người khác.</div>
+      <label>Key Azure Speech<input id="akey" type="password" autocomplete="off" value="${esc(c.key)}"></label>
+      <label>Region (ví dụ southeastasia, eastus)<input id="areg" value="${esc(c.region)}"></label></div>
+    <div class="row" style="justify-content:flex-start"><button id="sv">Lưu</button><button class="ghost" id="ts">Kiểm tra kết nối</button></div>
+    <div class="heard" id="st" style="text-align:left">${msg ? esc(msg) : ""}</div></div>
+    <div class="card"><h3>Lấy key Azure</h3><ol class="src"><li>Vào portal.azure.com → tạo tài nguyên <b>Speech</b> (gói Free F0 có hạn mức miễn phí hằng tháng).</li>
+      <li>Mở tài nguyên → <b>Keys and Endpoint</b> → chép <b>KEY 1</b> và <b>Location/Region</b>.</li>
+      <li>Chọn region gần (southeastasia) để giảm độ trễ.</li></ol></div>`;
+  app.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { $("#m-token").hidden = r.value !== "token"; $("#m-key").hidden = r.value !== "key"; }));
+  const read = () => ({ on: $("#on").checked, mode: app.querySelector("input[name=mode]:checked").value,
+    tokenUrl: $("#turl").value.trim() || "api/speech-token", key: $("#akey").value.trim(), region: $("#areg").value.trim().toLowerCase() });
+  $("#sv").onclick = () => { AZ.set(read()); settings("Đã lưu." + (AZ.cfg.on && !AZ.enabled() ? " Chưa đủ thông tin để bật Azure." : "")); };
+  $("#ts").onclick = async () => {
+    AZ.set(read()); $("#st").textContent = "Đang kiểm tra...";
+    try { $("#st").innerHTML = `<span class="w-ok">✅ ${esc(await AZ.test())}</span>`; }
+    catch (e) { $("#st").innerHTML = `<span class="w-bad">❌ ${esc(e.message)}</span>`; }
+  };
+}
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => ({ home, diag: startDiag, prof: () => profile(), res: research, set: () => settings() })[b.dataset.go]()));
 $("#logo").onclick = home;
 if (synth) synth.getVoices();
 home();
+if (AZ) AZ.autodetect().then((ok) => { if (ok) { toast("Đã bật chấm từng âm bằng Azure"); if (document.querySelector(".world")) home(); } });
 window.__pq = { analyze, scoreSentence }; // để kiểm thử
 })();

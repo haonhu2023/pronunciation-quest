@@ -56,3 +56,17 @@ nav button.on{background:var(--card2);color:var(--text)}
 .src{padding-left:18px;font-size:14px}
 .src a{color:var(--pri)}
 @media (max-width:480px){.bar{grid-template-columns:120px 1fr 40px}.bigword{font-size:36px}}
+.azbadge{display:inline-block;background:#1d4ed8;color:#dbeafe;border-radius:99px;padding:1px 10px;font-size:12px;font-weight:700;margin-bottom:6px}
+.subs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:6px}
+.subs b{color:var(--text)}
+.wd{cursor:pointer;border-bottom:2px dotted currentColor}
+.wd.good{color:var(--ok)}.wd.mid{color:var(--gold)}.wd.low{color:var(--bad)}
+.phs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:10px}
+.ph{display:inline-flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 8px;border-radius:8px;background:var(--card2);font-weight:700;color:var(--text)}
+.ph small{font-weight:600;font-size:11px}
+.ph.good{box-shadow:inset 0 -3px var(--ok)}.ph.mid{box-shadow:inset 0 -3px var(--gold)}.ph.low{box-shadow:inset 0 -3px var(--bad);color:var(--bad)}
+.chk{display:flex;gap:8px;align-items:center;margin:10px 0}
+.seg{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+label{display:block;font-size:14px;color:var(--mut);margin:8px 0}
+label input:not([type=radio]):not([type=checkbox]){display:block;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid var(--card2);background:var(--bg);color:var(--text);font:inherit}
+code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:13px}

@@ -5,7 +5,7 @@ Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trê
 ## Chạy
 Mở `index.html` bằng **Chrome hoặc Edge** (cần hai trình duyệt này để nhận dạng giọng nói; cho phép micro khi được hỏi).
 Trình duyệt khác vẫn chơi được: bài kiểm tra chỉ dùng câu nghe, phần đọc chuyển sang tự đánh giá.
-Hoặc chạy qua HTTP: `python3 -m http.server -d pronunciation-quest 8000`.
+Hoặc chạy `node pronunciation-quest/server.js` rồi mở http://localhost:8000 (cần thiết nếu dùng Azure, xem bên dưới).
 
 ## Cách hoạt động
 1. **Kiểm tra đầu vào** (16 câu, ~4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc.
@@ -24,10 +24,28 @@ Hoặc chạy qua HTTP: `python3 -m http.server -d pronunciation-quest 8000`.
 
 Mỗi thế giới có 3 thử thách (nhận biết → đọc từ → đọc câu), chấm 0–3 sao. Có XP, cấp bậc và chuỗi ngày luyện, lưu trong localStorage.
 
-## Giới hạn
-Chấm điểm dựa trên nhận dạng giọng nói của trình duyệt: máy so từ nó nghe được với từ đích rồi suy ra loại lỗi.
-Cách này không phân tích âm vị trực tiếp, nên bắt tốt lỗi làm đổi từ (seat → see, think → sink) nhưng bỏ sót lỗi tinh tế.
-Để chấm từng âm vị, cần tích hợp dịch vụ chuyên dụng (ví dụ Azure Pronunciation Assessment).
+## Chấm từng âm bằng Azure Pronunciation Assessment
+Có hai bộ chấm:
+- **Trình duyệt** (mặc định, Chrome/Edge): máy so từ nó nghe được với từ đích rồi suy ra loại lỗi. Bắt tốt lỗi làm đổi từ (seat → see), bỏ sót lỗi tinh tế.
+- **Azure** (chạy được trên mọi trình duyệt có micro): chấm **từng âm vị** (IPA), cho biết âm bạn thực sự phát ra (ví dụ /θ/ → /t/), âm cuối bị nuốt, từ bị bỏ sót.
+  Với câu, Azure chấm thêm Trôi chảy / Đầy đủ / Ngữ điệu. Hồ sơ có thêm mục "Âm vị yếu nhất".
+
+### Cách 1 – Token server (khuyên dùng, key không lộ ra trình duyệt)
+1. Tạo tài nguyên **Speech** trên portal.azure.com, rồi lấy **KEY 1** và **Region** ở mục *Keys and Endpoint*.
+2. Chạy (cần Node ≥ 18, không cần `npm install`):
+   ```bash
+   AZURE_SPEECH_KEY=<key> AZURE_SPEECH_REGION=southeastasia node pronunciation-quest/server.js
+   ```
+   PowerShell: `$env:AZURE_SPEECH_KEY="<key>"; $env:AZURE_SPEECH_REGION="southeastasia"; node pronunciation-quest\server.js`
+3. Mở http://localhost:8000. Game tự nhận token server và bật Azure.
+
+Server chỉ phát các file của game và `/api/speech-token`. Token sống 10 phút, mỗi IP được xin tối đa 30 lần/phút.
+Đặt `HOST=0.0.0.0` nếu muốn máy khác trong mạng LAN truy cập.
+
+### Cách 2 – Nhập key trực tiếp (chỉ trên máy cá nhân)
+Vào **⚙️ Cài đặt**, chọn "Nhập key trực tiếp", điền key + region. Key được lưu trong trình duyệt, nên **không dùng cách này khi đưa game lên mạng**.
+
+Azure Speech SDK (v1.53.0) được tải từ jsDelivr khi cần. Nếu Azure lỗi, game cho phép quay lại chấm bằng trình duyệt.
 
 ## Thêm nội dung
 Sửa `data.js`. Trọng số ưu tiên nằm trong `PRIORITY`.
