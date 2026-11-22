@@ -1,0 +1,105 @@
+// Chế độ chơi nhanh: ⚡ Tốc độ (60 giây, combo) và ❤️ Sinh tồn (3 mạng, khó dần).
+import { esc, shuffle } from "../engine/util.js";
+import { store, CAT_NAME } from "../engine/game.js";
+import { SPEED_SECS, comboMult, speedPool, SURVIVAL_LIVES, survivalTier, survivalItem } from "../engine/modes.js";
+import { persist } from "../engine/storage.js";
+import { speakVaried, synth } from "./audio.js";
+import { $, app, nav } from "./dom.js";
+import { RENDER, recordAnswer, setMode } from "./play.js";
+import { track, streak } from "./rewards.js";
+
+const hook = (k, v) => { if (window.__pq) window.__pq[k] = v; }; // móc cho kiểm thử tự động
+
+// ---------- ⚡ Tốc độ ----------
+export function speedMode(onExit) {
+  nav("home");
+  setMode("speed");
+  const pool = speedPool();
+  if (!pool.length) { onExit(); return; }
+  let i = 0, score = 0, combo = 0, right = 0, total = 0, ended = false, timer = null, shownAt = 0;
+  const t0 = performance.now();
+  app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>
+    <div class="card speed"><div class="srow"><b>⚡ Tốc độ</b><span id="sc">0 điểm</span><span id="cb" class="combo">x1</span></div>
+    <div class="progress timebar"><i id="tb" style="width:100%"></i></div>
+    <p class="sub" style="text-align:center">Nghe và chọn thật nhanh! Đúng liên tiếp để nhân điểm.</p>
+    <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button></div><div class="voice" id="vlab"></div>
+    <div class="row" id="opts"></div><div class="heard" id="fb"></div></div>`;
+  const stop = () => { ended = true; clearInterval(timer); synth && synth.cancel(); };
+  $("#bk").onclick = () => { stop(); onExit(); };
+  const next = () => {
+    if (ended) return;
+    const item = pool[i++ % pool.length];
+    const [a, b] = item.d, target = Math.random() < 0.5 ? a : b;
+    hook("lastTarget", target);
+    $("#opts").innerHTML = shuffle([a, b]).map((w) => `<button class="opt" data-w="${esc(w)}">${esc(w)}</button>`).join("");
+    $("#fb").textContent = "";
+    const say = () => speakVaried(target, { labelEl: $("#vlab") });
+    $("#rp").onclick = say; say();
+    shownAt = performance.now();
+    $("#opts").querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
+      if (ended) return;
+      const ok = btn.dataset.w === target;
+      total++;
+      $("#opts").querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.w === target) x.classList.add("ok"); });
+      if (ok) { right++; combo++; score += comboMult(combo); } else { combo = 0; btn.classList.add("bad"); }
+      $("#sc").textContent = `${score} điểm`;
+      $("#cb").textContent = `x${comboMult(combo)}`;
+      $("#fb").innerHTML = ok ? `<span class="w-ok">+${comboMult(combo)}</span>` : `<span class="w-bad">Đáp án: ${esc(target)}</span>`;
+      recordAnswer(item, ok ? 100 : 0, performance.now() - shownAt);
+      setTimeout(next, ok ? 350 : 900);
+    }));
+  };
+  timer = setInterval(() => {
+    const left = SPEED_SECS - (performance.now() - t0) / 1000;
+    $("#tb").style.width = `${Math.max(0, (left / SPEED_SECS) * 100)}%`;
+    if (left <= 0) { stop(); finish(); }
+  }, 100);
+  next();
+  function finish() {
+    const prev = store.save.best.speed || 0, xp = score * 2;
+    store.save.xp += xp; streak(); persist(store.save);
+    track("speed", { score });
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>⚡ Hết giờ!</h2>
+      <div class="score good">${score} điểm</div>
+      <p>${right}/${total} câu đúng · ${score > prev ? "🏆 <b>Kỷ lục mới!</b>" : `Kỷ lục: ${prev} điểm`}</p>
+      <p class="sub">+${xp} XP</p>
+      <div class="row"><button class="ghost" id="again">🔁 Chơi lại</button><button id="back">Về bản đồ</button></div></div>`;
+    $("#again").onclick = () => speedMode(onExit); $("#back").onclick = onExit;
+  }
+}
+
+// ---------- ❤️ Sinh tồn ----------
+export function survivalMode(onExit) {
+  nav("home");
+  setMode("survival");
+  let lives = SURVIVAL_LIVES, correct = 0, shownAt = 0;
+  const seen = new Set();
+  const show = () => {
+    const item = survivalItem(correct, seen);
+    hook("lastItem", item);
+    const tier = survivalTier(correct);
+    app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>
+      <div class="srow surv"><span class="hearts">${"❤️".repeat(lives)}${"🖤".repeat(SURVIVAL_LIVES - lives)}</span>
+        <span>Bậc ${tier} · ${CAT_NAME[item.cat]}</span><b>${correct} câu</b></div>
+      <div class="card" id="card"></div>`;
+    $("#bk").onclick = onExit;
+    shownAt = performance.now();
+    RENDER[item.type](item, $("#card"), (score) => {
+      recordAnswer(item, score, performance.now() - shownAt);
+      if (score >= 75) correct++; else lives--;
+      lives > 0 ? show() : finish();
+    });
+  };
+  show();
+  function finish() {
+    const prev = store.save.best.survival || 0, xp = correct * 3;
+    store.save.xp += xp; streak(); persist(store.save);
+    track("survival", { streak: correct });
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>❤️ Hết mạng!</h2>
+      <div class="score ${correct >= 8 ? "good" : "mid"}">Trụ được ${correct} câu</div>
+      <p>${correct > prev ? "🏆 <b>Kỷ lục mới!</b>" : `Kỷ lục: ${prev} câu`} · đạt bậc ${survivalTier(correct)}</p>
+      <p class="sub">+${xp} XP</p>
+      <div class="row"><button class="ghost" id="again">🔁 Chơi lại</button><button id="back">Về bản đồ</button></div></div>`;
+    $("#again").onclick = () => survivalMode(onExit); $("#back").onclick = onExit;
+  }
+}

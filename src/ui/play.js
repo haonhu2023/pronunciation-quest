@@ -22,6 +22,7 @@ export function recordAnswer(item, score, ms) {
 }
 // mode: "stage" | "diag" | "review" | "boss" (bộ chấm kết hợp dùng để quyết định có dùng Azure không)
 export let currentMode = "stage";
+export const setMode = (m) => { currentMode = m; };
 export function play({ items, onExit, onFinish, mode = "stage" }) {
   const scores = [];
   let idx = 0, shownAt = 0;
@@ -51,7 +52,7 @@ const nextBtn = (done, score, label = "Tiếp tục →") => {
   b.querySelector("#nx").onclick = () => done(score);
   return b;
 };
-const RENDER = {
+export const RENDER = {
   listen(item, card, done) {
     const [a, b, ia, ib] = item.d;
     const target = Math.random() < 0.5 ? a : b;

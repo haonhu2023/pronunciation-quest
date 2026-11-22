@@ -10,6 +10,7 @@ import { SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast, header, nav } from "./dom.js";
 import { play } from "./play.js";
 import { track, streak } from "./rewards.js";
+import { speedMode, survivalMode } from "./modes.js";
 import { ensureQuests } from "../engine/quests.js";
 import { dayProgress, setting, DEFAULT_SETTINGS } from "../engine/events.js";
 import { BADGES } from "../engine/achievements.js";
@@ -29,6 +30,12 @@ function todayCard() {
     <ul class="quests">${q.list.map((it) => `<li class="${it.done ? "qdone" : ""}"><span>${it.done ? "✅" : "⬜"} ${esc(it.text)}</span><small>${it.prog}/${it.goal}</small></li>`).join("")}</ul>
     ${q.bonus ? `<div class="sub">🎁 Đã nhận thưởng hoàn thành cả 3 nhiệm vụ</div>` : `<div class="sub">Xong cả 3 nhiệm vụ: thưởng thêm 50 XP</div>`}</div>`;
 }
+function modesCard() {
+  const b = store.save.best;
+  return `<div class="card modes"><b>🎮 Chế độ chơi nhanh</b>
+    <div class="mgrid"><button class="mode" id="go-speed"><span>⚡</span><b>Tốc độ</b><small>60 giây · kỷ lục ${b.speed || 0}</small></button>
+    <button class="mode" id="go-surv"><span>❤️</span><b>Sinh tồn</b><small>3 mạng · kỷ lục ${b.survival || 0}</small></button></div></div>`;
+}
 export function home() {
   nav("home");
   const rec = recommended();
@@ -38,7 +45,7 @@ export function home() {
       <button id="go-diag">Kiểm tra ngay</button></div>`
     : `<div class="card hero"><b>🎯 Lộ trình của bạn:</b> ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}
       <div class="row" style="justify-content:flex-start"><button id="go-review">📅 Ôn hôm nay${due ? ` · ${due} thẻ` : ""}</button><button class="ghost" id="go-prof">Xem hồ sơ</button></div>
-      <p class="sub" style="margin:8px 0 0">${due ? "Các từ bạn từng đọc sai đã đến hạn ôn lại." : "Chưa có thẻ đến hạn: phiên ôn sẽ luyện 2 nhóm yếu nhất của bạn."}</p></div>` + todayCard()) +
+      <p class="sub" style="margin:8px 0 0">${due ? "Các từ bạn từng đọc sai đã đến hạn ôn lại." : "Chưa có thẻ đến hạn: phiên ôn sẽ luyện 2 nhóm yếu nhất của bạn."}</p></div>` + todayCard() + modesCard()) +
     (daysSinceDiag() >= RETEST_DAYS ? `<div class="card retest">🩺 Đã ${daysSinceDiag()} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">Kiểm tra lại (4 phút)</button></div></div>` : "") +
     `<h2>Bản đồ cấp độ</h2><p class="sub">Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem "Cơ sở"). Thế giới được đề xuất sẽ mở khóa sớm.</p>` +
@@ -55,7 +62,7 @@ export function home() {
     }).join("") +
     (canSpeak() ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
-  g("#go-diag", startDiag); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-prof", () => profile());
+  g("#go-diag", startDiag); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
   app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
   app().querySelectorAll(".world.locked").forEach((el) => (el.onclick = () => toast(WORLDS[+el.dataset.i].cat === "mix" ? "Hoàn thành 5 thế giới để mở Boss" : "Hoàn thành thế giới trước để mở khóa")));
 }
