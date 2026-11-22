@@ -1,0 +1,94 @@
+// Lưu tiến độ: IndexedDB (dự phòng localStorage), tự chuyển dữ liệu từ bản cũ, xuất/nhập sao lưu.
+export const SAVE_VERSION = 3;
+export const LEGACY_KEYS = ["pq-save-v2"];
+const FALLBACK_KEY = "pq-save-v3";
+const DB = "pronunciation-quest", STORE = "kv", ID = "save";
+
+export function defaultSave() {
+  return { v: SAVE_VERSION, t: 0, xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {} };
+}
+// Chuẩn hóa dữ liệu từ bất kỳ phiên bản nào: chỉ giữ trường đã biết và đúng kiểu.
+export function normalize(raw) {
+  const s = defaultSave();
+  if (!raw || typeof raw !== "object") return s;
+  for (const k of Object.keys(s)) {
+    if (k === "v") continue;
+    const v = raw[k];
+    if (v == null) continue;
+    if (typeof s[k] === "object" ? v && typeof v === "object" && !Array.isArray(v) : typeof v === typeof s[k]) s[k] = v;
+  }
+  return s;
+}
+export function exportText(save, now = new Date()) {
+  return JSON.stringify({ app: "pronunciation-quest", v: SAVE_VERSION, exported: now.toISOString(), save }, null, 1);
+}
+export function parseImport(text) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { throw new Error("File không phải JSON hợp lệ"); }
+  if (!o || typeof o !== "object") throw new Error("File sao lưu không hợp lệ");
+  if (o.app && o.app !== "pronunciation-quest") throw new Error("File sao lưu của ứng dụng khác");
+  const raw = o.save || o;
+  if (typeof raw.xp !== "number") throw new Error("File sao lưu thiếu dữ liệu tiến độ");
+  return normalize(raw);
+}
+
+// ---------- IndexedDB (chỉ chạy trong trình duyệt) ----------
+let dbp = null;
+function openDb() {
+  if (dbp) return dbp;
+  dbp = new Promise((res) => {
+    try {
+      const r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+      r.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return dbp;
+}
+const tx = (db, mode, fn) => new Promise((res, rej) => {
+  const t = db.transaction(STORE, mode), req = fn(t.objectStore(STORE));
+  t.oncomplete = () => res(req && req.result);
+  t.onerror = () => rej(t.error);
+});
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+// Có 2 bản: IndexedDB và bản sao localStorage (ghi đồng bộ nên luôn kịp trước khi trang đóng).
+// Khi khởi động lấy bản có dấu thời gian t mới hơn.
+export function newest(...cands) {
+  return cands.filter(Boolean).reduce((a, b) => (!a || (b.t || 0) > (a.t || 0) ? b : a), null);
+}
+export async function loadSave() {
+  const db = await openDb();
+  let idbVal = null, lsVal = null;
+  if (db) { try { idbVal = await tx(db, "readonly", (s) => s.get(ID)); } catch (e) {} }
+  try { lsVal = JSON.parse(lsGet(FALLBACK_KEY) || "null"); } catch (e) {}
+  const best = newest(idbVal, lsVal);
+  if (best) return normalize(best);
+  // Lần đầu: chuyển dữ liệu từ bản cũ (localStorage) nếu có
+  for (const k of LEGACY_KEYS) {
+    const v = lsGet(k);
+    if (!v) continue;
+    try { const s = normalize(JSON.parse(v)); await writeNow(s); return s; } catch (e) {}
+  }
+  return defaultSave();
+}
+async function writeNow(save) {
+  save.t = Date.now();
+  const json = JSON.stringify(save);
+  lsSet(FALLBACK_KEY, json); // đồng bộ: không mất dữ liệu khi người chơi đóng app ngay
+  const db = await openDb();
+  if (db) { try { await tx(db, "readwrite", (s) => s.put(JSON.parse(json), ID)); } catch (e) {} }
+}
+// Ghi ngay: phần localStorage chạy đồng bộ trong lời gọi này; các giao dịch IndexedDB chạy theo thứ tự tạo
+let last = Promise.resolve();
+export function persist(save) { return (last = writeNow(save)); }
+export const flush = () => last;
+export async function wipe() {
+  await last;
+  const db = await openDb();
+  if (db) { try { await tx(db, "readwrite", (s) => s.delete(ID)); } catch (e) {} }
+  for (const k of [FALLBACK_KEY, ...LEGACY_KEYS]) { try { localStorage.removeItem(k); } catch (e) {} }
+}

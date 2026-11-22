@@ -3,9 +3,9 @@
 // sorts: [từ, đáp án, "ed"|"s"]       · stress: [từ, "âm|tiết", vị trí trọng âm (0-based), nghĩa]
 
 // Trọng số ưu tiên: mức ảnh hưởng tới độ dễ hiểu (tải chức năng + mức bằng chứng)
-window.PRIORITY = { final: 1.0, ending: 0.95, cluster: 0.85, lrn: 0.8, stress: 0.8, sh: 0.75, vowel: 0.75, th: 0.6 };
+export const PRIORITY = { final: 1.0, ending: 0.95, cluster: 0.85, lrn: 0.8, stress: 0.8, sh: 0.75, vowel: 0.75, th: 0.6 };
 
-window.WORLDS = [
+export const WORLDS = [
   {
     id: "final", cat: "final", icon: "🔚", title: "Âm cuối bị nuốt", sounds: "/t/ /d/ /k/ /s/ /z/ /l/ /v/ cuối từ", level: "Cấp 1",
     evidence: "Lỗi được ghi nhận nhiều nhất ở người Việt. 91,3% người học trong một khảo sát tự nhận gặp khó với âm cuối. Trong một nghiên cứu, /l/ và /z/ cuối từ chỉ đọc đúng khoảng 25%.",

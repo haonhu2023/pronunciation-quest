@@ -3,9 +3,19 @@
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 ## Chạy
-Mở `index.html` bằng **Chrome hoặc Edge** (cần hai trình duyệt này để nhận dạng giọng nói; cho phép micro khi được hỏi).
-Trình duyệt khác vẫn chơi được: bài kiểm tra chỉ dùng câu nghe, phần đọc chuyển sang tự đánh giá.
-Hoặc chạy `node server.js` rồi mở http://localhost:8000 (cần thiết nếu dùng Azure, xem bên dưới).
+Cần **Node ≥ 18**:
+```bash
+node server.js        # hoặc: npm start
+```
+Rồi mở http://localhost:8000 bằng **Chrome hoặc Edge** và cho phép micro khi được hỏi. Hai trình duyệt này có nhận dạng giọng nói để chấm điểm.
+
+- Trình duyệt khác vẫn chơi được: bật Azure (xem bên dưới) để được chấm, nếu không thì phần đọc chuyển sang tự đánh giá.
+- Từ bản 3, game dùng ES modules nên **không mở trực tiếp file `index.html` được**. Phải chạy qua server, hoặc bản trên GitHub Pages.
+
+### Cài như app trên điện thoại (PWA)
+Mở trang bằng Chrome (Android) và chọn **Thêm vào màn hình chính**; với Safari (iPhone) chọn **Chia sẻ → Thêm vào MH chính**.
+Sau lần mở đầu tiên, game **chơi được cả khi không có mạng**, trừ phần chấm bằng Azure.
+Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ liệu** để xuất hoặc nhập file sao lưu khi đổi máy.
 
 ## Cách hoạt động
 1. **Kiểm tra đầu vào** (16 câu, ~4 phút): đo điểm của bạn ở 8 nhóm lỗi người Việt hay mắc.
@@ -48,4 +58,39 @@ Vào **⚙️ Cài đặt**, chọn "Nhập key trực tiếp", điền key + re
 Azure Speech SDK (v1.53.0) được tải từ jsDelivr khi cần. Nếu Azure lỗi, game cho phép quay lại chấm bằng trình duyệt.
 
 ## Thêm nội dung
-Sửa `data.js`. Trọng số ưu tiên nằm trong `PRIORITY`.
+Sửa `src/data/worlds.js`. Trọng số ưu tiên nằm trong `PRIORITY`. Chạy `npm test` để kiểm tra dữ liệu hợp lệ.
+Khi thêm hoặc đổi tên file trong `src/` hay `icons/`, cập nhật danh sách `PRECACHE` và tăng `VERSION` trong `sw.js` (có test báo nếu quên).
+
+## Cấu trúc
+```
+index.html, style.css, manifest.webmanifest, sw.js, icons/
+src/main.js              khởi động, điều hướng, đăng ký service worker
+src/data/worlds.js       nội dung 9 thế giới
+src/engine/              logic thuần (test được bằng Node)
+  analyze.js             suy loại lỗi từ chữ máy nghe được
+  scoring.js             chấm điểm từ/câu
+  azure-interpret.js     diễn giải kết quả Azure theo âm vị
+  game.js                trạng thái, lộ trình, mở khóa, tạo câu hỏi
+  storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
+src/ui/                  giao diện (màn hình, trình chơi, âm thanh, client Azure)
+server.js                phục vụ game + /api/speech-token
+tests/unit, tests/e2e    kiểm thử
+```
+
+## Kiểm thử
+```bash
+npm install            # lần đầu
+npm test               # unit test (Node)
+npx playwright install chromium   # lần đầu
+npm run test:e2e       # E2E: micro/Azure giả lập, chơi offline, sao lưu, giao diện điện thoại
+```
+GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
+
+## Triển khai
+- **Game (tĩnh)**: `.github/workflows/pages.yml` đưa game lên GitHub Pages khi push vào `main`. Bật một lần ở Settings → Pages → Source: **GitHub Actions**.
+- **Token server cho Azure** (GitHub Pages không chạy được server): chạy `server.js` ở dịch vụ có Node, ví dụ Render, Railway hoặc Azure App Service. Đặt các biến:
+  - `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`
+  - `HOST=0.0.0.0`
+  - `ALLOWED_ORIGIN=https://<tài-khoản>.github.io`
+
+  Trong game, vào ⚙️ Cài đặt và đặt URL token server thành `https://<server-của-bạn>/api/speech-token`.

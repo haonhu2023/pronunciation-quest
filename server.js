@@ -7,17 +7,29 @@
 //   AZURE_SPEECH_KEY=<key> AZURE_SPEECH_REGION=southeastasia node server.js
 //   (PowerShell: $env:AZURE_SPEECH_KEY="<key>"; $env:AZURE_SPEECH_REGION="southeastasia"; node server.js)
 // rồi mở http://localhost:8000
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+//
+// Biến môi trường khác:
+//   PORT (mặc định 8000), HOST (mặc định 127.0.0.1; đặt 0.0.0.0 để máy khác trong LAN vào được)
+//   ALLOWED_ORIGIN: khi game chạy ở nơi khác (ví dụ GitHub Pages) và chỉ gọi server này để lấy token,
+//                   đặt bằng origin đó, ví dụ https://<user>.github.io
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const PORT = +process.env.PORT || 8000;
 const HOST = process.env.HOST || "127.0.0.1";
 const KEY = process.env.AZURE_SPEECH_KEY || "";
 const REGION = process.env.AZURE_SPEECH_REGION || "";
-const ROOT = __dirname;
-const FILES = new Set(["index.html", "app.js", "data.js", "azure.js", "style.css"]);
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const TYPES = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".webmanifest": "application/manifest+json", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml"
+};
+// Chỉ phục vụ các file này ở gốc, cộng mọi file (đúng đuôi) trong các thư mục dưới
+const ROOT_FILES = new Set(["index.html", "style.css", "sw.js", "manifest.webmanifest"]);
+const DIRS = ["src", "icons"];
 
 let cache = null; // {token, exp}
 async function issueToken() {
@@ -39,10 +51,25 @@ const limited = (ip) => {
   return h.length > 30;
 };
 
-http.createServer(async (req, res) => {
+// Trả về đường dẫn tuyệt đối nếu được phép phục vụ, ngược lại null
+export function resolveStatic(urlPath) {
+  let rel;
+  try { rel = decodeURIComponent(urlPath); } catch (e) { return null; }
+  rel = rel === "/" ? "index.html" : rel.replace(/^\/+/, "");
+  if (rel.includes("\0") || rel.split("/").some((seg) => seg === ".." || seg.startsWith("."))) return null;
+  const ext = path.extname(rel);
+  if (!TYPES[ext]) return null;
+  const top = rel.split("/")[0];
+  if (!(rel.includes("/") ? DIRS.includes(top) : ROOT_FILES.has(rel))) return null;
+  const abs = path.resolve(ROOT, rel);
+  return abs.startsWith(ROOT + path.sep) ? abs : null;
+}
+
+export const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/api/speech-token") {
     res.setHeader("Cache-Control", "no-store");
+    if (ALLOWED_ORIGIN) { res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN); res.setHeader("Vary", "Origin"); }
     if (!KEY || !REGION) { res.writeHead(503, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ error: "Server chưa cấu hình AZURE_SPEECH_KEY / AZURE_SPEECH_REGION" })); }
     if (limited(req.socket.remoteAddress)) { res.writeHead(429); return res.end(); }
     try {
@@ -56,14 +83,19 @@ http.createServer(async (req, res) => {
     }
     return;
   }
-  const name = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
-  if (!FILES.has(name)) { res.writeHead(404); return res.end("Not found"); }
-  fs.readFile(path.join(ROOT, name), (err, buf) => {
-    if (err) { res.writeHead(500); return res.end(); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(name)] });
+  const abs = resolveStatic(url.pathname);
+  if (!abs) { res.writeHead(404); return res.end("Not found"); }
+  fs.readFile(abs, (err, buf) => {
+    if (err) { res.writeHead(404); return res.end("Not found"); }
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(abs)], "Cache-Control": "no-cache" });
     res.end(buf);
   });
-}).listen(PORT, HOST, () => {
-  console.log(`Pronunciation Quest: http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
-  console.log(KEY && REGION ? `Azure: bật (region ${REGION})` : "Azure: TẮT (chưa đặt AZURE_SPEECH_KEY / AZURE_SPEECH_REGION) – game dùng nhận dạng của trình duyệt");
 });
+
+// Chỉ tự lắng nghe khi chạy trực tiếp (không phải khi test import)
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  server.listen(PORT, HOST, () => {
+    console.log(`Pronunciation Quest: http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`);
+    console.log(KEY && REGION ? `Azure: bật (region ${REGION})` : "Azure: TẮT (chưa đặt AZURE_SPEECH_KEY / AZURE_SPEECH_REGION) – game dùng nhận dạng của trình duyệt");
+  });
+}

@@ -2,8 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pronunciation Quest</title>
+<meta name="description" content="Game luyện phát âm tiếng Anh cho người Việt">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PronQuest">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,10 +23,9 @@
   </div>
 </header>
 <nav><button data-go="home">🗺️ Bản đồ</button><button data-go="diag">🩺 Kiểm tra</button><button data-go="prof">📊 Hồ sơ</button><button data-go="res">📚 Cơ sở</button><button data-go="set">⚙️ Cài đặt</button></nav>
-<main id="app"></main>
+<main id="app"><p class="sub" style="text-align:center;margin-top:40px">Đang tải…</p></main>
 <div id="toast" class="toast"></div>
-<script src="data.js"></script>
-<script src="azure.js"></script>
-<script src="app.js"></script>
+<noscript><p style="padding:16px">Game cần bật JavaScript.</p></noscript>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

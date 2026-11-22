@@ -1,0 +1,200 @@
+// Các màn hình: bản đồ, thế giới, kiểm tra đầu vào, hồ sơ, cơ sở nghiên cứu, cài đặt.
+import { esc, starStr, dayStr, avg } from "../engine/util.js";
+import { toStars } from "../engine/scoring.js";
+import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, complete, need, recommended, unlocked,
+  touchStreak, recordSkill, stageItems, diagItems, weakItems, scoresByCat } from "../engine/game.js";
+import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
+import { azure } from "./azure-client.js";
+import { SR, useAz, canSpeak } from "./audio.js";
+import { $, app, toast, header, nav } from "./dom.js";
+import { play } from "./play.js";
+
+export function home() {
+  nav("home");
+  const rec = recommended();
+  app().innerHTML = (!store.save.diag ? `<div class="card hero"><h2>🩺 Bắt đầu bằng bài kiểm tra đầu vào</h2>
+      <p>16 câu (khoảng 4 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở 8 nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.</p>
+      <button id="go-diag">Kiểm tra ngay</button></div>`
+    : `<div class="card hero"><b>🎯 Lộ trình của bạn:</b> ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}
+      <div class="row" style="justify-content:flex-start"><button id="go-weak">⚡ Luyện điểm yếu (8 câu)</button><button class="ghost" id="go-prof">Xem hồ sơ</button></div></div>`) +
+    `<h2>Bản đồ cấp độ</h2><p class="sub">Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem "Cơ sở"). Thế giới được đề xuất sẽ mở khóa sớm.</p>` +
+    WORLDS.map((w, i) => {
+      const ok = unlocked(i);
+      const total = stagesOf(w).reduce((s, st) => s + stars(w.id, st), 0);
+      const r = rec.indexOf(w.id);
+      const sk = store.save.skill[w.cat];
+      return `<div class="card world ${ok ? "" : "locked"}" data-i="${i}">
+        <div class="ico">${ok ? w.icon : "🔒"}</div>
+        <div class="meta"><b>${w.title}</b> <small>· ${w.level}</small> ${r >= 0 ? `<span class="badge">🎯 Ưu tiên #${r + 1}</span>` : ""}<br>
+        <small>${w.sounds}${sk != null ? ` · kỹ năng ${sk}%` : ""}</small></div>
+        <div class="stars"><small>${total}/9 ★</small></div></div>`;
+    }).join("") +
+    (canSpeak() ? "" : `<div class="warn">Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.</div>`);
+  const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  g("#go-diag", startDiag); g("#go-weak", startWeak); g("#go-prof", profile);
+  app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
+  app().querySelectorAll(".world.locked").forEach((el) => (el.onclick = () => toast(WORLDS[+el.dataset.i].cat === "mix" ? "Hoàn thành 5 thế giới để mở Boss" : "Hoàn thành thế giới trước để mở khóa")));
+}
+export function worldScreen(i) {
+  const w = WORLDS[i];
+  nav("home");
+  app().innerHTML = `<button class="back" id="bk">← Bản đồ</button>
+    <h2>${w.icon} ${w.title}</h2><p class="sub">${w.level} · ${w.sounds}</p>
+    <div class="tipbox evid">📚 <b>Vì sao cần luyện:</b> ${w.evidence}</div>
+    <div class="tipbox">💡 <b>Mẹo phát âm:</b> ${w.tip}</div>` +
+    stagesOf(w).map((k) => { const s = stageInfo(k); return `<div class="card stage"><div><b>${s.icon} ${s.name}</b><br><small class="sub">${s.desc}</small></div>
+      <div style="text-align:right"><div class="stars">${starStr(stars(w.id, k))}</div><button data-s="${k}">Chơi</button></div></div>`; }).join("");
+  $("#bk").onclick = home;
+  app().querySelectorAll("button[data-s]").forEach((b) => (b.onclick = () => startStage(i, b.dataset.s)));
+}
+export function startStage(i, kind) {
+  const w = WORLDS[i];
+  play({ items: stageItems(w, kind), onExit: () => worldScreen(i), onFinish: (scores) => {
+    const sc = avg(scores);
+    recordSkill(w.cat, sc);
+    const st = toStars(sc), prev = stars(w.id, kind);
+    const wasDone = complete(w);
+    const gain = Math.round(sc / 10) + st * 10 + (st > prev ? (st - prev) * 20 : 0);
+    store.save.prog[w.id] = store.save.prog[w.id] || {};
+    if (st > prev) store.save.prog[w.id][kind] = st;
+    store.save.xp += gain; touchStreak(); persist(store.save); header();
+    const msg = st === 3 ? "Xuất sắc! 🎉" : st === 2 ? "Rất tốt!" : st === 1 ? "Qua màn!" : "Chưa qua, luyện thêm nhé 💪";
+    const nowDone = !wasDone && complete(w);
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>${msg}</h2>
+      <div class="stars" style="font-size:44px">${starStr(st)}</div>
+      <div class="score ${st >= 2 ? "good" : st ? "mid" : "low"}">${sc}/100</div>
+      <p class="sub">+${gain} XP · kỹ năng ${CAT_NAME[w.cat] || "tổng hợp"}: ${store.save.skill[w.cat] ?? "–"}%</p>
+      ${nowDone ? `<p>🏁 Hoàn thành <b>${w.title}</b>! Thế giới tiếp theo đã mở.</p>` : ""}
+      <div class="row"><button class="ghost" id="again">🔁 Chơi lại</button><button id="back">Về thế giới</button></div></div>`;
+    $("#again").onclick = () => startStage(i, kind);
+    $("#back").onclick = () => worldScreen(i);
+  } });
+}
+export function startDiag() {
+  nav("diag");
+  app().innerHTML = `<div class="card"><h2>🩺 Bài kiểm tra đầu vào</h2>
+    <p>Bài gồm 16 câu, mỗi nhóm lỗi 2 câu: nghe phân biệt cặp từ, đọc từ để máy chấm, phân loại đuôi -ed/-s và tìm trọng âm.</p>
+    <p class="sub">Hãy làm ở nơi yên tĩnh, đeo tai nghe nếu có. Đừng đoán: nếu không chắc, cứ chọn theo cảm nhận để kết quả phản ánh đúng trình độ của bạn.</p>
+    <div class="row"><button id="start">Bắt đầu</button></div></div>`;
+  $("#start").onclick = () => play({ items: diagItems(canSpeak()), onExit: home, onFinish: (scores, items) => {
+    const by = scoresByCat(items, scores);
+    for (const c in by) store.save.skill[c] = avg(by[c]);
+    store.save.diag = dayStr(Date.now());
+    store.save.xp += 30; touchStreak(); persist(store.save);
+    profile(true);
+  } });
+}
+export function startWeak() {
+  play({ items: weakItems(), onExit: home, onFinish: (scores, items) => {
+    const by = scoresByCat(items, scores);
+    for (const c in by) recordSkill(c, avg(by[c]));
+    const a = avg(scores), gain = 10 + Math.round(a / 5);
+    store.save.xp += gain; touchStreak(); persist(store.save);
+    toast(`Luyện xong: ${a}/100 · +${gain} XP`);
+    profile();
+  } });
+}
+export function profile(fromDiag) {
+  nav("prof");
+  if (!store.save.diag) {
+    app().innerHTML = `<div class="card"><h2>📊 Hồ sơ phát âm</h2><p>Bạn chưa làm bài kiểm tra đầu vào.</p><button id="d">Kiểm tra ngay</button></div>`;
+    $("#d").onclick = startDiag; return;
+  }
+  const rows = REAL.map((w) => ({ w, sk: store.save.skill[w.cat] ?? null })).sort((a, b) => need(b.w) - need(a.w));
+  const errs = Object.entries(store.save.errs).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const phRows = Object.entries(store.save.ph).filter(([, o]) => o.n >= 3).map(([p, o]) => [p, Math.round(o.sum / o.n), o.n]).sort((a, b) => a[1] - b[1]).slice(0, 8);
+  const rec = recommended();
+  app().innerHTML = `<div class="card"><h2>📊 Hồ sơ phát âm ${fromDiag ? "– kết quả kiểm tra" : ""}</h2>
+    <p class="sub">Kiểm tra ngày ${store.save.diag}. Điểm được cập nhật mỗi khi bạn luyện. Danh sách xếp theo mức cần ưu tiên = (100 − điểm) × mức ảnh hưởng.</p>
+    ${rows.map(({ w, sk }) => { const v = sk ?? 0; const c = v >= 80 ? "var(--ok)" : v >= 55 ? "var(--gold)" : "var(--bad)";
+      return `<div class="bar"><span>${w.icon} ${CAT_NAME[w.cat]}</span><div class="track"><i style="width:${v}%;background:${c}"></i></div><b>${sk ?? "–"}%</b></div>`; }).join("")}
+    </div>
+    ${phRows.length ? `<div class="card"><h3>🔬 Âm vị yếu nhất (Azure)</h3><p class="sub">Điểm trung bình của từng âm qua các lần đọc. Chỉ tính âm đã đọc ít nhất 3 lần.</p>
+      ${phRows.map(([p, v, n]) => `<div class="bar"><span>/${esc(p)}/ <small class="sub">${n} lần</small></span><div class="track"><i style="width:${v}%;background:${v >= 80 ? "var(--ok)" : v >= 60 ? "var(--gold)" : "var(--bad)"}"></i></div><b>${v}</b></div>`).join("")}</div>` : ""}
+    <div class="card"><h3>🩺 Lỗi máy phát hiện nhiều nhất</h3>${errs.length ? errs.map(([k, n]) => `<div class="stage"><span>${esc(k)}</span><b>${n} lần</b></div>`).join("")
+      : `<p class="sub">Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.</p>`}</div>
+    <div class="card"><h3>🎯 Đề xuất</h3>${rec.length ? rec.map((id, k) => { const w = WORLDS.find((x) => x.id === id);
+      return `<div class="stage"><span>${k + 1}. ${w.icon} <b>${w.title}</b> <small class="sub">${w.level}</small></span><button data-w="${WORLDS.indexOf(w)}">Luyện</button></div>`; }).join("") : "<p>Bạn đã hoàn thành tất cả. Hãy thử Boss!</p>"}
+      <div class="row"><button class="ghost" id="re">🔁 Kiểm tra lại</button><button id="map">Về bản đồ</button></div></div>`;
+  app().querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => worldScreen(+b.dataset.w)));
+  $("#re").onclick = startDiag; $("#map").onclick = home;
+}
+export function research() {
+  nav("res");
+  app().innerHTML = `<div class="card"><h2>📚 Cơ sở xây dựng cấp độ</h2>
+    <p>Các cấp độ được xếp theo hai tiêu chí: <b>(1)</b> mức bằng chứng nghiên cứu rằng người Việt hay mắc lỗi đó, và <b>(2)</b> mức lỗi đó làm người nghe khó hiểu, dựa trên lý thuyết <i>tải chức năng</i>. Theo Munro & Derwing (2006), tập trung vào lỗi tải cao giúp người nghe hiểu bạn tốt hơn.</p>
+    <p class="sub">Lưu ý: phần lớn nghiên cứu về người Việt có mẫu nhỏ. Vì vậy game dùng thêm bài kiểm tra đầu vào để đo lỗi thực tế của chính bạn.</p></div>` +
+    REAL.map((w) => `<div class="card"><b>${w.icon} ${w.title}</b> <small class="sub">${w.level} · mức ưu tiên ${Math.round(PRIORITY[w.cat] * 100)}%</small><p style="margin:6px 0 0">${w.evidence}</p></div>`).join("") +
+    `<div class="card"><h3>Nguồn chính</h3><ul class="src">
+      <li><a href="https://www.researchgate.net/publication/29753057" target="_blank" rel="noopener">Difficulties for Vietnamese when pronouncing English: Final consonants</a></li>
+      <li><a href="https://www.researchgate.net/publication/386332761" target="_blank" rel="noopener">English pronunciation problems among Vietnamese learners: an empirical study</a></li>
+      <li><a href="https://www.academia.edu/31932060" target="_blank" rel="noopener">Influence of Vietnamese pronunciation on English final consonants</a></li>
+      <li><a href="https://www.researchgate.net/publication/366187719" target="_blank" rel="noopener">Common mistakes in pronouncing English consonant clusters (Vietnamese learners)</a></li>
+      <li><a href="https://www.researchgate.net/publication/396040388" target="_blank" rel="noopener">Problems in the pronunciation of English consonant clusters (English-majored students)</a></li>
+      <li><a href="https://www.researchgate.net/publication/305722396" target="_blank" rel="noopener">Pronunciation of /ð/ and /θ/ by adult Vietnamese EFL learners</a></li>
+      <li><a href="https://www.researchgate.net/publication/352245663" target="_blank" rel="noopener">The problem of pronouncing the English th sounds of Vietnamese learners</a></li>
+      <li><a href="https://www.researchgate.net/publication/277126864" target="_blank" rel="noopener">Mistake or Vietnamese English</a></li>
+      <li><a href="https://patrickhayeck.wordpress.com/resources/common-pronunciation-problems/vietnamese-pronunciation-problems/" target="_blank" rel="noopener">Vietnamese pronunciation problems (classroom notes)</a></li>
+      <li><a href="https://www.frontiersin.org/articles/10.3389/fcomm.2021.627378" target="_blank" rel="noopener">Sewell (2021): Functional load in L2 pronunciation</a></li>
+      <li><a href="https://iastate.pressbooks.pub/teachingpronunciation/chapter/chapter-2-pronunciation-in-language-teaching/" target="_blank" rel="noopener">Levis: Pronunciation in language teaching</a></li>
+    </ul></div>`;
+}
+
+export function settings(msg) {
+  nav("set");
+  const c = azure.cfg;
+  app().innerHTML = `<div class="card"><h2>⚙️ Cài đặt chấm điểm</h2>
+    <p>Đang dùng: <b>${useAz() ? "Azure Pronunciation Assessment (chấm từng âm vị)" : SR ? "Nhận dạng giọng nói của trình duyệt" : "Tự đánh giá"}</b></p>
+    <label class="chk"><input type="checkbox" id="on" ${c.on ? "checked" : ""}> Dùng Azure để chấm phát âm</label>
+    <div class="seg"><label><input type="radio" name="mode" value="token" ${c.mode === "token" ? "checked" : ""}> Token server (khuyên dùng)</label>
+      <label><input type="radio" name="mode" value="key" ${c.mode === "key" ? "checked" : ""}> Nhập key trực tiếp</label></div>
+    <div id="m-token" ${c.mode === "token" ? "" : "hidden"}><label>URL token server<input id="turl" value="${esc(c.tokenUrl)}"></label>
+      <p class="sub">Chạy <code>node server.js</code> kèm biến môi trường <code>AZURE_SPEECH_KEY</code>, <code>AZURE_SPEECH_REGION</code>. Key được giữ trên server; trình duyệt chỉ nhận token sống 10 phút.</p></div>
+    <div id="m-key" ${c.mode === "key" ? "" : "hidden"}>
+      <div class="warn">Key sẽ lưu trong trình duyệt này. Chỉ dùng trên máy cá nhân, KHÔNG dùng khi đưa game lên mạng cho người khác.</div>
+      <label>Key Azure Speech<input id="akey" type="password" autocomplete="off" value="${esc(c.key)}"></label>
+      <label>Region (ví dụ southeastasia, eastus)<input id="areg" value="${esc(c.region)}"></label></div>
+    <div class="row" style="justify-content:flex-start"><button id="sv">Lưu</button><button class="ghost" id="ts">Kiểm tra kết nối</button></div>
+    <div class="heard" id="st" style="text-align:left">${msg ? esc(msg) : ""}</div></div>
+    <div class="card"><h3>Lấy key Azure</h3><ol class="src"><li>Vào portal.azure.com → tạo tài nguyên <b>Speech</b> (gói Free F0 có hạn mức miễn phí hằng tháng).</li>
+      <li>Mở tài nguyên → <b>Keys and Endpoint</b> → chép <b>KEY 1</b> và <b>Location/Region</b>.</li>
+      <li>Chọn region gần (southeastasia) để giảm độ trễ.</li></ol></div>
+    <div class="card"><h3>💾 Dữ liệu của bạn</h3>
+      <p class="sub">Tiến độ chỉ lưu trên thiết bị này. Hãy xuất file sao lưu nếu muốn chuyển sang máy khác.</p>
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="exp">⬇️ Xuất sao lưu</button>
+        <label class="btn ghost" for="imp">⬆️ Nhập sao lưu</label><input type="file" id="imp" accept="application/json,.json" hidden>
+        <button class="ghost danger" id="wipe">🗑️ Xóa dữ liệu</button></div>
+      <div class="heard" id="dst" style="text-align:left"></div></div>`;
+  app().querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { $("#m-token").hidden = r.value !== "token"; $("#m-key").hidden = r.value !== "key"; }));
+  const read = () => ({ on: $("#on").checked, mode: app().querySelector("input[name=mode]:checked").value,
+    tokenUrl: $("#turl").value.trim() || "api/speech-token", key: $("#akey").value.trim(), region: $("#areg").value.trim().toLowerCase() });
+  $("#sv").onclick = () => { azure.set(read()); settings("Đã lưu." + (azure.cfg.on && !azure.enabled() ? " Chưa đủ thông tin để bật Azure." : "")); };
+  $("#ts").onclick = async () => {
+    azure.set(read()); $("#st").textContent = "Đang kiểm tra...";
+    try { $("#st").innerHTML = `<span class="w-ok">✅ ${esc(await azure.test())}</span>`; }
+    catch (e) { $("#st").innerHTML = `<span class="w-bad">❌ ${esc(e.message)}</span>`; }
+  };
+  $("#exp").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([exportText(store.save)], { type: "application/json" }));
+    a.download = `pronunciation-quest-${dayStr(Date.now())}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("#imp").onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const s = parseImport(await f.text());
+      if (!confirm(`Thay tiến độ hiện tại bằng file sao lưu (${s.xp} XP)?`)) return;
+      store.save = s; persist(s); await flush(); header();
+      $("#dst").innerHTML = `<span class="w-ok">✅ Đã nhập sao lưu: ${s.xp} XP</span>`;
+    } catch (err) { $("#dst").innerHTML = `<span class="w-bad">❌ ${esc(err.message)}</span>`; }
+    e.target.value = "";
+  };
+  $("#wipe").onclick = async () => {
+    if (!confirm("Xóa toàn bộ tiến độ trên thiết bị này? Không thể hoàn tác.")) return;
+    await wipe(); store.save = defaultSave(); header();
+    $("#dst").innerHTML = `<span class="w-ok">Đã xóa dữ liệu.</span>`;
+  };
+}
