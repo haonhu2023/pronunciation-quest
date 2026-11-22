@@ -40,16 +40,42 @@ export function survivalItem(correct, seen = new Set()) {
 // ---------- Boss của từng thế giới ----------
 // Mỗi boss "hiện thân" cho lỗi của thế giới đó
 export const BOSSES = {
-  final: { icon: "🦖", name: "Quái Nuốt Âm", taunt: "Ta sẽ nuốt hết âm cuối của ngươi!" },
-  ending: { icon: "🐍", name: "Rắn Mất Đuôi", taunt: "-s với -ed à? Ta cắn đứt hết!" },
-  cluster: { icon: "🧱", name: "Golem Chèn Âm", taunt: "Spring thành 'xơ-pờ-rinh' là chuyện nhỏ!" },
-  lrn: { icon: "🌪️", name: "Lốc Lẫn Lộn", taunt: "Light hay right? Ngươi sẽ rối tung!" },
-  sh: { icon: "🐉", name: "Rồng Xì Hơi", taunt: "She hay see, ngươi đâu phân biệt nổi!" },
-  vowel: { icon: "🎻", name: "Phù Thủy Dài Ngắn", taunt: "Ship hay sheep? Ta sẽ đánh tráo hết!" },
-  th: { icon: "👺", name: "Yêu Tinh Thụt Lưỡi", taunt: "Đừng hòng thè lưỡi ra trước mặt ta!" },
-  stress: { icon: "🥁", name: "Trống Đều Đều", taunt: "Đọc đều đều từng tiếng như ta đi!" },
-  mix: { icon: "👑", name: "Vua Phát Âm", taunt: "Tất cả lỗi của ngươi đều phục tùng ta!" }
+  final: { icon: "🦖", name: "Quái Nuốt Âm", taunt: "Ta sẽ nuốt hết âm cuối của ngươi!", lines: {
+    half: "Khoan… sao ta nuốt mãi không trôi chữ T của ngươi? 😰", low: "Thôi được, ta ăn chay từ hôm nay 🥗",
+    win: "Âm cuối… thật là… giòn tan… *gục* 🦖💤", lose: "Ngon! Thêm một âm cuối vào bụng ta. Lần sau nhớ giữ chặt nhé 😋" } },
+  ending: { icon: "🐍", name: "Rắn Mất Đuôi", taunt: "-s với -ed à? Ta cắn đứt hết!", lines: {
+    half: "Ơ kìa, đuôi -ed của ngươi mọc lại nhanh thế? 🦎", low: "Đuôi ta… đuôi ta đâu rồi?! 😱",
+    win: "Ta xin rút lui… về học lại thì quá khứ 📚", lose: "Hôm qua ngươi 'walk' chứ không 'walked' – vậy là chưa đi đâu cả! 🐍" } },
+  cluster: { icon: "🧱", name: "Golem Chèn Âm", taunt: "Spring thành 'xơ-pờ-rinh' là chuyện nhỏ!", lines: {
+    half: "Không thể nào! Ngươi ghép phụ âm sát như xếp gạch? 🧱", low: "Combo phụ âm này… ta không chặn nổi! 😵",
+    win: "Ta vỡ vụn thành… các phụ âm đơn lẻ 💥", lose: "Thêm một chữ 'ơ' vào tường thành của ta. Cảm ơn nhé! 🏰" } },
+  lrn: { icon: "🌪️", name: "Lốc Lẫn Lộn", taunt: "Light hay right? Ngươi sẽ rối tung!", lines: {
+    half: "Ủa, ngươi phân biệt L với R rồi à? Ai dạy vậy? 🌀", low: "Ta… ta chóng mặt quá… 😵‍💫",
+    win: "Gió lặng rồi. Rẽ phải… à không, rẽ đúng rồi đó 🧭", lose: "Ngươi vừa bảo người ta ăn chấy thay vì ăn cơm đó 🐛 Ha ha!" } },
+  sh: { icon: "🐉", name: "Rồng Xì Hơi", taunt: "She hay see, ngươi đâu phân biệt nổi!", lines: {
+    half: "Suỵt… sao tiếng /ʃ/ của ngươi êm thế? 🤫", low: "Hơi của ta… xì hết rồi… 🎈",
+    win: "Rồng xin phép đi tắm… à không, đi xem 👀 *bay mất*", lose: "Cheap shoes thành sheep shoes – lũ cừu cảm ơn ngươi 🐑👟" } },
+  vowel: { icon: "🎻", name: "Phù Thủy Dài Ngắn", taunt: "Ship hay sheep? Ta sẽ đánh tráo hết!", lines: {
+    half: "Âm dài của ngươi dài thật… dài hơn cả bài hát của ta 🎻", low: "Phép thuật của ta… bị kéo dãn ra rồi! 🪄",
+    win: "Ta về tu luyện thêm, chứ ngươi đọc chuẩn quá rồi 🧙", lose: "Chúc mừng! Ngươi vừa đưa con cừu lên tàu du lịch 🚢🐑" } },
+  th: { icon: "👺", name: "Yêu Tinh Thụt Lưỡi", taunt: "Đừng hòng thè lưỡi ra trước mặt ta!", lines: {
+    half: "Ngươi… ngươi dám thè lưỡi thật à?! 😳", low: "Đừng nhìn ta bằng ánh mắt /θ/ đó nữa! 🙈",
+    win: "Thank you… à không, xe tăng… à không, cảm ơn vì đã đánh bại ta 🪖", lose: "Three kids thành tree kids – nhà ngươi trồng cây giỏi đó 🌳" } },
+  stress: { icon: "🥁", name: "Trống Đều Đều", taunt: "Đọc đều đều từng tiếng như ta đi!", lines: {
+    half: "Ơ, ngươi biết nhấn nhá rồi? Nhịp của ta loạn mất! 🥁", low: "Bùm… chát… bùm… ta lạc nhịp rồi! 😵",
+    win: "Ngươi có nhịp điệu! Ta xin giải nghệ 🎤", lose: "Tùng… tùng… tùng… đều như ta, tuyệt vời (cho ta) 🤖" } },
+  mix: { icon: "👑", name: "Vua Phát Âm", taunt: "Tất cả lỗi của ngươi đều phục tùng ta!", lines: {
+    half: "Hừm, ngươi khá đấy. Nhưng vương miện vẫn của ta! 👑", low: "Không… không thể… thần dân của ta đâu hết rồi?! 😱",
+    win: "Vương miện này… xứng với ngươi. Từ nay ngươi là Vua Phát Âm! 👑🎉", lose: "Quỳ xuống và đọc lại 'She sells seashells' một trăm lần! 🐚" } }
 };
+// Lời thoại của boss theo lượng máu: start (còn đủ) · half (≤ 60%) · low (≤ 25%) · win/lose khi kết thúc
+export function bossLine(cat, { hp, result } = {}) {
+  const B = BOSSES[cat], L = B.lines;
+  if (result === "win") return L.win;
+  if (result === "lose") return L.lose;
+  if (hp == null || hp > 60) return B.taunt;
+  return hp > 25 ? L.half : L.low;
+}
 export const BOSS_HP = 100, BOSS_SHIELDS = 3, SHIELD_BREAK = 60;
 // Sát thương: nửa số điểm đọc (đọc 100 điểm → 50 máu, hai câu hoàn hảo hạ boss)
 export const bossHit = (score) => Math.round(Math.max(0, Math.min(100, score)) * 0.5);

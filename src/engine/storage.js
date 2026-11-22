@@ -17,7 +17,9 @@ export function defaultSave() {
     azure: {},      // lượt chấm Azure hôm nay: {d, n}
     settings: {},   // goal (phút), sfx, vib, azLimit, theme, text…
     pilot: {},      // thí điểm: {code, consent, audio, joined}
-    daylog: []      // nhật ký theo ngày cho thí điểm
+    daylog: [],     // nhật ký theo ngày cho thí điểm
+    accidents: {},  // Sổ tai nạn: {id: ngày gặp lần đầu}
+    twist: {}       // thử thách líu lưỡi: {week, best}
   };
 }
 const kind = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);

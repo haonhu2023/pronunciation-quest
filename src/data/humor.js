@@ -1,0 +1,78 @@
+// Kho câu thoại của Vẹt Mo. Hai tính cách: "hien" (dịu dàng) và "khia" (cà khịa).
+// Nguyên tắc: chỉ trêu ÂM, trêu boss, trêu chính Mo – KHÔNG chê người học; không từ tục.
+
+export const PERSONAS = { hien: "😇 Mo Hiền", khia: "😏 Mo Cà Khịa" };
+export const DEFAULT_PERSONA = "khia";
+
+// Câu theo mức điểm
+export const SCORE_LINES = {
+  hien: {
+    great: ["Tuyệt vời! Chuẩn như người bản xứ 🎉", "Hoàn hảo! Mo nghe mà nở cả lông 🦜", "Đỉnh quá! Giữ phong độ nhé!"],
+    good: ["Tốt lắm! Thêm chút nữa là hoàn hảo.", "Ổn rồi đó, Mo thấy bạn tiến bộ rõ!", "Hay! Thử đọc tự tin hơn chút xem?"],
+    mid: ["Gần được rồi! Nghe mẫu chậm rồi thử lại nhé.", "Sắp chuẩn rồi, đừng bỏ cuộc!", "Chú ý khẩu hình một chút là xong!"],
+    low: ["Không sao, ai mới học cũng vậy. Thử lại nào!", "Mo tin bạn làm được! Bấm 👄 xem khẩu hình nhé.", "Chậm mà chắc: đọc từng âm một trước đã."]
+  },
+  khia: {
+    great: ["100 điểm? Mo nghi bạn là người Anh trốn sang Việt Nam 🇬🇧👀", "Chuẩn tới mức Google Dịch xin chữ ký ✍️", "Đọc hay thế này Mo hết việc làm rồi 😤",
+      "Ủa, bạn có phải giáo viên bản xứ đi thử app không đó? 🕵️"],
+    good: ["Ngon! Chỉ thiếu một chút xíu… xíu thôi 🤏", "Tốt đó! Thêm tí tự tin là người ta tưởng bạn đi du học về 🎓", "Ổn áp! Mo cho 8 trên 10 cái lông vũ 🪶"],
+    mid: ["Tạm được… nhưng Mo nghe hơi giống tiếng Anh pha trà đá 🧋", "Sắp tới rồi, đừng để âm vụt mất như người yêu cũ 💨", "Gần đúng! Nghe mẫu chậm rồi bắn lại phát nữa 🎯"],
+    low: ["Máy nghe xong đứng hình ba giây 😵‍💫 Thử lại nào!", "Không sao, Mo cũng từng kêu 'quạc' thay vì 'hello' 🦜", "Bình tĩnh, uống ngụm nước rồi đọc chậm lại, ta làm lại từ đầu 💪",
+      "Âm thanh vừa rồi đã được gửi tới NASA để giải mã 🛸 Thử lại nhé!"]
+  }
+};
+
+// Họ lỗi: suy ra từ khóa lỗi do analyze()/interpret() sinh ra
+export function familyOf(key = "") {
+  if (/^Bỏ âm cuối/.test(key)) return "final";
+  if (/đuôi|Thêm \/s\/|-ed/.test(key)) return "ending";
+  if (/cụm/.test(key)) return "cluster";
+  if (/^TH|\/[θð]\//.test(key)) return "th";
+  if (/^(SH|S|CH|J|Z) →|\/(ʃ|ʒ|tʃ|dʒ|s|z)\//.test(key)) return "sh";
+  if (/^(R|L|N) →|\/(r|ɹ|l|n)\//.test(key)) return "lrn";
+  if (/^V →|\/[vwbf]\//.test(key)) return "v";
+  if (/[Nn]guyên âm|\/(æ|e|ɛ|ʌ|ɑ|ɑː|ɔ|ɔː|ə|ɪ|i|iː|ʊ|u|uː|eɪ|aɪ|oʊ|aʊ|ɔɪ|ɝ|ɚ|ɜː)\//.test(key)) return "vowel";
+  if (/trọng âm|đều đều/.test(key)) return "stress";
+  if (/sót từ/.test(key)) return "omit";
+  if (/\/[^/]+\//.test(key)) return "other";
+  return null;
+}
+
+// Câu theo họ lỗi (ưu tiên hơn câu theo điểm khi có lỗi cụ thể)
+export const ERROR_LINES = {
+  hien: {
+    final: ["Nhớ giữ âm cuối nhé, nó quan trọng lắm đó!", "Âm cuối nhẹ thôi nhưng đừng bỏ nha."],
+    ending: ["Đuôi -s, -ed nhỏ mà có võ: nó cho biết số nhiều và quá khứ đó!", "Nhớ bật đuôi ở cuối từ nhé."],
+    cluster: ["Ghép các phụ âm sát nhau, đừng thêm 'ơ' vào giữa nha.", "Đọc chậm từng phụ âm rồi nối nhanh dần nhé."],
+    th: ["Thè nhẹ đầu lưỡi ra giữa hai răng nhé, không ai cười đâu!", "TH cần lưỡi giữa răng, thử lại chậm nhé."],
+    sh: ["Chu môi ra một chút cho /ʃ/ êm hơn nhé.", "/s/ và /ʃ/ khác nhau ở môi đó, để ý nha!"],
+    lrn: ["/r/ cuộn lưỡi, không chạm vòm miệng; /l/ chạm chân răng nhé.", "L, R, N dễ lẫn lắm, đọc chậm từng âm nhé."],
+    v: ["/v/: răng trên chạm môi dưới, có rung nhé.", "Đừng mím môi khi đọc /v/ nha."],
+    vowel: ["Âm dài kéo dài ra, âm ngắn gọn lại nhé.", "Để ý độ mở miệng của nguyên âm nha."],
+    stress: ["Nhấn mạnh đúng âm tiết là người nghe hiểu ngay!", "Lên xuống giọng một chút cho tự nhiên nhé."],
+    omit: ["Có một từ bị sót, đọc lại đủ cả câu nhé."],
+    other: ["Bấm 👄 xem khẩu hình rồi thử lại nhé."]
+  },
+  khia: {
+    final: ["Âm cuối của bạn đi đâu rồi? Mo báo công an phường tìm giúp 🚓", "Âm cuối vừa bỏ nhà đi bụi. Gọi nó về đi! 📞", "Đọc nuốt âm cuối là Quái Nuốt Âm mừng lắm đó 🦖"],
+    ending: ["Đuôi -s/-ed rụng mất rồi, như đuôi thằn lằn vậy 🦎", "Thiếu đuôi -ed: chuyện hôm qua bỗng thành chuyện mỗi ngày 😅", "Đuôi đâu? Rắn Mất Đuôi đang cười khẩy kìa 🐍"],
+    cluster: ["'Spring' chứ không phải 'xơ-pờ-rinh' nha, đừng mời thêm chữ 'ơ' vô nhà 🙅", "Cụm phụ âm là combo, đừng tách lẻ ra bán 🍱"],
+    th: ["Lưỡi ơi, ra chào thế giới một chút đi, đừng ngại! 👅", "TH thành T rồi… 'Thank you' sắp thành 'Xe tăng bạn' đó 🪖", "Thè lưỡi đi, người bản xứ làm suốt, không ai bắt phạt đâu 😛"],
+    sh: ["Chu môi lên như sắp hôn gió là ra /ʃ/ ngay 😗", "She thành See, cô ấy bỗng thành… cái nhìn 👀"],
+    lrn: ["Light hay right? Mo cũng rẽ nhầm hướng luôn rồi 🧭", "L với R đánh nhau trong miệng bạn kìa 🥊", "Rice thành lice là cả nồi cơm… có chấy 🐛"],
+    v: ["/v/ không phải /b/ đâu, không thì 'very' thành 'berry' (quả mọng) 🫐", "Răng trên cắn nhẹ môi dưới thôi, đừng cắn thật nha 😬"],
+    vowel: ["Ship hay sheep? Con cừu vừa được lên tàu du lịch miễn phí 🚢🐑", "Âm dài bị cắt ngắn như phim chiếu rạp ở Việt Nam ✂️", "'Full' thành 'fool' là từ no bụng thành… ngốc 🤡"],
+    stress: ["Đọc đều đều như robot đọc thời sự 🤖 Nhấn một chỗ thôi!", "Trọng âm đặt sai nhà rồi, dọn về đúng chỗ đi 🏠"],
+    omit: ["Có một từ đã bốc hơi khỏi câu 🫥 Gọi nó về đi!"],
+    other: ["Âm này hơi lạ, Mo phải tra từ điển cho vẹt 📖 Bấm 👄 xem nhé."]
+  }
+};
+
+export const GREETINGS = {
+  hien: { new: "Làm bài kiểm tra 4 phút để Mo biết bạn cần luyện gì nhé!", streak: (n) => `Chuỗi ${n} ngày rồi, giữ lửa nào! 🔥`, plain: "Mỗi ngày vài phút là đủ để tiến bộ đó!" },
+  khia: { new: "4 phút kiểm tra thôi, nhanh hơn chờ trà sữa đó 🧋", streak: (n) => `Chuỗi ${n} ngày! Bạn chăm hơn cả Mo rồi đó 😤🔥`, plain: "Mở app rồi thì luyện 5 phút đi, đừng chỉ ngắm Mo 🦜" }
+};
+export const FREEZE_LINES = {
+  hien: "🧊 Mo dùng 1 lượt đóng băng để giữ chuỗi ngày cho bạn!",
+  khia: "🧊 Hôm qua bạn trốn học, Mo đã lén dùng đóng băng che giấu tội lỗi 🤫"
+};

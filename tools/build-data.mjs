@@ -4,16 +4,17 @@
 // build() cũng được test dùng để bảo đảm file sinh ra luôn khớp nguồn và nội dung hợp lệ.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { LISTS } from "./lists.mjs";
+import { LISTS, ACCIDENTS, TWISTERS } from "./lists.mjs";
 import { ipaOf, stressInfo, endingOf, sentenceWords, known } from "./cmu-ipa.js";
 
 const META = JSON.parse(fs.readFileSync(new URL("./meta.json", import.meta.url), "utf8"));
 export const OUT = new URL("../src/data/worlds.js", import.meta.url);
 // Tên riêng trong câu, không cần có trong từ điển
-const NAMES = new Set(["larry", "jim", "luke", "peter", "piper"]);
+const NAMES = new Set(["larry", "jim", "luke", "peter", "piper", "betty"]);
 
 export function build() {
   const problems = [];
+  const CAT_KEYS = new Set(Object.keys(META.PRIORITY));
   const need = (w, where) => { const ipa = ipaOf(w); if (!ipa) problems.push(`${where}: "${w}" không có trong CMUdict`); return ipa || "//"; };
   const dup = (arr, key, where) => { const seen = new Set(); for (const x of arr) { const k = key(x); if (seen.has(k)) problems.push(`${where}: trùng "${k}"`); seen.add(k); } };
   const worlds = META.worlds.map((m) => {
@@ -57,6 +58,26 @@ export function build() {
     });
     return w;
   });
+  // 🚑 Tai nạn phát âm: câu đúng và câu nghe nhầm khác nhau đúng một từ, hai từ đọc khác nhau
+  const toks = (x) => x.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean);
+  const accidents = ACCIDENTS.map(([cat, say, wrong, okVi, badVi, emoji], i) => {
+    const a = toks(say), b = toks(wrong), where = `accidents[${i}] "${say}"`;
+    if (!CAT_KEYS.has(cat)) problems.push(`${where}: nhóm lỗi "${cat}" không tồn tại`);
+    const diff = a.map((t, k) => (t !== b[k] ? k : -1)).filter((k) => k >= 0);
+    if (a.length !== b.length || diff.length !== 1) { problems.push(`${where}: câu nghe nhầm phải khác đúng một từ`); return null; }
+    const ok = a[diff[0]], bad = b[diff[0]];
+    const io = need(ok, where), ib = need(bad, where);
+    if (io === ib) problems.push(`${where}: "${ok}" và "${bad}" đọc giống hệt nhau`);
+    for (const t of [...a, ...b]) if (!known(t) && !NAMES.has(t)) problems.push(`${where}: "${t}" không có trong CMUdict`);
+    return { id: `${cat}-${ok}-${bad}`, cat, say, wrong, okVi, badVi, emoji, pair: [ok, bad], ipa: [io, ib] };
+  }).filter(Boolean);
+  dup(accidents, (x) => x.id, "accidents");
+  const twisters = TWISTERS.map(([text, vi, cat], i) => {
+    if (!CAT_KEYS.has(cat)) problems.push(`twisters[${i}]: nhóm lỗi "${cat}" không tồn tại`);
+    for (const t of sentenceWords(text)) if (!known(t) && !NAMES.has(t)) problems.push(`twisters[${i}]: "${t}" trong "${text}" không có trong CMUdict`);
+    return [text, vi, cat];
+  });
+  dup(twisters, (x) => x[0], "twisters");
   const code = `// TỆP SINH TỰ ĐỘNG – đừng sửa tay. Sửa tools/lists.mjs hoặc tools/meta.json rồi chạy: npm run build:data
 // IPA, đáp án đuôi -s/-ed và vị trí trọng âm lấy từ CMUdict (tools/cmu-ipa.js).
 // pairs: [từ A, từ B, IPA A, IPA B, bậc] · words: [từ, IPA, nghĩa, bậc] · sentences: [câu, nghĩa, bậc]
@@ -66,6 +87,12 @@ export function build() {
 export const PRIORITY = ${JSON.stringify(META.PRIORITY)};
 
 export const WORLDS = ${JSON.stringify(worlds, null, 1)};
+
+// 🚑 Tai nạn phát âm: {id, cat, say, wrong, okVi, badVi, emoji, pair:[đúng, sai], ipa:[đúng, sai]}
+export const ACCIDENTS = ${JSON.stringify(accidents, null, 1)};
+
+// 🌀 Câu líu lưỡi: [câu, nghĩa, nhóm lỗi]
+export const TWISTERS = ${JSON.stringify(twisters, null, 1)};
 `;
   return { code, problems, worlds };
 }

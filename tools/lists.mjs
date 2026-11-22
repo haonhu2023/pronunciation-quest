@@ -282,3 +282,55 @@ export const LISTS = {
     ]
   }
 };
+
+// 🚑 Tai nạn phát âm: câu muốn nói (say) và câu người bản xứ nghe nhầm (wrong) khi đọc sai ĐÚNG MỘT từ.
+// Chỉ đùa về âm, không dùng từ nhạy cảm. build-data kiểm: khác đúng một từ, cả hai từ có trong CMUdict và đọc khác nhau.
+//   [nhóm lỗi, say, wrong, nghĩa đúng, nghĩa "tai nạn", emoji]
+export const ACCIDENTS = [
+  ["final", "Can I have a seat?", "Can I have a sea?", "Cho tôi một chỗ ngồi nhé?", "Cho tôi… một cái biển? 🌊", "🌊"],
+  ["final", "What time is it?", "What tie is it?", "Mấy giờ rồi?", "Cái cà vạt nào đây? 👔", "👔"],
+  ["final", "I lost my phone.", "I lost my foe.", "Tôi làm mất điện thoại.", "Tôi làm mất… kẻ thù của mình. 🦹", "🦹"],
+  ["ending", "I cooked dinner.", "I cook dinner.", "Tối qua tôi nấu cơm.", "Ngày nào tôi cũng nấu cơm (mẹ: ủa thật hả? 😳)", "🍳"],
+  ["ending", "I watched TV all day.", "I watch TV all day.", "Hôm qua tôi xem TV cả ngày.", "Ngày nào tôi cũng nằm xem TV cả ngày. 🛋️", "🛋️"],
+  ["cluster", "Can I have a glass of water?", "Can I have a gas of water?", "Cho tôi một cốc nước nhé?", "Cho tôi… một bình khí nước? 💨", "💨"],
+  ["cluster", "I play soccer.", "I pay soccer.", "Tôi chơi bóng đá.", "Tôi trả tiền cho… bóng đá. 💸", "💸"],
+  ["cluster", "The bread is fresh.", "The bed is fresh.", "Bánh mì mới ra lò.", "Cái giường… mới ra lò. 🛏️", "🛏️"],
+  ["lrn", "I love rice.", "I love lice.", "Tôi mê cơm.", "Tôi mê… chấy. 🐛", "🐛"],
+  ["lrn", "Let me fly.", "Let me fry.", "Cho tôi bay.", "Cho tôi… chiên giòn. 🍳", "🍳"],
+  ["lrn", "I collect stamps.", "I correct stamps.", "Tôi sưu tầm tem.", "Tôi chấm bài… cho tem. ✍️", "✍️"],
+  ["lrn", "Turn right here.", "Turn light here.", "Rẽ phải ở đây.", "Rẽ… ánh sáng ở đây? ✨", "✨"],
+  ["sh", "Watch the dog.", "Wash the dog.", "Trông con chó giúp mình.", "Tắm cho con chó giúp mình. 🛁🐶", "🛁"],
+  ["sh", "I bought cheap shoes.", "I bought sheep shoes.", "Tôi mua giày rẻ.", "Tôi mua giày… cho cừu. 🐑👟", "🐑"],
+  ["sh", "She sells fish.", "See sells fish.", "Cô ấy bán cá.", "“Nhìn” bán cá?! 👀🐟", "👀"],
+  ["vowel", "I'm full.", "I'm fool.", "Tôi no rồi.", "Tôi là… đồ ngốc. 🤡", "🤡"],
+  ["vowel", "I live here.", "I leave here.", "Tôi sống ở đây.", "Tôi bỏ đi khỏi đây. 🏃", "🏃"],
+  ["vowel", "Look at the ship.", "Look at the sheep.", "Nhìn con tàu kìa.", "Nhìn con cừu kìa. 🐑", "🚢"],
+  ["vowel", "I want a pen.", "I want a pan.", "Tôi muốn một cây bút.", "Tôi muốn… một cái chảo. 🍳", "🖊️"],
+  ["vowel", "Can I have a cup?", "Can I have a cop?", "Cho tôi một cái cốc nhé?", "Cho tôi… một anh cảnh sát? 👮", "👮"],
+  ["vowel", "I walk to school.", "I work to school.", "Tôi đi bộ đến trường.", "Tôi đi làm… ở trường. 💼", "💼"],
+  ["th", "I have three kids.", "I have tree kids.", "Tôi có ba đứa con.", "Tôi có những đứa con… là cây. 🌳", "🌳"],
+  ["th", "I'm thirty.", "I'm dirty.", "Tôi ba mươi tuổi.", "Tôi… bẩn. 🫢", "🫢"],
+  ["th", "Thank you!", "Tank you!", "Cảm ơn bạn!", "Xe tăng bạn! 🪖", "🪖"],
+  ["th", "I think so.", "I sink so.", "Tôi nghĩ vậy.", "Tôi… chìm vậy. 🌊", "🌊"],
+  ["stress", "I ate a dessert.", "I ate a desert.", "Tôi ăn món tráng miệng.", "Tôi ăn… cả sa mạc. 🏜️", "🏜️"]
+];
+
+// 🌀 Câu líu lưỡi cho thử thách tuần: [câu, nghĩa/ghi chú, nhóm lỗi luyện nhiều nhất]
+export const TWISTERS = [
+  ["She sells seashells by the seashore.", "Cô ấy bán vỏ sò bên bờ biển.", "sh"],
+  ["Red lorry, yellow lorry.", "Xe tải đỏ, xe tải vàng.", "lrn"],
+  ["Peter Piper picked a peck of pickled peppers.", "Peter Piper hái một đấu ớt ngâm.", "cluster"],
+  ["Six thick thistle sticks.", "Sáu cành kế dày.", "th"],
+  ["Fresh fried fish, fish fresh fried.", "Cá chiên tươi, cá tươi chiên.", "sh"],
+  ["How much wood would a woodchuck chuck?", "Con sóc đất ném được bao nhiêu gỗ?", "vowel"],
+  ["Three free throws.", "Ba cú ném phạt.", "th"],
+  ["Truly rural.", "Thật sự nông thôn.", "lrn"],
+  ["Which witch is which?", "Phù thủy nào là phù thủy nào?", "sh"],
+  ["A big black bug bit a big black bear.", "Con bọ đen to cắn con gấu đen to.", "final"],
+  ["I scream, you scream, we all scream for ice cream.", "Tôi hét, bạn hét, ta cùng hét đòi kem.", "cluster"],
+  ["Toy boat, toy boat, toy boat.", "Thuyền đồ chơi, thuyền đồ chơi.", "final"],
+  ["Betty bought a bit of better butter.", "Betty mua một chút bơ ngon hơn.", "final"],
+  ["The thirty three thieves thought that they thrilled the throne.", "Ba mươi ba tên trộm nghĩ rằng chúng làm ngai vàng phấn khích.", "th"],
+  ["Lesser leather never weathered wetter weather better.", "Da kém chẳng bao giờ chịu mưa ướt tốt hơn.", "lrn"],
+  ["Sheep shouldn't sleep in a shack.", "Cừu không nên ngủ trong lều.", "vowel"]
+];

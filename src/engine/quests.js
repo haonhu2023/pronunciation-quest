@@ -44,7 +44,7 @@ export function metricsOf(type, data = {}) {
   const m = {};
   const add = (k, n = 1) => (m[k] = (m[k] || 0) + n);
   if (type === "answer" && data.score >= 75) { add("correct"); add(`correctCat:${data.cat}`); }
-  if (type === "answer" && data.type === "sent" && data.score >= 80) add("goodSentence");
+  if ((type === "answer" && data.type === "sent" || type === "twister") && data.score >= 80) add("goodSentence");
   if (type === "review") add("review");
   if (type === "speed" && data.score >= 15) add("speed15");
   if (type === "survival" && data.streak >= 8) add("survive8");

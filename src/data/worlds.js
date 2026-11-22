@@ -3268,3 +3268,533 @@ export const WORLDS = [
   ]
  }
 ];
+
+// 🚑 Tai nạn phát âm: {id, cat, say, wrong, okVi, badVi, emoji, pair:[đúng, sai], ipa:[đúng, sai]}
+export const ACCIDENTS = [
+ {
+  "id": "final-seat-sea",
+  "cat": "final",
+  "say": "Can I have a seat?",
+  "wrong": "Can I have a sea?",
+  "okVi": "Cho tôi một chỗ ngồi nhé?",
+  "badVi": "Cho tôi… một cái biển? 🌊",
+  "emoji": "🌊",
+  "pair": [
+   "seat",
+   "sea"
+  ],
+  "ipa": [
+   "/siːt/",
+   "/siː/"
+  ]
+ },
+ {
+  "id": "final-time-tie",
+  "cat": "final",
+  "say": "What time is it?",
+  "wrong": "What tie is it?",
+  "okVi": "Mấy giờ rồi?",
+  "badVi": "Cái cà vạt nào đây? 👔",
+  "emoji": "👔",
+  "pair": [
+   "time",
+   "tie"
+  ],
+  "ipa": [
+   "/taɪm/",
+   "/taɪ/"
+  ]
+ },
+ {
+  "id": "final-phone-foe",
+  "cat": "final",
+  "say": "I lost my phone.",
+  "wrong": "I lost my foe.",
+  "okVi": "Tôi làm mất điện thoại.",
+  "badVi": "Tôi làm mất… kẻ thù của mình. 🦹",
+  "emoji": "🦹",
+  "pair": [
+   "phone",
+   "foe"
+  ],
+  "ipa": [
+   "/foʊn/",
+   "/foʊ/"
+  ]
+ },
+ {
+  "id": "ending-cooked-cook",
+  "cat": "ending",
+  "say": "I cooked dinner.",
+  "wrong": "I cook dinner.",
+  "okVi": "Tối qua tôi nấu cơm.",
+  "badVi": "Ngày nào tôi cũng nấu cơm (mẹ: ủa thật hả? 😳)",
+  "emoji": "🍳",
+  "pair": [
+   "cooked",
+   "cook"
+  ],
+  "ipa": [
+   "/kʊkt/",
+   "/kʊk/"
+  ]
+ },
+ {
+  "id": "ending-watched-watch",
+  "cat": "ending",
+  "say": "I watched TV all day.",
+  "wrong": "I watch TV all day.",
+  "okVi": "Hôm qua tôi xem TV cả ngày.",
+  "badVi": "Ngày nào tôi cũng nằm xem TV cả ngày. 🛋️",
+  "emoji": "🛋️",
+  "pair": [
+   "watched",
+   "watch"
+  ],
+  "ipa": [
+   "/wɑːtʃt/",
+   "/wɑːtʃ/"
+  ]
+ },
+ {
+  "id": "cluster-glass-gas",
+  "cat": "cluster",
+  "say": "Can I have a glass of water?",
+  "wrong": "Can I have a gas of water?",
+  "okVi": "Cho tôi một cốc nước nhé?",
+  "badVi": "Cho tôi… một bình khí nước? 💨",
+  "emoji": "💨",
+  "pair": [
+   "glass",
+   "gas"
+  ],
+  "ipa": [
+   "/ɡlæs/",
+   "/ɡæs/"
+  ]
+ },
+ {
+  "id": "cluster-play-pay",
+  "cat": "cluster",
+  "say": "I play soccer.",
+  "wrong": "I pay soccer.",
+  "okVi": "Tôi chơi bóng đá.",
+  "badVi": "Tôi trả tiền cho… bóng đá. 💸",
+  "emoji": "💸",
+  "pair": [
+   "play",
+   "pay"
+  ],
+  "ipa": [
+   "/pleɪ/",
+   "/peɪ/"
+  ]
+ },
+ {
+  "id": "cluster-bread-bed",
+  "cat": "cluster",
+  "say": "The bread is fresh.",
+  "wrong": "The bed is fresh.",
+  "okVi": "Bánh mì mới ra lò.",
+  "badVi": "Cái giường… mới ra lò. 🛏️",
+  "emoji": "🛏️",
+  "pair": [
+   "bread",
+   "bed"
+  ],
+  "ipa": [
+   "/bred/",
+   "/bed/"
+  ]
+ },
+ {
+  "id": "lrn-rice-lice",
+  "cat": "lrn",
+  "say": "I love rice.",
+  "wrong": "I love lice.",
+  "okVi": "Tôi mê cơm.",
+  "badVi": "Tôi mê… chấy. 🐛",
+  "emoji": "🐛",
+  "pair": [
+   "rice",
+   "lice"
+  ],
+  "ipa": [
+   "/raɪs/",
+   "/laɪs/"
+  ]
+ },
+ {
+  "id": "lrn-fly-fry",
+  "cat": "lrn",
+  "say": "Let me fly.",
+  "wrong": "Let me fry.",
+  "okVi": "Cho tôi bay.",
+  "badVi": "Cho tôi… chiên giòn. 🍳",
+  "emoji": "🍳",
+  "pair": [
+   "fly",
+   "fry"
+  ],
+  "ipa": [
+   "/flaɪ/",
+   "/fraɪ/"
+  ]
+ },
+ {
+  "id": "lrn-collect-correct",
+  "cat": "lrn",
+  "say": "I collect stamps.",
+  "wrong": "I correct stamps.",
+  "okVi": "Tôi sưu tầm tem.",
+  "badVi": "Tôi chấm bài… cho tem. ✍️",
+  "emoji": "✍️",
+  "pair": [
+   "collect",
+   "correct"
+  ],
+  "ipa": [
+   "/kəˈlekt/",
+   "/kəˈrekt/"
+  ]
+ },
+ {
+  "id": "lrn-right-light",
+  "cat": "lrn",
+  "say": "Turn right here.",
+  "wrong": "Turn light here.",
+  "okVi": "Rẽ phải ở đây.",
+  "badVi": "Rẽ… ánh sáng ở đây? ✨",
+  "emoji": "✨",
+  "pair": [
+   "right",
+   "light"
+  ],
+  "ipa": [
+   "/raɪt/",
+   "/laɪt/"
+  ]
+ },
+ {
+  "id": "sh-watch-wash",
+  "cat": "sh",
+  "say": "Watch the dog.",
+  "wrong": "Wash the dog.",
+  "okVi": "Trông con chó giúp mình.",
+  "badVi": "Tắm cho con chó giúp mình. 🛁🐶",
+  "emoji": "🛁",
+  "pair": [
+   "watch",
+   "wash"
+  ],
+  "ipa": [
+   "/wɑːtʃ/",
+   "/wɑːʃ/"
+  ]
+ },
+ {
+  "id": "sh-cheap-sheep",
+  "cat": "sh",
+  "say": "I bought cheap shoes.",
+  "wrong": "I bought sheep shoes.",
+  "okVi": "Tôi mua giày rẻ.",
+  "badVi": "Tôi mua giày… cho cừu. 🐑👟",
+  "emoji": "🐑",
+  "pair": [
+   "cheap",
+   "sheep"
+  ],
+  "ipa": [
+   "/tʃiːp/",
+   "/ʃiːp/"
+  ]
+ },
+ {
+  "id": "sh-she-see",
+  "cat": "sh",
+  "say": "She sells fish.",
+  "wrong": "See sells fish.",
+  "okVi": "Cô ấy bán cá.",
+  "badVi": "“Nhìn” bán cá?! 👀🐟",
+  "emoji": "👀",
+  "pair": [
+   "she",
+   "see"
+  ],
+  "ipa": [
+   "/ʃiː/",
+   "/siː/"
+  ]
+ },
+ {
+  "id": "vowel-full-fool",
+  "cat": "vowel",
+  "say": "I'm full.",
+  "wrong": "I'm fool.",
+  "okVi": "Tôi no rồi.",
+  "badVi": "Tôi là… đồ ngốc. 🤡",
+  "emoji": "🤡",
+  "pair": [
+   "full",
+   "fool"
+  ],
+  "ipa": [
+   "/fʊl/",
+   "/fuːl/"
+  ]
+ },
+ {
+  "id": "vowel-live-leave",
+  "cat": "vowel",
+  "say": "I live here.",
+  "wrong": "I leave here.",
+  "okVi": "Tôi sống ở đây.",
+  "badVi": "Tôi bỏ đi khỏi đây. 🏃",
+  "emoji": "🏃",
+  "pair": [
+   "live",
+   "leave"
+  ],
+  "ipa": [
+   "/lɪv/",
+   "/liːv/"
+  ]
+ },
+ {
+  "id": "vowel-ship-sheep",
+  "cat": "vowel",
+  "say": "Look at the ship.",
+  "wrong": "Look at the sheep.",
+  "okVi": "Nhìn con tàu kìa.",
+  "badVi": "Nhìn con cừu kìa. 🐑",
+  "emoji": "🚢",
+  "pair": [
+   "ship",
+   "sheep"
+  ],
+  "ipa": [
+   "/ʃɪp/",
+   "/ʃiːp/"
+  ]
+ },
+ {
+  "id": "vowel-pen-pan",
+  "cat": "vowel",
+  "say": "I want a pen.",
+  "wrong": "I want a pan.",
+  "okVi": "Tôi muốn một cây bút.",
+  "badVi": "Tôi muốn… một cái chảo. 🍳",
+  "emoji": "🖊️",
+  "pair": [
+   "pen",
+   "pan"
+  ],
+  "ipa": [
+   "/pen/",
+   "/pæn/"
+  ]
+ },
+ {
+  "id": "vowel-cup-cop",
+  "cat": "vowel",
+  "say": "Can I have a cup?",
+  "wrong": "Can I have a cop?",
+  "okVi": "Cho tôi một cái cốc nhé?",
+  "badVi": "Cho tôi… một anh cảnh sát? 👮",
+  "emoji": "👮",
+  "pair": [
+   "cup",
+   "cop"
+  ],
+  "ipa": [
+   "/kʌp/",
+   "/kɑːp/"
+  ]
+ },
+ {
+  "id": "vowel-walk-work",
+  "cat": "vowel",
+  "say": "I walk to school.",
+  "wrong": "I work to school.",
+  "okVi": "Tôi đi bộ đến trường.",
+  "badVi": "Tôi đi làm… ở trường. 💼",
+  "emoji": "💼",
+  "pair": [
+   "walk",
+   "work"
+  ],
+  "ipa": [
+   "/wɔːk/",
+   "/wɜːrk/"
+  ]
+ },
+ {
+  "id": "th-three-tree",
+  "cat": "th",
+  "say": "I have three kids.",
+  "wrong": "I have tree kids.",
+  "okVi": "Tôi có ba đứa con.",
+  "badVi": "Tôi có những đứa con… là cây. 🌳",
+  "emoji": "🌳",
+  "pair": [
+   "three",
+   "tree"
+  ],
+  "ipa": [
+   "/θriː/",
+   "/triː/"
+  ]
+ },
+ {
+  "id": "th-thirty-dirty",
+  "cat": "th",
+  "say": "I'm thirty.",
+  "wrong": "I'm dirty.",
+  "okVi": "Tôi ba mươi tuổi.",
+  "badVi": "Tôi… bẩn. 🫢",
+  "emoji": "🫢",
+  "pair": [
+   "thirty",
+   "dirty"
+  ],
+  "ipa": [
+   "/ˈθɜːrti/",
+   "/ˈdɜːrti/"
+  ]
+ },
+ {
+  "id": "th-thank-tank",
+  "cat": "th",
+  "say": "Thank you!",
+  "wrong": "Tank you!",
+  "okVi": "Cảm ơn bạn!",
+  "badVi": "Xe tăng bạn! 🪖",
+  "emoji": "🪖",
+  "pair": [
+   "thank",
+   "tank"
+  ],
+  "ipa": [
+   "/θæŋk/",
+   "/tæŋk/"
+  ]
+ },
+ {
+  "id": "th-think-sink",
+  "cat": "th",
+  "say": "I think so.",
+  "wrong": "I sink so.",
+  "okVi": "Tôi nghĩ vậy.",
+  "badVi": "Tôi… chìm vậy. 🌊",
+  "emoji": "🌊",
+  "pair": [
+   "think",
+   "sink"
+  ],
+  "ipa": [
+   "/θɪŋk/",
+   "/sɪŋk/"
+  ]
+ },
+ {
+  "id": "stress-dessert-desert",
+  "cat": "stress",
+  "say": "I ate a dessert.",
+  "wrong": "I ate a desert.",
+  "okVi": "Tôi ăn món tráng miệng.",
+  "badVi": "Tôi ăn… cả sa mạc. 🏜️",
+  "emoji": "🏜️",
+  "pair": [
+   "dessert",
+   "desert"
+  ],
+  "ipa": [
+   "/dɪˈzɜːrt/",
+   "/ˈdezərt/"
+  ]
+ }
+];
+
+// 🌀 Câu líu lưỡi: [câu, nghĩa, nhóm lỗi]
+export const TWISTERS = [
+ [
+  "She sells seashells by the seashore.",
+  "Cô ấy bán vỏ sò bên bờ biển.",
+  "sh"
+ ],
+ [
+  "Red lorry, yellow lorry.",
+  "Xe tải đỏ, xe tải vàng.",
+  "lrn"
+ ],
+ [
+  "Peter Piper picked a peck of pickled peppers.",
+  "Peter Piper hái một đấu ớt ngâm.",
+  "cluster"
+ ],
+ [
+  "Six thick thistle sticks.",
+  "Sáu cành kế dày.",
+  "th"
+ ],
+ [
+  "Fresh fried fish, fish fresh fried.",
+  "Cá chiên tươi, cá tươi chiên.",
+  "sh"
+ ],
+ [
+  "How much wood would a woodchuck chuck?",
+  "Con sóc đất ném được bao nhiêu gỗ?",
+  "vowel"
+ ],
+ [
+  "Three free throws.",
+  "Ba cú ném phạt.",
+  "th"
+ ],
+ [
+  "Truly rural.",
+  "Thật sự nông thôn.",
+  "lrn"
+ ],
+ [
+  "Which witch is which?",
+  "Phù thủy nào là phù thủy nào?",
+  "sh"
+ ],
+ [
+  "A big black bug bit a big black bear.",
+  "Con bọ đen to cắn con gấu đen to.",
+  "final"
+ ],
+ [
+  "I scream, you scream, we all scream for ice cream.",
+  "Tôi hét, bạn hét, ta cùng hét đòi kem.",
+  "cluster"
+ ],
+ [
+  "Toy boat, toy boat, toy boat.",
+  "Thuyền đồ chơi, thuyền đồ chơi.",
+  "final"
+ ],
+ [
+  "Betty bought a bit of better butter.",
+  "Betty mua một chút bơ ngon hơn.",
+  "final"
+ ],
+ [
+  "The thirty three thieves thought that they thrilled the throne.",
+  "Ba mươi ba tên trộm nghĩ rằng chúng làm ngai vàng phấn khích.",
+  "th"
+ ],
+ [
+  "Lesser leather never weathered wetter weather better.",
+  "Da kém chẳng bao giờ chịu mưa ướt tốt hơn.",
+  "lrn"
+ ],
+ [
+  "Sheep shouldn't sleep in a shack.",
+  "Cừu không nên ngủ trong lều.",
+  "vowel"
+ ]
+];

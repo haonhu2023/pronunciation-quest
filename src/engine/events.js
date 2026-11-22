@@ -6,7 +6,7 @@ import { ensureQuests, progressQuests, QUEST_XP, ALL_BONUS_XP } from "./quests.j
 import { checkBadges, BADGE_XP } from "./achievements.js";
 import { logDay } from "./pilot.js";
 
-export const DEFAULT_SETTINGS = { goal: 5, sfx: true, vib: true, azLimit: 40 };
+export const DEFAULT_SETTINGS = { goal: 5, sfx: true, vib: true, azLimit: 40, mo: "khia", remind: "20:00" };
 export const setting = (save, k) => (save.settings && save.settings[k] != null ? save.settings[k] : DEFAULT_SETTINGS[k]);
 const weakest = () => [...REAL].sort((a, b) => need(b) - need(a))[0].cat;
 
@@ -34,6 +34,12 @@ export function emit(save, type, data = {}, now = Date.now()) {
   if (type === "record") inc("records");
   if (type === "speed") best("speed", data.score);
   if (type === "survival") best("survival", data.streak);
+  if (type === "accident" && data.id && !save.accidents[data.id]) save.accidents[data.id] = d;
+  if (type === "twister") {
+    best("twister", data.score);
+    if (save.twist.week !== data.week) save.twist = { week: data.week, best: 0 };
+    if (data.score > save.twist.best) save.twist.best = data.score;
+  }
   if (type === "boss" && data.won) { inc("bosses"); save.boss[data.w] = save.boss[data.w] || d; }
   if (type === "time") {
     if (!save.day || save.day.d !== d) save.day = { d, secs: 0, goalHit: false };

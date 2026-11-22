@@ -1,7 +1,7 @@
 // Chọn bộ chấm cho từng lần đọc (chấm kết hợp, kiểm soát chi phí Azure).
 // Azure (chấm từng âm, tính phí) dùng khi đáng giá nhất; còn lại dùng nhận dạng miễn phí của trình duyệt.
 export const WEAK_SKILL = 60;
-export const AZURE_MODES = new Set(["diag", "boss"]);
+export const AZURE_MODES = new Set(["diag", "boss", "twister"]);
 
 // Trả về "azure" | "browser" | "self"
 //   azureOn: đã cấu hình Azure · hasSR: trình duyệt có nhận dạng giọng nói · mode: diag|boss|stage|review|…

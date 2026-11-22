@@ -26,7 +26,9 @@ export const BADGES = [
   { id: "progress20", icon: "📈", name: "Tiến bộ rõ rệt", desc: "Một nhóm tăng 20 điểm so với lần đầu", test: (s) => s.diag && Object.keys(s.skill).some((c) => (progressSince(c)?.delta ?? 0) >= 20) },
   { id: "all_worlds", icon: "🗺️", name: "Nhà thám hiểm", desc: "Hoàn thành cả 8 thế giới", test: () => REAL.every(complete) },
   { id: "quests_all", icon: "🎁", name: "Ngày trọn vẹn", desc: "Xong cả 3 nhiệm vụ trong một ngày", test: (s) => st(s, "questDays") >= 1 },
-  { id: "twister", icon: "🌀", name: "Lưỡi dẻo", desc: "Đọc một câu nói nhịu (Boss) từ 90 điểm", test: (s) => best(s, "twister") >= 90 }
+  { id: "twister", icon: "🌀", name: "Lưỡi dẻo", desc: "Đọc một câu líu lưỡi từ 90 điểm", test: (s) => best(s, "twister") >= 90 },
+  { id: "accident1", icon: "🚑", name: "Tai nạn đầu tiên", desc: "Mở thẻ Tai nạn phát âm đầu tiên", test: (s) => Object.keys(s.accidents || {}).length >= 1 },
+  { id: "accident10", icon: "📒", name: "Nhà sưu tầm tai nạn", desc: "Mở 10 thẻ trong Sổ tai nạn", test: (s) => Object.keys(s.accidents || {}).length >= 10 }
 ];
 // Trả về danh sách huy hiệu vừa mở (và ghi vào save.badges)
 export function checkBadges(save, day) {
