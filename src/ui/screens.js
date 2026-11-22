@@ -13,6 +13,7 @@ import { track, streak } from "./rewards.js";
 import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
 import { shareCard } from "./share.js";
+import { pilotCardHTML, bindPilot } from "./pilot-ui.js";
 import { needsOnboarding, renderOnboarding } from "./onboarding.js";
 import { BOSSES } from "../engine/modes.js";
 import { ensureQuests } from "../engine/quests.js";
@@ -248,6 +249,7 @@ export function settings(msg) {
         <label class="btn ghost" for="imp">⬆️ Nhập sao lưu</label><input type="file" id="imp" accept="application/json,.json" hidden>
         <button class="ghost danger" id="wipe">🗑️ Xóa dữ liệu</button></div>
       <div class="heard" id="dst" style="text-align:left"></div></div>
+    ${pilotCardHTML()}
     <div class="card privacy"><h3>🔒 Quyền riêng tư</h3><ul class="src">
       <li><b>Tiến độ</b> (điểm, lịch ôn, huy hiệu) chỉ lưu trên thiết bị này. Không có tài khoản, không gửi lên máy chủ nào.</li>
       <li><b>Giọng đọc khi chấm bằng trình duyệt:</b> Chrome/Edge gửi âm thanh tới dịch vụ nhận dạng của Google/Microsoft để chuyển thành chữ, theo chính sách của trình duyệt.</li>
@@ -271,6 +273,7 @@ export function settings(msg) {
     try { $("#st").innerHTML = `<span class="w-ok">✅ ${esc(await azure.test())}</span>`; }
     catch (e) { $("#st").innerHTML = `<span class="w-bad">❌ ${esc(e.message)}</span>`; }
   };
+  bindPilot(() => settings());
   $("#exp").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([exportText(store.save)], { type: "application/json" }));

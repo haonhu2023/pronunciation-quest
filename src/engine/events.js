@@ -4,6 +4,7 @@ import { dayStr } from "./util.js";
 import { REAL, need } from "./game.js";
 import { ensureQuests, progressQuests, QUEST_XP, ALL_BONUS_XP } from "./quests.js";
 import { checkBadges, BADGE_XP } from "./achievements.js";
+import { logDay } from "./pilot.js";
 
 export const DEFAULT_SETTINGS = { goal: 5, sfx: true, vib: true, azLimit: 40 };
 export const setting = (save, k) => (save.settings && save.settings[k] != null ? save.settings[k] : DEFAULT_SETTINGS[k]);
@@ -20,6 +21,7 @@ export function dayProgress(save, now = Date.now()) {
 //       record | boss {w, won} | time {secs}
 export function emit(save, type, data = {}, now = Date.now()) {
   const d = dayStr(now), out = { xp: 0, quests: [], bonus: false, badges: [], goal: false };
+  logDay(save, type, data, now);
   const inc = (k, n = 1) => (save.stats[k] = (save.stats[k] || 0) + n);
   const best = (k, v) => { if (v > (save.best[k] || 0)) save.best[k] = v; };
   if (type === "answer") {

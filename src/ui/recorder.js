@@ -44,7 +44,7 @@ export async function record({ maxMs = 4000, silenceMs = 1200, ctl = {}, onLevel
   ctx.close();
   release();
   lastUrl = URL.createObjectURL(blob);
-  return { url: lastUrl, buffer, ms: Math.round(performance.now() - t0) };
+  return { url: lastUrl, buffer, blob, ms: Math.round(performance.now() - t0) };
 }
 
 // Vẽ dạng sóng (đỉnh trên/dưới theo cột) lên canvas

@@ -15,7 +15,9 @@ export function defaultSave() {
     quests: {},     // nhiệm vụ hôm nay: {d, list, bonus}
     day: {},        // thời gian luyện hôm nay: {d, secs, goalHit}
     azure: {},      // lượt chấm Azure hôm nay: {d, n}
-    settings: {}    // goal (phút), sfx, vib, azLimit
+    settings: {},   // goal (phút), sfx, vib, azLimit, theme, text…
+    pilot: {},      // thí điểm: {code, consent, audio, joined}
+    daylog: []      // nhật ký theo ngày cho thí điểm
   };
 }
 const kind = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);
