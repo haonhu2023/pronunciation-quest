@@ -6,6 +6,10 @@ import { interpret } from "../engine/azure-interpret.js";
 import { CAT_NAME, logErr, logPhonemes, store } from "../engine/game.js";
 import { review } from "../engine/srs.js";
 import { track } from "./rewards.js";
+import { pickScorer, azureUsed, countAzure } from "../engine/scorer.js";
+import { setting } from "../engine/events.js";
+import { persist } from "../engine/storage.js";
+import { dayStr } from "../engine/util.js";
 import { feedback, moHTML, moLine } from "./fx.js";
 import { azure } from "./azure-client.js";
 import { speak, speakVaried, listen, synth, SR, useAz, canSpeak } from "./audio.js";
@@ -184,14 +188,22 @@ function shadowUI(el, text, isSent) {
     ctl = null; btn.textContent = "🎙️ Ghi lại"; btn.classList.remove("recording");
   };
 }
+// Chọn bộ chấm cho lần đọc này (xem engine/scorer.js)
+function chooseScorer(item, force) {
+  const s = store.save;
+  return pickScorer({ azureOn: azure.enabled(), hasSR: !!SR, mode: currentMode, skill: s.skill[item.cat], force,
+    used: azureUsed(s, dayStr(Date.now())), limit: setting(s, "azLimit") });
+}
+const selfButtons = `<div class="row"><button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button></div>`;
 function speakItem(item, card, done, isSent) {
   const text = item.d[0];
-  let tries = 0, best = 0;
+  let tries = 0, best = 0, force = false;
+  const planned = chooseScorer(item, false);
   card.innerHTML = (isSent ? `<div class="sent">${esc(text)}</div><div class="vi">${esc(item.d[1])}</div>`
       : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(item.d[2])}</div>`) +
     `<div class="row"><button class="ghost" id="pl">🔊 Nghe mẫu</button><button class="ghost" id="sl">🐢 Nghe chậm</button></div>
      <div class="row">${canSpeak() ? `<button class="mic" id="mic">🎙️</button>` : `<button class="ghost" data-self="40">😬 Chưa tốt</button><button class="ghost" data-self="75">🙂 Khá</button><button class="ghost ok" data-self="100">😎 Chuẩn</button>`}</div>
-     <div class="heard" id="fb">${canSpeak() ? (useAz() ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Ghi âm, nghe lại so với mẫu rồi tự đánh giá"}</div>
+     <div class="heard" id="fb">${canSpeak() ? (planned === "azure" ? "Bấm micro và đọc to. Azure sẽ chấm từng âm" : "Bấm micro và đọc to, rõ ràng") : "Ghi âm, nghe lại so với mẫu rồi tự đánh giá"}</div>
      <div class="shadow" id="shadow" ${canSpeak() ? "hidden" : ""}></div>`;
   const fb = card.querySelector("#fb");
   const shadow = card.querySelector("#shadow");
@@ -211,16 +223,24 @@ function speakItem(item, card, done, isSent) {
     fb.querySelector("#nx").onclick = () => { release(); done(best); };
     shadow.hidden = false; // sau khi chấm mới mở phần ghi âm, để không tranh micro với bộ nhận dạng
   };
-  card.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { tries = 2; result(+b.dataset.self, ""); }));
+  const bindSelf = (root) => root.querySelectorAll("[data-self]").forEach((b) => (b.onclick = () => { tries = 2; result(+b.dataset.self, ""); }));
+  bindSelf(card);
   if (!canSpeak()) return;
   const mic = card.querySelector("#mic");
   mic.onclick = async () => {
     if (mic.classList.contains("rec")) return;
     synth && synth.cancel();
+    const which = chooseScorer(item, force);
+    force = false;
+    if (which === "self") { // hết lượt Azure và trình duyệt không có nhận dạng: tự đánh giá
+      fb.innerHTML = `<div>Hôm nay đã hết lượt chấm Azure. Ghi âm, nghe lại rồi tự đánh giá nhé:</div>${selfButtons}`;
+      bindSelf(fb); shadow.hidden = false; return;
+    }
     mic.classList.add("rec"); fb.textContent = "Đang nghe...";
-    if (useAz()) {
+    if (which === "azure") {
       const r = await azure.assess(text, isSent);
       mic.classList.remove("rec");
+      if (!r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); }
       if (r.error) { fb.innerHTML = `<span class="w-bad">${esc(r.error)}</span>${SR ? ` <button class="ghost" id="fbk">Dùng chấm của trình duyệt</button>` : ""}`;
         const f = fb.querySelector("#fbk"); if (f) f.onclick = () => { azure.set({ on: false }); toast("Đã tắt Azure, dùng chấm của trình duyệt"); fb.textContent = "Bấm micro và đọc lại"; }; return; }
       const a = r.json && interpret(r.json, isSent);
@@ -244,11 +264,22 @@ function speakItem(item, card, done, isSent) {
       s.errs.forEach(logErr);
       result(s.score, `<div class="sent" style="font-size:20px">${s.words.map((w, k) => `<span class="${s.marks[k] ? "w-ok" : "w-bad"}">${w}</span>`).join(" ")}</div>
         <div>Máy nghe: “${esc(s.heard)}”</div>${s.errs.map(errHtml).join("")}`);
+      offerDeep();
     } else {
       const s = scoreWord(text, r.alts);
       const e = s.score < 85 ? analyze(text, s.heard) : null;
       logErr(e);
       result(s.score, `<div>Máy nghe: “${esc(s.heard)}”</div>${e ? errHtml(e, item.d[1]) : s.score < 75 ? `<div class="diag">Nghe mẫu chậm rồi thử lại, chú ý mẹo của thế giới này.</div>` : ""}`);
+      offerDeep();
     }
   };
+  // Sau khi trình duyệt chấm: cho phép "Chấm kỹ" bằng Azure (từng âm) nếu còn lượt
+  function offerDeep() {
+    if (chooseScorer(item, true) !== "azure") return;
+    const row = fb.querySelector(".row:last-of-type");
+    const b = document.createElement("button");
+    b.className = "ghost"; b.id = "deep"; b.textContent = "🔬 Chấm kỹ (Azure)";
+    b.onclick = () => { force = true; fb.innerHTML = `<div>Bấm micro và đọc lại: lần này Azure sẽ chấm từng âm.</div>`; };
+    row.prepend(b);
+  }
 }

@@ -37,3 +37,12 @@ test("service worker: danh sách lưu offline khớp với file thật", () => {
   const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
   for (const f of [...walk("src"), ...walk("icons")]) assert.ok(list.includes(f), `sw.js chưa lưu ${f}`);
 });
+test("giới hạn token mỗi IP mỗi ngày (mặc định 100), sang ngày mới thì tính lại", async () => {
+  const { overDaily } = await import("../../server.js");
+  const day = Date.parse("2026-11-22T10:00:00Z");
+  let over = 0;
+  for (let i = 0; i < 101; i++) if (overDaily("10.0.0.9", day)) over++;
+  assert.equal(over, 1);
+  assert.equal(overDaily("10.0.0.9", day + 864e5), false);
+  assert.equal(overDaily("10.0.0.10", day), false);
+});

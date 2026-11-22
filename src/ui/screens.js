@@ -17,6 +17,7 @@ import { BOSSES } from "../engine/modes.js";
 import { ensureQuests } from "../engine/quests.js";
 import { dayProgress, setting, DEFAULT_SETTINGS } from "../engine/events.js";
 import { BADGES } from "../engine/achievements.js";
+import { azureUsed } from "../engine/scorer.js";
 import { progressTile, historyTable } from "./charts.js";
 import { FOCUS, PHONES, mouthSVG, phoneCaption } from "./mouth.js";
 import { dueItems, countDue, itemKey, PASS } from "../engine/srs.js";
@@ -228,6 +229,8 @@ export function settings(msg) {
       <div class="warn">Key sẽ lưu trong trình duyệt này. Chỉ dùng trên máy cá nhân, KHÔNG dùng khi đưa game lên mạng cho người khác.</div>
       <label>Key Azure Speech<input id="akey" type="password" autocomplete="off" value="${esc(c.key)}"></label>
       <label>Region (ví dụ southeastasia, eastus)<input id="areg" value="${esc(c.region)}"></label></div>
+    <label>Giới hạn lượt chấm Azure mỗi ngày (kiểm soát chi phí)<input id="azl" type="number" min="0" max="500" value="${setting(store.save, "azLimit")}"></label>
+    <p class="sub">Hôm nay đã dùng ${azureUsed(store.save, dayStr(Date.now()))} lượt. Chấm kết hợp: Azure chỉ dùng cho bài kiểm tra, Boss, nhóm lỗi còn yếu (dưới 60 điểm) và khi bạn bấm "🔬 Chấm kỹ"; còn lại dùng nhận dạng miễn phí của trình duyệt.</p>
     <div class="row" style="justify-content:flex-start"><button id="sv">Lưu</button><button class="ghost" id="ts">Kiểm tra kết nối</button></div>
     <div class="heard" id="st" style="text-align:left">${msg ? esc(msg) : ""}</div></div>
     <div class="card"><h3>Lấy key Azure</h3><ol class="src"><li>Vào portal.azure.com → tạo tài nguyên <b>Speech</b> (gói Free F0 có hạn mức miễn phí hằng tháng).</li>
@@ -238,7 +241,13 @@ export function settings(msg) {
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="exp">⬇️ Xuất sao lưu</button>
         <label class="btn ghost" for="imp">⬆️ Nhập sao lưu</label><input type="file" id="imp" accept="application/json,.json" hidden>
         <button class="ghost danger" id="wipe">🗑️ Xóa dữ liệu</button></div>
-      <div class="heard" id="dst" style="text-align:left"></div></div>`;
+      <div class="heard" id="dst" style="text-align:left"></div></div>
+    <div class="card privacy"><h3>🔒 Quyền riêng tư</h3><ul class="src">
+      <li><b>Tiến độ</b> (điểm, lịch ôn, huy hiệu) chỉ lưu trên thiết bị này. Không có tài khoản, không gửi lên máy chủ nào.</li>
+      <li><b>Giọng đọc khi chấm bằng trình duyệt:</b> Chrome/Edge gửi âm thanh tới dịch vụ nhận dạng của Google/Microsoft để chuyển thành chữ, theo chính sách của trình duyệt.</li>
+      <li><b>Giọng đọc khi chấm bằng Azure:</b> gửi tới Azure Speech để chấm rồi trả kết quả về; game không lưu bản ghi.</li>
+      <li><b>Ghi âm để so sánh</b> chỉ nằm trong bộ nhớ của trang, không gửi đi đâu, và bị xóa khi sang câu khác.</li>
+      <li>Bấm <b>🗑️ Xóa dữ liệu</b> ở trên để xóa toàn bộ tiến độ trên máy.</li></ul></div>`;
   for (const k of ["sfx", "vib"]) $(`#${k}`).onchange = (e) => { store.save.settings[k] = e.target.checked; persist(store.save); };
   app().querySelectorAll("input[name=goal]").forEach((r) => (r.onchange = () => {
     store.save.settings.goal = +r.value; persist(store.save); toast(`Mục tiêu mới: ${r.value} phút mỗi ngày`);
@@ -246,6 +255,7 @@ export function settings(msg) {
   app().querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { $("#m-token").hidden = r.value !== "token"; $("#m-key").hidden = r.value !== "key"; }));
   const read = () => ({ on: $("#on").checked, mode: app().querySelector("input[name=mode]:checked").value,
     tokenUrl: $("#turl").value.trim() || "api/speech-token", key: $("#akey").value.trim(), region: $("#areg").value.trim().toLowerCase() });
+  $("#azl").onchange = (e) => { store.save.settings.azLimit = Math.max(0, Math.min(500, +e.target.value || 0)); persist(store.save); };
   $("#sv").onclick = () => { azure.set(read()); settings("Đã lưu." + (azure.cfg.on && !azure.enabled() ? " Chưa đủ thông tin để bật Azure." : "")); };
   $("#ts").onclick = async () => {
     azure.set(read()); $("#st").textContent = "Đang kiểm tra...";

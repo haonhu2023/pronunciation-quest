@@ -10,6 +10,7 @@
 //
 // Biến môi trường khác:
 //   PORT (mặc định 8000), HOST (mặc định 127.0.0.1; đặt 0.0.0.0 để máy khác trong LAN vào được)
+//   TOKEN_DAILY_LIMIT: số token tối đa mỗi IP mỗi ngày (mặc định 100)
 //   ALLOWED_ORIGIN: khi game chạy ở nơi khác (ví dụ GitHub Pages) và chỉ gọi server này để lấy token,
 //                   đặt bằng origin đó, ví dụ https://<user>.github.io
 import http from "node:http";
@@ -22,6 +23,8 @@ const HOST = process.env.HOST || "127.0.0.1";
 const KEY = process.env.AZURE_SPEECH_KEY || "";
 const REGION = process.env.AZURE_SPEECH_REGION || "";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
+// Tối đa số token cấp cho mỗi IP mỗi ngày (mỗi token dùng được 10 phút) – chặn lạm dụng làm tốn phí Azure
+const TOKEN_DAILY_LIMIT = +process.env.TOKEN_DAILY_LIMIT || 100;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -50,6 +53,13 @@ const limited = (ip) => {
   h.push(now); hits.set(ip, h);
   return h.length > 30;
 };
+const daily = new Map(); // ip → {d, n}
+export function overDaily(ip, now = Date.now()) {
+  const d = new Date(now).toISOString().slice(0, 10), c = daily.get(ip);
+  const n = c && c.d === d ? c.n + 1 : 1;
+  daily.set(ip, { d, n });
+  return n > TOKEN_DAILY_LIMIT;
+}
 
 // Trả về đường dẫn tuyệt đối nếu được phép phục vụ, ngược lại null
 export function resolveStatic(urlPath) {
@@ -72,6 +82,7 @@ export const server = http.createServer(async (req, res) => {
     if (ALLOWED_ORIGIN) { res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN); res.setHeader("Vary", "Origin"); }
     if (!KEY || !REGION) { res.writeHead(503, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ error: "Server chưa cấu hình AZURE_SPEECH_KEY / AZURE_SPEECH_REGION" })); }
     if (limited(req.socket.remoteAddress)) { res.writeHead(429); return res.end(); }
+    if (overDaily(req.socket.remoteAddress)) { res.writeHead(429, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ error: "Đã hết lượt chấm Azure hôm nay của thiết bị này" })); }
     try {
       const token = await issueToken();
       res.writeHead(200, { "Content-Type": "application/json" });
