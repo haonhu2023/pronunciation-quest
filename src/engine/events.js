@@ -1,0 +1,51 @@
+// Một cửa cho mọi hành động của người chơi: cập nhật thống kê, kỷ lục, thời gian luyện, nhiệm vụ, huy hiệu.
+// Trả về phần thưởng để giao diện thông báo. Thuần (nhận save + thời điểm), test được bằng Node.
+import { dayStr } from "./util.js";
+import { REAL, need } from "./game.js";
+import { ensureQuests, progressQuests, QUEST_XP, ALL_BONUS_XP } from "./quests.js";
+import { checkBadges, BADGE_XP } from "./achievements.js";
+
+export const DEFAULT_SETTINGS = { goal: 5, sfx: true, vib: true, azLimit: 40 };
+export const setting = (save, k) => (save.settings && save.settings[k] != null ? save.settings[k] : DEFAULT_SETTINGS[k]);
+const weakest = () => [...REAL].sort((a, b) => need(b) - need(a))[0].cat;
+
+// Mục tiêu phút hôm nay: {secs, goalSecs, hit}
+export function dayProgress(save, now = Date.now()) {
+  const d = dayStr(now), secs = save.day && save.day.d === d ? save.day.secs : 0;
+  const goalSecs = setting(save, "goal") * 60;
+  return { secs, goalSecs, hit: secs >= goalSecs };
+}
+
+// type: answer {cat,score,type,w} | stage {stars,w} | review | diag | speed {score} | survival {streak}
+//       record | boss {w, won} | time {secs}
+export function emit(save, type, data = {}, now = Date.now()) {
+  const d = dayStr(now), out = { xp: 0, quests: [], bonus: false, badges: [], goal: false };
+  const inc = (k, n = 1) => (save.stats[k] = (save.stats[k] || 0) + n);
+  const best = (k, v) => { if (v > (save.best[k] || 0)) save.best[k] = v; };
+  if (type === "answer") {
+    inc("answers");
+    if (data.score >= 75) inc("correct");
+    if (data.w === "boss" && data.type === "sent") best("twister", data.score);
+  }
+  if (type === "stage" && data.stars >= 1) inc("stages");
+  if (type === "review") inc("reviews");
+  if (type === "record") inc("records");
+  if (type === "speed") best("speed", data.score);
+  if (type === "survival") best("survival", data.streak);
+  if (type === "boss" && data.won) { inc("bosses"); save.boss[data.w] = save.boss[data.w] || d; }
+  if (type === "time") {
+    if (!save.day || save.day.d !== d) save.day = { d, secs: 0, goalHit: false };
+    save.day.secs += Math.max(0, Math.min(120, data.secs || 0)); // một câu tính tối đa 2 phút
+    if (!save.day.goalHit && dayProgress(save, now).hit) { save.day.goalHit = true; out.goal = true; out.xp += 25; }
+  }
+  // Nhiệm vụ
+  const q = ensureQuests(save, d, weakest());
+  const r = progressQuests(q, type, data);
+  out.quests = r.done; out.xp += r.done.length * QUEST_XP;
+  if (r.bonus) { out.bonus = true; out.xp += ALL_BONUS_XP; inc("questDays"); }
+  save.xp += out.xp;
+  // Huy hiệu (sau khi đã cộng XP và thống kê)
+  out.badges = checkBadges(save, d);
+  if (out.badges.length) { const x = out.badges.length * BADGE_XP; save.xp += x; out.xp += x; }
+  return out;
+}

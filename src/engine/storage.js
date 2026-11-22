@@ -5,7 +5,18 @@ const FALLBACK_KEY = "pq-save-v3";
 const DB = "pronunciation-quest", STORE = "kv", ID = "save";
 
 export function defaultSave() {
-  return { v: SAVE_VERSION, t: 0, xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {}, srs: {}, hist: [] };
+  return {
+    v: SAVE_VERSION, t: 0, xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {}, srs: {}, hist: [],
+    freeze: 0,      // số lượt đóng băng chuỗi
+    stats: {},      // bộ đếm cho huy hiệu: answers, correct, reviews, records, bosses…
+    best: {},       // kỷ lục: speed, survival, twister
+    boss: {},       // boss đã thắng: {worldId: ngày}
+    badges: {},     // huy hiệu: {id: ngày}
+    quests: {},     // nhiệm vụ hôm nay: {d, list, bonus}
+    day: {},        // thời gian luyện hôm nay: {d, secs, goalHit}
+    azure: {},      // lượt chấm Azure hôm nay: {d, n}
+    settings: {}    // goal (phút), sfx, vib, azLimit
+  };
 }
 const kind = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);
 // Chuẩn hóa dữ liệu từ bất kỳ phiên bản nào: chỉ giữ trường đã biết và đúng kiểu.

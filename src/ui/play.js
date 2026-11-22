@@ -5,7 +5,7 @@ import { scoreWord, scoreSentence } from "../engine/scoring.js";
 import { interpret } from "../engine/azure-interpret.js";
 import { CAT_NAME, logErr, logPhonemes, store } from "../engine/game.js";
 import { review } from "../engine/srs.js";
-import { persist } from "../engine/storage.js";
+import { track } from "./rewards.js";
 import { azure } from "./azure-client.js";
 import { speak, speakVaried, listen, synth, SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast } from "./dom.js";
@@ -13,18 +13,29 @@ import { canRecord, record, release, drawWave } from "./recorder.js";
 import { phonesFromError } from "../engine/err-phone.js";
 import { compareHTML, resolvePhone } from "./mouth.js";
 
-export function play({ items, onExit, onFinish }) {
+// Ghi nhận một câu trả lời ở bất kỳ chế độ nào: lịch ôn tập, nhiệm vụ/huy hiệu, thời gian luyện.
+// ms: thời gian làm câu đó.
+export function recordAnswer(item, score, ms) {
+  review(store.save, item, score);
+  track("answer", { cat: item.cat, score, type: item.type, w: item.w });
+  track("time", { secs: Math.round(ms / 1000) });
+}
+// mode: "stage" | "diag" | "review" | "boss" (bộ chấm kết hợp dùng để quyết định có dùng Azure không)
+export let currentMode = "stage";
+export function play({ items, onExit, onFinish, mode = "stage" }) {
   const scores = [];
-  let idx = 0;
+  let idx = 0, shownAt = 0;
+  currentMode = mode;
   const next = (score) => {
     scores.push(score);
-    // Mọi câu trả lời đều cập nhật lịch ôn tập; lưu ngay để không mất nếu người chơi thoát giữa chừng
-    if (review(store.save, items[idx], score)) persist(store.save);
+    // Mọi câu trả lời đều được ghi nhận và lưu ngay, để không mất nếu người chơi thoát giữa chừng
+    recordAnswer(items[idx], score, performance.now() - shownAt);
     idx++;
     idx >= items.length ? onFinish(scores, items) : show();
   };
   function show() {
     const item = items[idx];
+    shownAt = performance.now();
     app().innerHTML = `<button class="back" id="bk">✕ Thoát</button>
       <div class="progress"><i style="width:${(idx / items.length) * 100}%"></i></div>
       <p class="sub" style="text-align:center">Câu ${idx + 1}/${items.length} · ${CAT_NAME[item.cat] || "Tổng hợp"}</p>
@@ -44,6 +55,7 @@ const RENDER = {
   listen(item, card, done) {
     const [a, b, ia, ib] = item.d;
     const target = Math.random() < 0.5 ? a : b;
+    if (window.__pq) window.__pq.lastTarget = target; // móc cho kiểm thử tự động (không nghe được âm thanh)
     const opts = shuffle([[a, ia], [b, ib]]);
     card.innerHTML = `<p class="sub" style="text-align:center">Bạn nghe thấy từ nào?</p>
       <div class="row"><button class="ghost" id="rp">🔊 Nghe lại</button><button class="ghost" id="sl">🐢 Chậm</button></div><div class="voice" id="vlab"></div>
@@ -151,6 +163,7 @@ function shadowUI(el, text, isSent) {
     out.innerHTML = `<div class="sub">Đọc theo mẫu… (tự dừng khi bạn ngừng nói)</div>`;
     try {
       const r = await record({ maxMs: isSent ? 8000 : 4000, ctl });
+      track("record");
       out.innerHTML = `<canvas class="wave" aria-label="Dạng sóng giọng bạn"></canvas>
         <div class="row"><button class="ghost" id="pme">▶ Giọng mình</button><button class="ghost" id="pmo">▶ Mẫu</button><button class="ghost" id="pab">🔁 Mẫu rồi mình</button></div>
         <audio id="myv" src="${r.url}" preload="auto"></audio>`;

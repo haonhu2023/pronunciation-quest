@@ -1,0 +1,36 @@
+// Huy hiệu: mỗi cái là điều kiện thuần trên dữ liệu lưu. Mở khóa một lần, ghi ngày.
+import { REAL, complete, progressSince } from "./game.js";
+
+export const BADGE_XP = 30;
+const st = (s, k) => (s.stats && s.stats[k]) || 0;
+const best = (s, k) => (s.best && s.best[k]) || 0;
+export const BADGES = [
+  { id: "first_diag", icon: "🩺", name: "Khám tổng quát", desc: "Làm bài kiểm tra đầu vào", test: (s) => !!s.diag },
+  { id: "first_stage", icon: "🚩", name: "Bước đầu tiên", desc: "Qua màn đầu tiên", test: (s) => st(s, "stages") >= 1 },
+  { id: "three_stars", icon: "⭐", name: "Hoàn hảo", desc: "Đạt 3 sao ở một màn", test: (s) => Object.values(s.prog).some((p) => Object.values(p).some((v) => v >= 3)) },
+  { id: "streak3", icon: "🔥", name: "Ba ngày liền", desc: "Chuỗi 3 ngày", test: (s) => s.streak >= 3 },
+  { id: "streak7", icon: "🔥", name: "Một tuần bền bỉ", desc: "Chuỗi 7 ngày", test: (s) => s.streak >= 7 },
+  { id: "streak30", icon: "🏅", name: "Tháng kỷ luật", desc: "Chuỗi 30 ngày", test: (s) => s.streak >= 30 },
+  { id: "xp500", icon: "💪", name: "Chăm chỉ", desc: "Đạt 500 XP", test: (s) => s.xp >= 500 },
+  { id: "xp1500", icon: "🚀", name: "Không thể cản", desc: "Đạt 1500 XP", test: (s) => s.xp >= 1500 },
+  { id: "correct100", icon: "🎯", name: "Trăm phát trăm trúng", desc: "Trả lời đúng 100 câu", test: (s) => st(s, "correct") >= 100 },
+  { id: "review10", icon: "📅", name: "Ôn đều tay", desc: "Hoàn thành 10 lượt Ôn hôm nay", test: (s) => st(s, "reviews") >= 10 },
+  { id: "srs_master", icon: "🧠", name: "Nhớ lâu", desc: "Một mục lên hộp ôn tập cao nhất", test: (s) => Object.values(s.srs).some((r) => r.b >= 5) },
+  { id: "record10", icon: "🎙️", name: "Tai thính", desc: "Ghi âm so sánh 10 lần", test: (s) => st(s, "records") >= 10 },
+  { id: "speed20", icon: "⚡", name: "Phản xạ nhanh", desc: "Đạt 20 điểm ở chế độ Tốc độ", test: (s) => best(s, "speed") >= 20 },
+  { id: "survival15", icon: "❤️", name: "Lì đòn", desc: "Trụ qua 15 câu ở Sinh tồn", test: (s) => best(s, "survival") >= 15 },
+  { id: "boss_first", icon: "⚔️", name: "Diệt boss đầu tiên", desc: "Đánh bại một boss", test: (s) => Object.keys(s.boss).length >= 1 },
+  { id: "boss_all", icon: "👑", name: "Bá chủ", desc: "Đánh bại boss của cả 8 thế giới", test: (s) => REAL.every((w) => s.boss[w.id]) },
+  { id: "th_sniper", icon: "👅", name: "Xạ thủ TH", desc: "Kỹ năng Âm TH từ 80", test: (s) => (s.skill.th ?? 0) >= 80 },
+  { id: "final_hero", icon: "🔚", name: "Không nuốt âm", desc: "Kỹ năng Âm cuối từ 80", test: (s) => (s.skill.final ?? 0) >= 80 },
+  { id: "progress20", icon: "📈", name: "Tiến bộ rõ rệt", desc: "Một nhóm tăng 20 điểm so với lần đầu", test: (s) => s.diag && Object.keys(s.skill).some((c) => (progressSince(c)?.delta ?? 0) >= 20) },
+  { id: "all_worlds", icon: "🗺️", name: "Nhà thám hiểm", desc: "Hoàn thành cả 8 thế giới", test: () => REAL.every(complete) },
+  { id: "quests_all", icon: "🎁", name: "Ngày trọn vẹn", desc: "Xong cả 3 nhiệm vụ trong một ngày", test: (s) => st(s, "questDays") >= 1 },
+  { id: "twister", icon: "🌀", name: "Lưỡi dẻo", desc: "Đọc một câu nói nhịu (Boss) từ 90 điểm", test: (s) => best(s, "twister") >= 90 }
+];
+// Trả về danh sách huy hiệu vừa mở (và ghi vào save.badges)
+export function checkBadges(save, day) {
+  const fresh = [];
+  for (const b of BADGES) if (!save.badges[b.id] && b.test(save)) { save.badges[b.id] = day; fresh.push(b); }
+  return fresh;
+}

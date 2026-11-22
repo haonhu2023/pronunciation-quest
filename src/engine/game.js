@@ -24,11 +24,19 @@ export const store = { save: null };
 const S = () => store.save;
 
 export const rankOf = (xp) => [...RANKS].reverse().find((r) => xp >= r[0])[1];
+// Chuỗi ngày luyện. Lỡ đúng 1 ngày mà còn "đóng băng" thì giữ chuỗi (tiêu 1 đóng băng).
+// Cứ mỗi 7 ngày liên tiếp được thêm 1 đóng băng, giữ tối đa 2. Trả về "freeze" nếu vừa dùng đóng băng.
+export const FREEZE_MAX = 2;
 export function touchStreak(now = Date.now()) {
   const s = S(), t = dayStr(now);
-  if (s.last === t) return;
-  s.streak = s.last === dayStr(now - 864e5) ? s.streak + 1 : 1;
+  if (s.last === t) return null;
+  let used = null;
+  if (s.last === dayStr(now - 864e5)) s.streak += 1;
+  else if (s.last === dayStr(now - 2 * 864e5) && s.freeze > 0) { s.freeze -= 1; s.streak += 1; used = "freeze"; }
+  else s.streak = 1;
   s.last = t;
+  if (s.streak % 7 === 0) s.freeze = Math.min(FREEZE_MAX, (s.freeze || 0) + 1);
+  return used;
 }
 export function recordSkill(cat, score, now = Date.now()) {
   if (!CAT_NAME[cat]) return;
