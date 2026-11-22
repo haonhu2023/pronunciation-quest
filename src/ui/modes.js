@@ -8,6 +8,7 @@ import { speakVaried, synth } from "./audio.js";
 import { $, app, nav } from "./dom.js";
 import { RENDER, recordAnswer, setMode } from "./play.js";
 import { track, streak } from "./rewards.js";
+import { feedback, sfx, buzz, celebrate } from "./fx.js";
 
 const hook = (k, v) => { if (window.__pq) window.__pq[k] = v; }; // móc cho kiểm thử tự động
 
@@ -42,6 +43,7 @@ export function speedMode(onExit) {
       const ok = btn.dataset.w === target;
       total++;
       $("#opts").querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.w === target) x.classList.add("ok"); });
+      feedback(ok);
       if (ok) { right++; combo++; score += comboMult(combo); } else { combo = 0; btn.classList.add("bad"); }
       $("#sc").textContent = `${score} điểm`;
       $("#cb").textContent = `x${comboMult(combo)}`;
@@ -60,6 +62,7 @@ export function speedMode(onExit) {
     const prev = store.save.best.speed || 0, xp = score * 2;
     store.save.xp += xp; streak(); persist(store.save);
     track("speed", { score });
+    celebrate();
     app().innerHTML = `<div class="card" style="text-align:center"><h2>⚡ Hết giờ!</h2>
       <div class="score good">${score} điểm</div>
       <p>${right}/${total} câu đúng · ${score > prev ? "🏆 <b>Kỷ lục mới!</b>" : `Kỷ lục: ${prev} điểm`}</p>
@@ -130,6 +133,7 @@ export function bossBattle(w, onExit) {
       recordAnswer(item, score, performance.now() - shownAt);
       state = bossTurn(state, score);
       lastHit = bossHit(score);
+      sfx("hit"); buzz("hit");
       state.result ? finish(state.result === "win") : show();
     });
   };
@@ -138,6 +142,7 @@ export function bossBattle(w, onExit) {
     const first = won && !store.save.boss[w.id], xp = won ? (first ? 100 : 30) : 10;
     store.save.xp += xp; streak(); persist(store.save);
     track("boss", { w: w.id, won });
+    if (won) celebrate();
     app().innerHTML = `<div class="card" style="text-align:center"><div class="bossface ${won ? "dead" : ""}">${B.icon}</div>
       <h2>${won ? `🏆 Đã hạ ${B.name}!` : `${B.name} thắng lần này…`}</h2>
       <p>${won ? (first ? "Lần đầu đánh bại boss này!" : "Bạn lại thắng!") : "Đọc chậm, rõ từng âm rồi thử lại nhé. Xem mẹo phát âm ở màn thế giới."}</p>

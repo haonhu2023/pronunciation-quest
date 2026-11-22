@@ -6,6 +6,7 @@ import { interpret } from "../engine/azure-interpret.js";
 import { CAT_NAME, logErr, logPhonemes, store } from "../engine/game.js";
 import { review } from "../engine/srs.js";
 import { track } from "./rewards.js";
+import { feedback, moHTML, moLine } from "./fx.js";
 import { azure } from "./azure-client.js";
 import { speak, speakVaried, listen, synth, SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast } from "./dom.js";
@@ -66,6 +67,7 @@ export const RENDER = {
     setTimeout(() => speakVaried(target, { labelEl: card.querySelector("#vlab") }), 300);
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = btn.dataset.w === target;
+      feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.w === target) x.classList.add("ok"); });
       const fb = card.querySelector("#fb");
       fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? "✅ Chính xác!" : "❌ Đáp án: " + target}</div>
@@ -83,6 +85,7 @@ export const RENDER = {
     card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = btn.dataset.o === ans;
+      feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.o === ans) x.classList.add("ok"); });
       if (!ok && btn.dataset.o === "/ɪd/") logErr({ key: "-ed đọc thành /ɪd/" });
       const rule = kind === "ed" ? "/ɪd/ chỉ sau t, d · /t/ sau p, k, f, s, sh, ch · /d/ với các âm còn lại"
@@ -105,6 +108,7 @@ export const RENDER = {
     setTimeout(() => speakVaried(word, { labelEl: card.querySelector("#vlab") }), 300);
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = +btn.dataset.k === idx;
+      feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (+x.dataset.k === idx) x.classList.add("ok"); });
       if (!ok) logErr({ key: "Sai trọng âm" });
       const shown = parts.map((p, k) => (k === idx ? p.toUpperCase() : p)).join("·");
@@ -200,7 +204,8 @@ function speakItem(item, card, done, isSent) {
     best = Math.max(best, score);
     const cls = score >= 75 ? "good" : score >= 55 ? "mid" : "low";
     const last = score >= 75 || tries >= 2;
-    fb.innerHTML = `<div class="score ${cls}">${score}/100</div>${html}
+    feedback(score >= 75);
+    fb.innerHTML = `<div class="score ${cls}">${score}/100</div>${moHTML(moLine(score))}${html}
       <div class="row">${last ? "" : `<button class="ghost" id="rt">🔁 Thử lại</button>`}<button id="nx">${last ? "Tiếp tục →" : "Bỏ qua"}</button></div>`;
     if (!last) fb.querySelector("#rt").onclick = () => { fb.textContent = "Bấm micro và đọc lại"; };
     fb.querySelector("#nx").onclick = () => { release(); done(best); };

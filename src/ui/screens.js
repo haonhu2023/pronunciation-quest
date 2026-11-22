@@ -11,6 +11,8 @@ import { $, app, toast, header, nav } from "./dom.js";
 import { play } from "./play.js";
 import { track, streak } from "./rewards.js";
 import { speedMode, survivalMode, bossBattle } from "./modes.js";
+import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
+import { shareCard } from "./share.js";
 import { BOSSES } from "../engine/modes.js";
 import { ensureQuests } from "../engine/quests.js";
 import { dayProgress, setting, DEFAULT_SETTINGS } from "../engine/events.js";
@@ -41,7 +43,7 @@ export function home() {
   nav("home");
   const rec = recommended();
   const due = countDue(store.save);
-  app().innerHTML = (!store.save.diag ? `<div class="card hero"><h2>🩺 Bắt đầu bằng bài kiểm tra đầu vào</h2>
+  app().innerHTML = moHTML(moGreeting(), "greet") + (!store.save.diag ? `<div class="card hero"><h2>🩺 Bắt đầu bằng bài kiểm tra đầu vào</h2>
       <p>16 câu (khoảng 4 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở 8 nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.</p>
       <button id="go-diag">Kiểm tra ngay</button></div>`
     : `<div class="card hero"><b>🎯 Lộ trình của bạn:</b> ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : "đã hoàn thành mọi thế giới!"}
@@ -99,11 +101,12 @@ export function startStage(i, kind) {
     if (st > prev) store.save.prog[w.id][kind] = st;
     store.save.xp += gain; streak(); persist(store.save); header();
     track("stage", { stars: st, w: w.id });
+    if (st >= 1) celebrate();
     const msg = st === 3 ? "Xuất sắc! 🎉" : st === 2 ? "Rất tốt!" : st === 1 ? "Qua màn!" : "Chưa qua, luyện thêm nhé 💪";
     const nowDone = !wasDone && complete(w);
     app().innerHTML = `<div class="card" style="text-align:center"><h2>${msg}</h2>
       <div class="stars" style="font-size:44px">${starStr(st)}</div>
-      <div class="score ${st >= 2 ? "good" : st ? "mid" : "low"}">${sc}/100</div>
+      <div class="score ${st >= 2 ? "good" : st ? "mid" : "low"}">${sc}/100</div>${moHTML(moLine(sc))}
       <p class="sub">+${gain} XP · kỹ năng ${CAT_NAME[w.cat] || "tổng hợp"}: ${store.save.skill[w.cat] ?? "–"}%</p>
       ${nowDone ? `<p>🏁 Hoàn thành <b>${w.title}</b>! Thế giới tiếp theo đã mở.</p>` : ""}
       <div class="row"><button class="ghost" id="again">🔁 Chơi lại</button><button id="back">Về thế giới</button></div></div>`;
@@ -172,7 +175,8 @@ export function profile(fromDiag) {
     <div class="card"><h3>🏅 Huy hiệu <small class="sub">${Object.keys(store.save.badges).length}/${BADGES.length}</small></h3>
       <div class="badges">${BADGES.map((b) => { const got = store.save.badges[b.id];
         return `<div class="bdg ${got ? "got" : ""}" title="${esc(b.desc)}"><span>${got ? b.icon : "🔒"}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`; }).join("")}</div>
-      <p class="sub" style="margin-top:8px">Kỷ lục: ⚡ Tốc độ ${store.save.best.speed || 0} điểm · ❤️ Sinh tồn ${store.save.best.survival || 0} câu</p></div>
+      <p class="sub" style="margin-top:8px">Kỷ lục: ⚡ Tốc độ ${store.save.best.speed || 0} điểm · ❤️ Sinh tồn ${store.save.best.survival || 0} câu</p>
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="share">📤 Chia sẻ thành tích</button></div></div>
     <div class="card"><h3>🩺 Lỗi máy phát hiện nhiều nhất</h3>${errs.length ? errs.map(([k, n]) => `<div class="stage"><span>${esc(k)}</span><b>${n} lần</b></div>`).join("")
       : `<p class="sub">Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.</p>`}</div>
     <div class="card"><h3>🎯 Đề xuất</h3>${rec.length ? rec.map((id, k) => { const w = WORLDS.find((x) => x.id === id);
@@ -180,6 +184,7 @@ export function profile(fromDiag) {
       <div class="row"><button class="ghost" id="re">🔁 Kiểm tra lại</button><button id="map">Về bản đồ</button></div></div>`;
   app().querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => worldScreen(+b.dataset.w)));
   $("#re").onclick = startDiag; $("#map").onclick = home;
+  $("#share").onclick = async () => { const r = await shareCard(); if (r === "downloaded") toast("Đã lưu ảnh thành tích vào máy"); };
 }
 export function research() {
   nav("res");
@@ -209,7 +214,9 @@ export function settings(msg) {
   app().innerHTML = `<div class="card"><h2>⚙️ Cài đặt</h2>
     <b>🎯 Mục tiêu mỗi ngày</b>
     <div class="seg" id="goalseg">${[3, 5, 10, 15].map((m) => `<label><input type="radio" name="goal" value="${m}" ${m === goal ? "checked" : ""}> ${m} phút</label>`).join("")}</div>
-    <p class="sub">Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần.</p></div>
+    <p class="sub">Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần.</p>
+    <label class="chk"><input type="checkbox" id="sfx" ${setting(store.save, "sfx") ? "checked" : ""}> 🔊 Âm thanh hiệu ứng</label>
+    <label class="chk"><input type="checkbox" id="vib" ${setting(store.save, "vib") ? "checked" : ""}> 📳 Rung khi trả lời (điện thoại)</label></div>
     <div class="card"><h2>🎙️ Chấm điểm</h2>
     <p>Đang dùng: <b>${useAz() ? "Azure Pronunciation Assessment (chấm từng âm vị)" : SR ? "Nhận dạng giọng nói của trình duyệt" : "Tự đánh giá"}</b></p>
     <label class="chk"><input type="checkbox" id="on" ${c.on ? "checked" : ""}> Dùng Azure để chấm phát âm</label>
@@ -232,6 +239,7 @@ export function settings(msg) {
         <label class="btn ghost" for="imp">⬆️ Nhập sao lưu</label><input type="file" id="imp" accept="application/json,.json" hidden>
         <button class="ghost danger" id="wipe">🗑️ Xóa dữ liệu</button></div>
       <div class="heard" id="dst" style="text-align:left"></div></div>`;
+  for (const k of ["sfx", "vib"]) $(`#${k}`).onchange = (e) => { store.save.settings[k] = e.target.checked; persist(store.save); };
   app().querySelectorAll("input[name=goal]").forEach((r) => (r.onchange = () => {
     store.save.settings.goal = +r.value; persist(store.save); toast(`Mục tiêu mới: ${r.value} phút mỗi ngày`);
   }));

@@ -141,3 +141,8 @@ details.tbl summary{cursor:pointer;color:var(--pri);font-weight:600}
 .bosscard{border:1px solid var(--bad)}
 .bosscard.locked{opacity:.6}
 .toast{max-width:min(460px,calc(100% - 32px));width:max-content;border-radius:14px;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 6px 24px #0008;bottom:calc(16px + env(safe-area-inset-bottom))}
+.mo{display:flex;align-items:flex-start;gap:8px;margin:10px 0;text-align:left}
+.moface{font-size:30px;line-height:1;flex:0 0 auto}
+.mo .bubble{background:var(--card2);border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:14px;color:var(--text)}
+.mo.greet{margin:0 0 12px}
+.mo.greet .bubble{background:var(--card)}
