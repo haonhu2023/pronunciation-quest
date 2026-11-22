@@ -5,10 +5,11 @@ import { analyze } from "./engine/analyze.js";
 import { scoreSentence } from "./engine/scoring.js";
 import { azure } from "./ui/azure-client.js";
 import { synth } from "./ui/audio.js";
-import { $, toast } from "./ui/dom.js";
+import { $, toast, applyLook } from "./ui/dom.js";
 import { home, startDiag, profile, research, settings } from "./ui/screens.js";
 
 store.save = await loadSave();
+applyLook(store.save.settings);
 
 const routes = { home, diag: startDiag, prof: () => profile(), res: research, set: () => settings() };
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => routes[b.dataset.go]()));

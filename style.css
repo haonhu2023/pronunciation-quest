@@ -1,4 +1,13 @@
-:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--mut:#94a3b8;--pri:#38bdf8;--ok:#4ade80;--bad:#f87171;--gold:#fbbf24;color-scheme:dark}
+/* Màu: tối là mặc định; sáng theo hệ thống hoặc chọn trong Cài đặt (data-theme trên <html>) */
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--mut:#94a3b8;--pri:#38bdf8;--on-pri:#04202e;--ok:#4ade80;--bad:#f87171;--gold:#fbbf24;
+  --line:#cbd5e1;--teeth:#f1f5f9;--track:#334155;--ring:#0f172a;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f5f9;--card:#ffffff;--card2:#e2e8f0;--text:#0f172a;--mut:#475569;--pri:#0369a1;--on-pri:#ffffff;
+  --ok:#15803d;--bad:#dc2626;--gold:#d97706;--line:#334155;--teeth:#ffffff;--track:#cbd5e1;--ring:#ffffff;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f1f5f9;--card:#ffffff;--card2:#e2e8f0;--text:#0f172a;--mut:#475569;--pri:#0369a1;--on-pri:#ffffff;
+  --ok:#15803d;--bad:#dc2626;--gold:#d97706;--line:#334155;--teeth:#ffffff;--track:#cbd5e1;--ring:#ffffff;color-scheme:light}
+/* Cỡ chữ lớn: phóng to toàn bộ giao diện như zoom của trình duyệt */
+:root[data-text="large"] body{zoom:1.15}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--card);position:sticky;top:0;z-index:5}
@@ -16,7 +25,7 @@ h2{margin:8px 0 4px}
 .world .meta small{color:var(--mut)}
 .stars{letter-spacing:2px;color:var(--gold)}
 .stage{display:flex;justify-content:space-between;align-items:center;gap:10px}
-button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:#04202e;font-weight:700;cursor:pointer}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:var(--on-pri);font-weight:700;cursor:pointer}
 button:hover{filter:brightness(1.1)}
 button.ghost{background:var(--card2);color:var(--text)}
 button.ok{background:var(--ok)}

@@ -25,9 +25,9 @@ export function sparkline(points, label) {
   const last = points[points.length - 1];
   const dots = points.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="10" fill="transparent"><title>${fmtDay(p.d)}: ${p.v} điểm</title></circle>`).join("");
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(label)}: ${points.map((p) => p.v).join(", ")}">
-    <line x1="${PAD}" x2="${W - PAD}" y1="${y(points[0].v).toFixed(1)}" y2="${y(points[0].v).toFixed(1)}" stroke="${TRACK}" stroke-width="1"><title>Mốc đầu: ${points[0].v} điểm</title></line>
-    ${points.length > 1 ? `<path d="${line}" fill="none" stroke="${ACCENT}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
-    <circle cx="${x(points.length - 1).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="4" fill="${ACCENT}" stroke="#0f172a" stroke-width="2"/>
+    <line x1="${PAD}" x2="${W - PAD}" y1="${y(points[0].v).toFixed(1)}" y2="${y(points[0].v).toFixed(1)}" style="stroke:var(--track,${TRACK})" stroke-width="1"><title>Mốc đầu: ${points[0].v} điểm</title></line>
+    ${points.length > 1 ? `<path d="${line}" fill="none" style="stroke:var(--pri,${ACCENT})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+    <circle cx="${x(points.length - 1).toFixed(1)}" cy="${y(last.v).toFixed(1)}" r="4" style="fill:var(--pri,${ACCENT});stroke:var(--ring,#0f172a)" stroke-width="2"/>
     ${dots}
   </svg>`;
 }

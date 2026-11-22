@@ -7,7 +7,7 @@ import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, co
 import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
 import { SR, useAz, canSpeak } from "./audio.js";
-import { $, app, toast, header, nav } from "./dom.js";
+import { $, app, toast, header, nav, applyLook } from "./dom.js";
 import { play } from "./play.js";
 import { track, streak } from "./rewards.js";
 import { speedMode, survivalMode, bossBattle } from "./modes.js";
@@ -217,7 +217,10 @@ export function settings(msg) {
     <div class="seg" id="goalseg">${[3, 5, 10, 15].map((m) => `<label><input type="radio" name="goal" value="${m}" ${m === goal ? "checked" : ""}> ${m} phút</label>`).join("")}</div>
     <p class="sub">Luyện đều mỗi ngày một ít hiệu quả hơn luyện dồn một lần.</p>
     <label class="chk"><input type="checkbox" id="sfx" ${setting(store.save, "sfx") ? "checked" : ""}> 🔊 Âm thanh hiệu ứng</label>
-    <label class="chk"><input type="checkbox" id="vib" ${setting(store.save, "vib") ? "checked" : ""}> 📳 Rung khi trả lời (điện thoại)</label></div>
+    <label class="chk"><input type="checkbox" id="vib" ${setting(store.save, "vib") ? "checked" : ""}> 📳 Rung khi trả lời (điện thoại)</label>
+    <b>🎨 Giao diện</b>
+    <div class="seg">${[["auto", "Theo máy"], ["light", "☀️ Sáng"], ["dark", "🌙 Tối"]].map(([v, t]) => `<label><input type="radio" name="theme" value="${v}" ${(store.save.settings.theme || "auto") === v ? "checked" : ""}> ${t}</label>`).join("")}</div>
+    <div class="seg">${[["normal", "Chữ thường"], ["large", "🔎 Chữ lớn"]].map(([v, t]) => `<label><input type="radio" name="text" value="${v}" ${(store.save.settings.text || "normal") === v ? "checked" : ""}> ${t}</label>`).join("")}</div></div>
     <div class="card"><h2>🎙️ Chấm điểm</h2>
     <p>Đang dùng: <b>${useAz() ? "Azure Pronunciation Assessment (chấm từng âm vị)" : SR ? "Nhận dạng giọng nói của trình duyệt" : "Tự đánh giá"}</b></p>
     <label class="chk"><input type="checkbox" id="on" ${c.on ? "checked" : ""}> Dùng Azure để chấm phát âm</label>
@@ -248,6 +251,9 @@ export function settings(msg) {
       <li><b>Giọng đọc khi chấm bằng Azure:</b> gửi tới Azure Speech để chấm rồi trả kết quả về; game không lưu bản ghi.</li>
       <li><b>Ghi âm để so sánh</b> chỉ nằm trong bộ nhớ của trang, không gửi đi đâu, và bị xóa khi sang câu khác.</li>
       <li>Bấm <b>🗑️ Xóa dữ liệu</b> ở trên để xóa toàn bộ tiến độ trên máy.</li></ul></div>`;
+  for (const k of ["theme", "text"]) app().querySelectorAll(`input[name=${k}]`).forEach((r) => (r.onchange = () => {
+    store.save.settings[k] = r.value; persist(store.save); applyLook(store.save.settings);
+  }));
   for (const k of ["sfx", "vib"]) $(`#${k}`).onchange = (e) => { store.save.settings[k] = e.target.checked; persist(store.save); };
   app().querySelectorAll("input[name=goal]").forEach((r) => (r.onchange = () => {
     store.save.settings.goal = +r.value; persist(store.save); toast(`Mục tiêu mới: ${r.value} phút mỗi ngày`);

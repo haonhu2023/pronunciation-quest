@@ -102,19 +102,19 @@ export function mouthSVG(sym, { color = "#f472b6", size = 150, label = "" } = {}
     : `<path d="M22 119 h30" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="3 3"><title>không rung</title></path>`;
   return `<svg class="mouth" viewBox="0 0 200 160" width="${size}" height="${size * 0.8}" role="img" aria-label="Khẩu hình ${ph.name}">
   <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#38bdf8"/></marker></defs>
-  <style>.mt{font:10px system-ui,sans-serif;fill:#94a3b8}.ln{fill:none;stroke:#cbd5e1;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <style>.mt{font:10px system-ui,sans-serif;fill:var(--mut,#94a3b8)}.ln{fill:none;stroke:var(--line,#cbd5e1);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}</style>
   <path class="ln" d="M60 20 Q120 14 160 30 L178 46 Q182 52 172 54 L160 56"/>
   <path class="ln" d="M84 50 Q120 44 170 48" stroke-dasharray="3 4" opacity=".5"/>
   <path class="ln" d="${velum} M78 68 Q112 46 140 56 Q147 59 149 63"/>
-  <path d="M148 62 h8 l-1 16 h-5 z" fill="#f1f5f9"/>
-  <path d="M146 ${96 + d} h8 l-1 -12 h-5 z" fill="#f1f5f9"/>
+  <path d="M148 62 h8 l-1 16 h-5 z" style="fill:var(--teeth,#f1f5f9);stroke:var(--line,#cbd5e1);stroke-width:.6"/>
+  <path d="M146 ${96 + d} h8 l-1 -12 h-5 z" style="fill:var(--teeth,#f1f5f9);stroke:var(--line,#cbd5e1);stroke-width:.6"/>
   <path d="${upper}" fill="#e11d48" fill-opacity=".55" stroke="#fda4af" stroke-width="1.5"/>
   <path d="${lower}" fill="#e11d48" fill-opacity=".55" stroke="#fda4af" stroke-width="1.5"/>
   <path class="ln" d="M152 ${(ph.lips === "labiodental" ? 98 : ly + 20) + 0} Q140 ${126 + d} 112 ${134 + d * 0.5} Q90 138 80 150"/>
   <path class="ln" d="M64 82 Q56 104 58 150"/>
   <path d="${tongue}" fill="${color}" fill-opacity=".85" stroke="${color}" stroke-width="1.5"/>
   ${contact}${lipContact}${air}${voice}
-  ${label ? `<text x="100" y="12" text-anchor="middle" style="font:700 12px system-ui;fill:#f1f5f9">${label}</text>` : ""}
+  ${label ? `<text x="100" y="12" text-anchor="middle" style="font:700 12px system-ui;fill:var(--text,#f1f5f9)">${label}</text>` : ""}
 </svg>`;
 }
 

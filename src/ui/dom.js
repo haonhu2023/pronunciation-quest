@@ -17,3 +17,12 @@ export function nav(active) {
   header();
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === active));
 }
+
+// Áp giao diện theo cài đặt: theme "auto" | "light" | "dark", cỡ chữ "normal" | "large"
+export function applyLook(settings = {}) {
+  const root = document.documentElement, theme = settings.theme || "auto";
+  if (theme === "auto") delete root.dataset.theme; else root.dataset.theme = theme;
+  if (settings.text === "large") root.dataset.text = "large"; else delete root.dataset.text;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = getComputedStyle(root).getPropertyValue("--card").trim() || "#1e293b";
+}
