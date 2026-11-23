@@ -70,7 +70,8 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
   - 🌍 **Người học quốc tế**: xếp theo *Lingua Franca Core* (Jenkins 2000) và tải chức năng (Munro & Derwing 2006). Phụ âm cuối, cụm phụ âm, nguyên âm dài – ngắn, L–R và trọng âm được ưu tiên; TH xuống thấp nhất vì hiếm khi làm người nghe quốc tế hiểu sai. Phần "Vì sao cần luyện" nêu lỗi điển hình của người nói tiếng Trung, Nhật, Hàn, Tây Ban Nha, Ả Rập…
 - Ở tiếng Anh, câu luyện không hiện nghĩa tiếng Việt. Câu "Tai nạn phát âm" hiện nghĩa bằng tiếng Anh, kèm emoji.
 - **Thêm ngôn ngữ mới:** tạo `src/i18n/<mã>.js` (khóa là câu tiếng Việt trong code), thêm vào `LANGS` trong `src/i18n/index.js`, rồi chạy `node tools/i18n-keys.mjs <mã>` để biết còn thiếu câu nào. Unit test `tests/unit/i18n.test.js` kiểm tra không thiếu câu nào, các chỗ `{n}` và thẻ HTML được giữ nguyên.
-- Trang hướng dẫn có hai bản: `guide.html` (tiếng Việt) và `guide-en.html` (tiếng Anh), trỏ sang nhau. Trang thí điểm cho giáo viên (`pilot.html`) hiện vẫn chỉ có tiếng Việt.
+- Trang hướng dẫn có hai bản: `guide.html` (tiếng Việt) và `guide-en.html` (tiếng Anh), trỏ sang nhau.
+- **Công cụ thí điểm cho giáo viên** (v3.10) đã có cả tiếng Anh: thẻ "Tham gia thí điểm", bài đọc 10 câu và trang tổng hợp `pilot.html`. Tên file xuất theo ngôn ngữ (`pq-report-…json` / `pq-reading-…zip`). Cột CSV giữ nguyên tên không dấu để phân tích ổn định.
 
 **Dễ dùng cho mọi người**
 - Giao diện **sáng/tối** (theo máy hoặc tự chọn), **chữ lớn**, tôn trọng "giảm chuyển động" của hệ thống.

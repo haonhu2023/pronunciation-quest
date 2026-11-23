@@ -403,7 +403,7 @@ export function settings(msg) {
         <label class="btn ghost" for="imp">⬆️ ${t("Nhập sao lưu")}</label><input type="file" id="imp" accept="application/json,.json" hidden>
         <button class="ghost danger" id="wipe">🗑️ ${t("Xóa dữ liệu")}</button></div>
       <div class="heard" id="dst" style="text-align:left"></div></div>
-    ${LANG === "vi" ? pilotCardHTML() : ""}
+    ${pilotCardHTML()}
     <div class="card privacy"><h3>🔒 ${t("Quyền riêng tư")}</h3><ul class="src">
       <li>${t("<b>Tiến độ</b> (điểm, lịch ôn, huy hiệu) chỉ lưu trên thiết bị này. Không có tài khoản, không gửi lên máy chủ nào.")}</li>
       <li>${t("<b>Giọng đọc khi chấm bằng trình duyệt:</b> Chrome/Edge gửi âm thanh tới dịch vụ nhận dạng của Google/Microsoft để chuyển thành chữ, theo chính sách của trình duyệt.")}</li>

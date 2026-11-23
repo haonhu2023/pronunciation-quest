@@ -1,6 +1,7 @@
 // Thí điểm: nhật ký theo ngày, báo cáo ẩn danh (không tên, không âm thanh), bài đọc 10 câu cố định.
 import { WORLDS } from "../data/worlds.js";
 import { dayStr } from "./util.js";
+import { t } from "../i18n/index.js";
 
 export const REPORT_KIND = "pq-pilot-report", AUDIO_KIND = "pq-pilot-audio", REPORT_V = 1;
 export const DAYLOG_MAX = 120;
@@ -30,10 +31,10 @@ export function buildReport(save, version, now = new Date()) {
 }
 export function parseReport(text) {
   let o;
-  try { o = JSON.parse(text); } catch (e) { throw new Error("Không phải JSON"); }
-  if (!o || o.kind !== REPORT_KIND) throw new Error("Không phải báo cáo thí điểm của Pronunciation Quest");
-  if (!validCode(o.code)) throw new Error("Mã người tham gia không hợp lệ");
-  for (const k of ["hist", "daylog"]) if (!Array.isArray(o[k])) throw new Error(`Báo cáo thiếu ${k}`);
+  try { o = JSON.parse(text); } catch (e) { throw new Error(t("Không phải JSON")); }
+  if (!o || o.kind !== REPORT_KIND) throw new Error(t("Không phải báo cáo thí điểm của Pronunciation Quest"));
+  if (!validCode(o.code)) throw new Error(t("Mã người tham gia không hợp lệ"));
+  for (const k of ["hist", "daylog"]) if (!Array.isArray(o[k])) throw new Error(t("Báo cáo thiếu {k}", { k }));
   return o;
 }
 

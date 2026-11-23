@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith(".js") ? [p] : []; });
-const SKIP = ["src/i18n/", "src/pilot/", "src/ui/pilot-ui.js"]; // trang thí điểm chỉ dùng tiếng Việt
+const SKIP = ["src/i18n/"];
 
 export async function collectKeys(lang = "en") {
   const i18n = await import(pathToFileURL(join(ROOT, "src/i18n/index.js")));

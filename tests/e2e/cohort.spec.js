@@ -47,3 +47,35 @@ test("pilot.html: tổng hợp báo cáo, biểu đồ trước/sau, chấm đ�
   await expect(page.locator(".rate input:checked")).toHaveCount(10);
   expect(errors).toEqual([]);
 });
+
+test.describe("tiếng Anh", () => {
+  test.use({ locale: "en-US" });
+  test("pilot.html và thẻ thí điểm bằng tiếng Anh, không sót chữ tiếng Việt (trừ câu đọc trong dữ liệu)", async ({ page }) => {
+    const errors = []; page.on("pageerror", (e) => errors.push(e.message));
+    const VI = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
+    await page.goto("/pilot.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toHaveText("🧪 Pilot dashboard");
+    await expect(page.locator('header a')).toHaveAttribute("href", "guide-en.html#pilot");
+    await page.locator("#files").setInputFiles([...REPORTS.slice(0, 3), ZIP]);
+    await expect(page.locator("#loadmsg")).toContainText("3 reports and 1 readings loaded");
+    await expect(page.locator("#cohort h2")).toContainText("Overview · 3 people");
+    await expect(page.locator("#cohort")).toContainText("Dropped final sound");
+    await expect(page.locator("#rating h2")).toContainText("Rate intelligibility");
+    const text = await page.evaluate(() => document.body.innerText.split("\n").filter((l) => !/Câu số/.test(l)).join("\n"));
+    expect(text).not.toMatch(VI);
+    expect(errors).toEqual([]);
+    // Thẻ thí điểm trong Cài đặt của game
+    await page.goto("/");
+    await page.locator("#ob-skip").click();
+    await page.locator('nav button[data-go="set"]').click();
+    await expect(page.locator("#pilot h3")).toHaveText("🧪 Join a pilot study");
+    await page.locator("#pcode").fill("EN-01");
+    await page.locator("#pconsent").check();
+    await page.locator("#pjoin").click();
+    await expect(page.locator("#pilot h3")).toContainText("Pilot · code EN-01");
+    const dl = page.waitForEvent("download");
+    await page.locator("#pexp").click();
+    expect((await dl).suggestedFilename()).toMatch(/^pq-report-EN-01-\d{4}-\d\d-\d\d\.json$/);
+  });
+});

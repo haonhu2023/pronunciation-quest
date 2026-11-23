@@ -19,7 +19,7 @@ try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings
 <main class="guide">
   <h2>📖 Guide</h2>
   <p class="sub">An English pronunciation game. Levels are ordered by how much each error affects whether listeners understand you, based on the <i>Lingua Franca Core</i> and functional load research. Pick your first-language profile in ⚙️ Settings. <a href="guide.html" lang="vi" hreflang="vi">🌐 Hướng dẫn tiếng Việt</a></p>
-  <nav class="toc" aria-label="Contents"><a href="#learners">Learners</a> · <a href="#teachers">Teachers</a> · <a href="#privacy">Privacy</a></nav>
+  <nav class="toc" aria-label="Contents"><a href="#learners">Learners</a> · <a href="#teachers">Teachers</a> · <a href="#pilot">Pilot study</a> · <a href="#privacy">Privacy</a></nav>
 
   <section class="card" id="learners">
     <h3>🎒 For learners: 10 minutes a day</h3>
@@ -42,8 +42,29 @@ try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings
       <li><b>Assigning work:</b> assign by world (e.g. "this week: Final sounds + V–W–B–P–F") and ask for at least 2 stars per stage. Students can send a <b>📤 Share achievements</b> image as proof.</li>
       <li><b>Per-sound scoring with Azure</b> (optional): needs an Azure Speech resource. See "Azure Pronunciation Assessment" in the README to run the token server; the game caps daily usage to control cost.</li>
       <li><b>Data stays on the student's device.</b> To switch devices, use ⚙️ Settings → Export / Import backup.</li>
-      <li>The classroom pilot tools (anonymous reports, <code>pilot.html</code>) are currently available in Vietnamese only.</li>
     </ul>
+  </section>
+
+  <section class="card" id="pilot">
+    <h3>🧪 Running a pilot study (measure real impact)</h3>
+    <ol>
+      <li><b>Prepare:</b> give each student a <b>participant code</b> (e.g. <code>L10A-07</code>, no names).</li>
+      <li><b>Start:</b> students open ⚙️ Settings → <b>🧪 Join a pilot study</b>, enter the code, agree, then take the placement test.</li>
+      <li><b>For 4 weeks:</b> students practise about 10 minutes a day and retake the test after 14 and 28 days.</li>
+      <li><b>Collect data:</b> students tap <b>Export pilot report</b> (an anonymous JSON file) and send it to you. With their consent they can also record the <b>10-sentence reading</b> (a .zip with audio).</li>
+      <li><b>Analyse:</b> open <a href="pilot.html">pilot.html</a> and drop the files in. It runs entirely on your device. You'll see:
+        <ul>
+          <li>retention on day 7 and day 28;</li>
+          <li>minutes practised per day;</li>
+          <li>before/after scores by error group;</li>
+          <li>how well the machine score agrees with listeners' intelligibility ratings.</li>
+        </ul>
+      </li>
+    </ol>
+    <p class="sub">Suggested success criteria:
+      <br>• +10 points or more in the 2 weakest groups;
+      <br>• ≥ 40% of students still practising on day 7;
+      <br>• machine false alarms below 15% compared with listeners.</p>
   </section>
 
   <section class="card" id="privacy">
@@ -51,7 +72,8 @@ try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings
     <ul>
       <li>No account. Progress is stored only on the device.</li>
       <li>With browser scoring, Chrome/Edge send audio to Google's/Microsoft's recognition service. With Azure scoring, audio is sent to Azure Speech. The game keeps no recordings.</li>
-      <li>Comparison recordings stay in the page's memory only.</li>
+      <li>Comparison recordings stay in the page's memory only. Pilot readings only leave the device when the student downloads and sends the file.</li>
+      <li>Pilot reports contain only the participant code and practice data: no names, no audio.</li>
     </ul>
   </section>
   <p class="sub" style="text-align:center"><a href="./">← Back to the game</a></p>

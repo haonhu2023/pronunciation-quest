@@ -1,4 +1,5 @@
 // ZIP tối giản kiểu "store" (không nén): đủ để đóng gói vài file ghi âm + manifest, không cần thư viện.
+import { t } from "../i18n/index.js";
 // Âm thanh webm/mp4 đã nén sẵn nên không nén thêm cũng không tốn dung lượng đáng kể.
 const TABLE = (() => {
   const t = new Uint32Array(256);
@@ -46,19 +47,19 @@ export function readZip(bytes) {
   const b = toBytes(bytes), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   let e = b.length - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error("Không phải file ZIP hợp lệ");
+  if (e < 0) throw new Error(t("Không phải file ZIP hợp lệ"));
   const count = v.getUint16(e + 10, true);
   let p = v.getUint32(e + 16, true);
   const out = [];
   for (let i = 0; i < count; i++) {
-    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("ZIP hỏng");
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error(t("ZIP hỏng"));
     const method = v.getUint16(p + 10, true), crc = v.getUint32(p + 16, true), size = v.getUint32(p + 20, true);
     const nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
     const name = dec.decode(b.subarray(p + 46, p + 46 + nlen));
-    if (method !== 0) throw new Error(`File "${name}" bị nén, chỉ hỗ trợ ZIP do game tạo ra`);
+    if (method !== 0) throw new Error(t("File “{n}” bị nén, chỉ hỗ trợ ZIP do game tạo ra", { n: name }));
     const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
     const data = b.slice(start, start + size);
-    if (crc32(data) !== crc) throw new Error(`File "${name}" bị hỏng (CRC sai)`);
+    if (crc32(data) !== crc) throw new Error(t("File “{n}” bị hỏng (CRC sai)", { n: name }));
     out.push({ name, data });
     p += 46 + nlen + xlen + clen;
   }
