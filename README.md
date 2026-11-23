@@ -44,6 +44,11 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
 
+**🎯 Nói cho máy phân biệt · 📈 Tuần này · 🩺 Luyện đúng lỗi của tôi (v3.8)**
+- **🎯 Nói cho máy phân biệt** (loại câu mới `pairsay`): người học đọc liền hai từ của một cặp ("ship … sheep"), máy phải nghe ra đúng từng từ. Nếu nghe A thành B, nửa đó 0 điểm, máy gọi tên lỗi, có khẩu hình và bong bóng 🚑. Mỗi màn "Đọc từ" có 2 câu loại này, Luyện 5 phút có 1 câu. Huy hiệu mới 🎯 *Miệng phân minh*.
+- **📈 Tuần này của bạn**: số ngày và phút luyện, số câu, tỉ lệ đúng, nhóm tiến bộ nhất, tai nạn và huy hiệu mới, có so sánh ▲/▼ với tuần trước. Mo nhận xét theo tính cách, kèm ảnh chia sẻ. Thẻ hiện trên bản đồ từ thứ Hai đến thứ Tư, và xem được bất cứ lúc nào trong Hồ sơ.
+- **🩺 Luyện đúng lỗi của tôi**: lấy 2 lỗi máy ghi nhiều nhất và ghép 8 câu (nghe, nói cặp, đọc từ) từ đúng thế giới đó, ưu tiên các cặp chứa đúng âm bị lỗi. App gợi ý trên bản đồ khi một lỗi đã gặp từ 3 lần.
+
 **🦷 Thế giới V – W – B – P – F (v3.7)**
 - Thế giới thứ 9, nằm trước TH. Gồm 27 cặp từ (very/berry, vest/west, fan/pan, pig/big, coffee/copy…), 24 từ, 10 câu, 4 câu "Tai nạn phát âm" mới (very → berry 🫐, vote → boat ⛵, coffee → copy 📠, bear → pear 🍐), 1 câu líu lưỡi và boss 🐝 **Ong Vò Ve**.
 - Máy nhận ra thêm các lỗi W → V, V → F, F → P, P → F, P → B, B → P, kèm hình khẩu hình so sánh. Bước so "khung phụ âm" mới giúp bắt lỗi cả khi máy ghi chính tả khác (vote → "boat", coffee → "copy").
