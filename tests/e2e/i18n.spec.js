@@ -131,6 +131,23 @@ test.describe("máy tiếng Anh: các màn còn lại", () => {
   });
 });
 
+// Dữ liệu mẫu đã xong thế giới Âm cuối, nên ưu tiên #1 của hồ sơ Trung Quốc là nhóm kế tiếp (đuôi -s/-ed)
+for (const [locale, l1, top, text] of [["ja-JP", "east", "L – R – N", "ㄹ"], ["zh-CN", "zh", "-s and -ed endings", "Mandarin"], ["es-ES", "es", "Long and short vowels", "Espain"]]) {
+  test.describe(`máy ${locale}`, () => {
+    test.use({ locale });
+    test(`tự chọn hồ sơ ${l1}: lộ trình ưu tiên #1 và phần Research đúng tiếng mẹ đẻ`, async ({ page }) => {
+      await page.addInitScript(seed, { skill: {} });
+      await page.goto("/");
+      await expect(page.locator(".world", { hasText: "Priority #1" })).toContainText(top);
+      await page.locator('nav button[data-go="set"]').click();
+      await expect(page.locator(`input[name=l1][value="${l1}"]`)).toBeChecked();
+      await page.locator('nav button[data-go="res"]').click();
+      await expect(page.locator("#app")).toContainText(text);
+      expect(await leftovers(page)).toEqual([]);
+    });
+  });
+}
+
 test("đổi sang English trong Cài đặt: tải lại, giao diện tiếng Anh, hồ sơ tự chuyển sang quốc tế", async ({ page }) => {
   await page.addInitScript(seed);
   await page.goto("/");

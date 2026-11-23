@@ -20,7 +20,7 @@ import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
 import { shareCard, shareTwister, shareWeek } from "./share.js";
 import { pilotCardHTML, bindPilot } from "./pilot-ui.js";
-import { t, LANG, LANGS, L1, gloss } from "../i18n/index.js";
+import { t, LANG, LANGS, L1, gloss, l1FromNav } from "../i18n/index.js";
 import { PROFILES } from "../data/profiles.js";
 import { questText } from "../engine/quests.js";
 import { errName } from "../engine/analyze.js";
@@ -413,7 +413,7 @@ export function settings(msg) {
   // Đổi ngôn ngữ / hồ sơ: lưu rồi tải lại trang (mọi chữ được dịch một lần khi tải)
   for (const k of ["lang", "l1"]) app().querySelectorAll(`input[name=${k}]`).forEach((r) => (r.onchange = async () => {
     store.save.settings[k] = r.value;
-    if (k === "lang" && !store.save.settings.l1Chosen) store.save.settings.l1 = r.value === "vi" ? "vi" : "intl";
+    if (k === "lang" && !store.save.settings.l1Chosen) store.save.settings.l1 = r.value === "vi" ? "vi" : ((g) => (g === "vi" ? "intl" : g))(l1FromNav(navigator.language));
     if (k === "l1") store.save.settings.l1Chosen = true;
     persist(store.save); await flush(); location.reload();
   }));

@@ -1,6 +1,8 @@
 // Hồ sơ theo tiếng mẹ đẻ: mỗi nhóm người học có lỗi phát âm và thứ tự ưu tiên riêng.
 //  - vi:   người Việt (nghiên cứu về người học Việt Nam, xem tools/lists.mjs)
 //  - intl: người học quốc tế – theo Lingua Franca Core (Jenkins 2000) và tải chức năng (Munro & Derwing 2006)
+//  - east / zh / es: người nói tiếng Nhật–Hàn, Trung, Tây Ban Nha–Bồ Đào Nha – lỗi điển hình theo Swan & Smith (2001)
+//    "Learner English"; các nhóm không ghi bằng chứng riêng dùng phần giải thích của hồ sơ quốc tế.
 // Thế giới giữ nguyên nội dung luyện; hồ sơ đổi mức ưu tiên, cấp độ hiển thị và phần "Vì sao cần luyện".
 import { WORLDS, PRIORITY as VI_PRIORITY } from "./worlds.js";
 import { L1, t } from "../i18n/index.js";
@@ -25,6 +27,42 @@ export const PROFILES = {
     }
   }
 };
+PROFILES.east = {
+  name: "Người nói tiếng Nhật / Hàn",
+  priority: { lrn: 1, cluster: 0.95, vb: 0.9, final: 0.85, vowel: 0.8, stress: 0.8, ending: 0.75, sh: 0.7, th: 0.4 },
+  evidence: {
+    lrn: "Tiếng Nhật chỉ có một âm lỏng (giữa l và r), tiếng Hàn dùng chung một chữ ㄹ cho cả hai, nên light/right, glass/grass, collect/correct rất dễ lẫn. Đây là lỗi được nghiên cứu nhiều nhất ở người học Nhật – Hàn, và L–R có tải chức năng rất cao.",
+    cluster: "Tiếng Nhật, Hàn gần như không có cụm phụ âm, nên người học hay chèn nguyên âm: strike → 'sutoraiku', street → 'seuteuriteu'. Lingua Franca Core yêu cầu giữ nguyên cụm phụ âm đầu từ.",
+    vb: "Tiếng Nhật, Hàn không có /v/ và /f/ như tiếng Anh: very → 'beri', coffee → 'copy' (tiếng Hàn), food → 'hood' (tiếng Nhật). /p/ – /f/ và /b/ – /v/ là các cặp làm người nghe hiểu nhầm.",
+    final: "Âm tiết tiếng Nhật thường kết thúc bằng nguyên âm, nên người học thêm nguyên âm sau phụ âm cuối (bed → 'beddo'); tiếng Hàn thì không bật hơi phụ âm cuối. Cả hai làm mất ranh giới từ."
+  }
+};
+PROFILES.zh = {
+  name: "Người nói tiếng Trung",
+  priority: { final: 1, ending: 0.9, cluster: 0.85, vowel: 0.85, lrn: 0.8, stress: 0.8, vb: 0.75, sh: 0.6, th: 0.45 },
+  evidence: {
+    final: "Tiếng Phổ thông chỉ có -n và -ng ở cuối âm tiết, nên các phụ âm cuối khác (/t d k s z l v/) hay bị bỏ hoặc nuốt: bike → 'buy', seat → 'see'. Đây là lỗi ảnh hưởng nhiều nhất tới độ dễ hiểu của người học Trung Quốc.",
+    ending: "Tiếng Trung không biến đổi hình thái từ, nên đuôi -s và -ed hay bị bỏ hoặc đọc thêm nguyên âm (walked → 'walk-ed'). Bỏ đuôi làm mất nghĩa số nhiều, quá khứ.",
+    vowel: "Tiếng Trung không phân biệt nguyên âm dài – ngắn, nên ship/sheep, full/fool và /æ/ – /e/ (bad/bed) hay bị gộp.",
+    lrn: "Ở nhiều vùng phía Nam Trung Quốc, /n/ và /l/ được dùng lẫn (night → 'light'); /r/ tiếng Anh cũng khác hẳn âm r tiếng Trung."
+  }
+};
+PROFILES.es = {
+  name: "Người nói tiếng Tây Ban Nha / Bồ Đào Nha",
+  priority: { vowel: 1, cluster: 0.95, vb: 0.9, sh: 0.85, stress: 0.8, ending: 0.8, final: 0.7, lrn: 0.5, th: 0.4 },
+  evidence: {
+    vowel: "Tiếng Tây Ban Nha chỉ có 5 nguyên âm, không phân biệt dài – ngắn, nên ship/sheep, full/fool, cat/cut rất dễ lẫn. Đây là lỗi gây hiểu nhầm nhiều nhất ở người học nói tiếng Tây Ban Nha.",
+    cluster: "Tiếng Tây Ban Nha không có từ bắt đầu bằng s + phụ âm, nên người học thêm 'e' phía trước: Spain → 'Espain', school → 'eschool'. Cụm phụ âm cuối (texts, months) cũng hay bị rút gọn.",
+    vb: "Trong tiếng Tây Ban Nha, chữ b và v đọc giống nhau, nên very → 'berry', vote → 'boat' là lỗi rất điển hình.",
+    sh: "Tiếng Tây Ban Nha không có /ʃ/ và /z/: she → 'see' hoặc 'chee', zoo → 'soo'. Người nói tiếng Bồ Đào Nha thì dễ hơn với /ʃ/ nhưng hay lẫn /tʃ/ – /ʃ/."
+  }
+};
+// Cấp độ hiển thị theo thứ hạng ưu tiên (hồ sơ không ghi cấp riêng): 2 nhóm đầu Cấp 1, 2 nhóm tiếp Cấp 2, 3 nhóm tiếp Cấp 3, còn lại Cấp 4
+for (const p of Object.values(PROFILES)) if (p !== PROFILES.vi && !p.level) {
+  p.level = { mix: 5 };
+  Object.entries(p.priority).sort((a, b) => b[1] - a[1]).forEach(([c], i) => (p.level[c] = i < 2 ? 1 : i < 4 ? 2 : i < 7 ? 3 : 4));
+  p.evidence = { ...PROFILES.intl.evidence, ...p.evidence };
+}
 export const PROFILE = PROFILES[L1] || PROFILES.vi;
 export const PRIORITY = PROFILE.priority;
 

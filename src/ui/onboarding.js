@@ -3,7 +3,7 @@
 import { store } from "../engine/game.js";
 import { persist } from "../engine/storage.js";
 import { PERSONAS, DEFAULT_PERSONA } from "../data/humor.js";
-import { t, tx, L1, LANG, LANGS } from "../i18n/index.js";
+import { t, tx, L1, LANG, LANGS, l1FromNav } from "../i18n/index.js";
 
 export const STEPS = tx([
   { title: "Chào bạn, mình là Vẹt Mo! 🦜", body: L1 === "vi" ? "Pronunciation Quest giúp người Việt sửa đúng những lỗi phát âm hay gặp nhất: nuốt âm cuối, đuôi -s/-ed, TH, L–R–N… Mỗi ngày chỉ cần 5–10 phút. Chọn kiểu Mo bạn muốn nói chuyện cùng:"
@@ -37,7 +37,7 @@ export function renderOnboarding(el, onDiag, onDone, k = 0, onTry = null) {
   el.querySelectorAll("input[name=obmo]").forEach((r) => (r.onchange = () => { store.save.settings.mo = r.value; persist(store.save); }));
   el.querySelectorAll("input[name=oblang]").forEach((r) => (r.onchange = () => {
     const s = store.save.settings; s.lang = r.value;
-    if (!s.l1Chosen) s.l1 = r.value === "vi" ? "vi" : "intl";
+    if (!s.l1Chosen) s.l1 = r.value === "vi" ? "vi" : ((g) => (g === "vi" ? "intl" : g))(l1FromNav(navigator.language));
     persist(store.save); setTimeout(() => location.reload(), 150);
   }));
   const tr = el.querySelector("#ob-try");

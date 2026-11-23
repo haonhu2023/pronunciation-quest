@@ -5,7 +5,16 @@ import EN from "./en.js";
 export const LANGS = { vi: "Tiếng Việt", en: "English" };
 const DICTS = { en: EN };
 // Hồ sơ tiếng mẹ đẻ: vi = người Việt (bộ lỗi riêng), intl = người học quốc tế (Lingua Franca Core)
-export const L1S = ["vi", "intl"];
+export const L1S = ["vi", "intl", "east", "zh", "es"];
+// Hồ sơ gợi ý theo ngôn ngữ của máy: ja/ko → Nhật–Hàn, zh → Trung, es/pt → Tây Ban Nha–Bồ Đào Nha
+export function l1FromNav(nav = "") {
+  if (/^vi\b/i.test(nav)) return "vi";
+  if (/^(ja|ko)\b/i.test(nav)) return "east";
+  if (/^zh\b/i.test(nav)) return "zh";
+  if (/^(es|pt)\b/i.test(nav)) return "es";
+  return "intl";
+}
+const navLang = () => (typeof navigator !== "undefined" && ((navigator.languages && navigator.languages[0]) || navigator.language)) || "";
 
 function readSettings() {
   try { return (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings || {}; } catch { return {}; }
@@ -22,7 +31,9 @@ export let LANG = detectLang();
 export function detectL1() {
   if (typeof document === "undefined") return LANG === "vi" ? "vi" : "intl";
   const st = readSettings();
-  return L1S.includes(st.l1) ? st.l1 : LANG === "vi" ? "vi" : "intl";
+  if (L1S.includes(st.l1)) return st.l1;
+  const g = l1FromNav(navLang());
+  return LANG === "vi" ? "vi" : g === "vi" ? "intl" : g;
 }
 export let L1 = detectL1();
 // Chỉ dùng cho kiểm thử
