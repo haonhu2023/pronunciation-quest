@@ -1,7 +1,7 @@
 // Trình chơi chung và cách hiển thị từng loại câu hỏi.
 import { esc, shuffle } from "../engine/util.js";
 import { analyze } from "../engine/analyze.js";
-import { scoreWord, scoreSentence } from "../engine/scoring.js";
+import { scoreWord, scoreSentence, scorePair } from "../engine/scoring.js";
 import { interpret } from "../engine/azure-interpret.js";
 import { CAT_NAME, logErr, logPhonemes, store } from "../engine/game.js";
 import { review } from "../engine/srs.js";
@@ -158,6 +158,54 @@ export const RENDER = {
     }));
   },
   word(item, card, done) { speakItem(item, card, done, false); },
+  // 🎯 Nói cho máy phân biệt: đọc liền cả hai từ của một cặp, máy phải nghe ra đúng từng từ
+  pairsay(item, card, done) {
+    const [a, b, ia, ib] = item.d;
+    let tries = 0, best = 0;
+    card.innerHTML = `<div class="sub" style="text-align:center">🎯 ${t("Nói cho máy phân biệt: đọc lần lượt cả hai từ")}</div>
+      <div class="bigword pairw"><span>${esc(a)}</span> <span class="vs" aria-hidden="true"></span> <span>${esc(b)}</span></div>
+      <div class="ipa">${esc(ia)} · ${esc(ib)}</div>
+      <div class="row"><button class="ghost" id="pl">🔊 ${t("Nghe mẫu")}</button><button class="ghost" id="sl">🐢 ${t("Nghe chậm")}</button></div>
+      <div class="row">${canSpeak() && SR ? `<button class="mic" id="mic" aria-label="${t("Bấm để đọc (phím Space)")}">🎙️</button>` : selfRow()}</div>
+      <div class="heard" id="fb" aria-live="polite">${SR ? t("Bấm micro rồi đọc: “{a} … {b}”", { a: esc(a), b: esc(b) }) : t("Ghi âm, nghe lại so với mẫu rồi tự đánh giá")}</div>
+      <div class="shadow" id="shadow" ${SR ? "hidden" : ""}></div>`;
+    const fb = card.querySelector("#fb"), shadow = card.querySelector("#shadow");
+    const text = `${a}, ${b}`;
+    shadowUI(shadow, text, true);
+    bindMouth(fb);
+    card.querySelector("#pl").onclick = () => speak(text, 0.8);
+    card.querySelector("#sl").onclick = () => speak(text, 0.5);
+    setTimeout(() => speak(text, 0.8), 300);
+    const result = (score, html, errKey) => {
+      best = Math.max(best, score);
+      const last = score >= 75 || tries >= 2;
+      feedback(score >= 75);
+      fb.innerHTML = `<div class="score ${score >= 75 ? "good" : score >= 55 ? "mid" : "low"}">${score}/100</div>${moHTML(moLine(score, { errKey }))}${html}
+        <div class="row">${last ? "" : `<button class="ghost" id="rt">🔁 ${t("Thử lại")}</button>`}<button id="nx">${last ? t("Tiếp tục →") : t("Bỏ qua")}</button></div>`;
+      if (!last) fb.querySelector("#rt").onclick = () => { fb.textContent = t("Bấm micro và đọc lại"); };
+      fb.querySelector("#nx").onclick = () => { release(); done(best); };
+      shadow.hidden = false;
+    };
+    card.querySelectorAll("[data-self]").forEach((x) => (x.onclick = () => { tries = 2; result(+x.dataset.self, ""); }));
+    const mic = card.querySelector("#mic");
+    if (!mic) return;
+    mic.onclick = async () => {
+      if (mic.classList.contains("rec")) return;
+      synth && synth.cancel();
+      mic.classList.add("rec"); fb.textContent = t("Đang nghe...");
+      const r = await listen();
+      mic.classList.remove("rec");
+      if (r.error === "not-allowed" || r.error === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">${t("Hãy cho phép micro cho trang này rồi thử lại.")}</span>`; return; }
+      if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
+      tries++;
+      const s = scorePair(a, b, r.alts);
+      logErr(s.err);
+      const half = (w, h) => `<span class="${h.score >= 75 ? "w-ok" : "w-bad"}">${esc(w)} → “${esc(h.heard || "…")}”</span>`;
+      result(s.score, `<div class="pairres">${half(a, s.A)}<br>${half(b, s.B)}</div>
+        ${s.swap ? `<div class="diag">${t("Máy nghe hai từ thành một: người nghe sẽ không biết bạn muốn nói từ nào.")}</div>` : ""}
+        ${s.err ? errHtml(s.err, s.err.word === a ? ia : ib) : ""}${accidentBubble([s.A.heard || ""], a) || accidentBubble([s.B.heard || ""], b)}`, s.err && s.err.key);
+    };
+  },
   sent(item, card, done) { speakItem(item, card, done, true); }
 };
 const scCls = (v) => (v >= 80 ? "good" : v >= 60 ? "mid" : "low");

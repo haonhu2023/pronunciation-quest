@@ -112,8 +112,17 @@ export function stageItems(w, kind, max = maxTier(w.cat === "mix" ? 100 : S() &&
   const it = (type) => (d) => ({ type, d, cat: w.cat, w: w.id });
   const src = { listen: w.pairs, sort: w.sorts, stress: w.stress, words: w.words, sent: w.sentences }[kind];
   const type = { listen: "listen", sort: "sort", stress: "stress", words: "word", sent: "sent" }[kind];
-  return pickByTier(src, STAGE_SIZE[kind], max).map(it(type));
+  const out = pickByTier(src, STAGE_SIZE[kind], max).map(it(type));
+  // Màn "Đọc từ": 2 câu là "nói cho máy phân biệt" một cặp từ (nếu thế giới có cặp từ)
+  if (kind === "words" && w.pairs && w.cat !== "mix") {
+    const pairs = pickByTier(w.pairs, PAIRSAY_IN_WORDS, max).map(it("pairsay"));
+    out.splice(1, PAIRSAY_IN_WORDS, ...[pairs[0]].filter(Boolean));
+    out.splice(4, 0, ...pairs.slice(1));
+    return out.slice(0, STAGE_SIZE.words);
+  }
+  return out;
 }
+export const PAIRSAY_IN_WORDS = 2;
 export function diagItems(canSpeak) {
   const out = [];
   for (const w of REAL) {

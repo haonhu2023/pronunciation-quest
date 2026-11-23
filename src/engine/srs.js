@@ -7,7 +7,7 @@ export const INTERVALS = [1, 3, 7, 14, 30];
 export const PASS = 75;
 
 export function itemKey(item) {
-  const id = item.type === "listen" ? `${item.d[0]}|${item.d[1]}` : item.type === "accident" ? item.d.id : item.d[0];
+  const id = item.type === "listen" || item.type === "pairsay" ? `${item.d[0]}|${item.d[1]}` : item.type === "accident" ? item.d.id : item.d[0];
   return `${item.type}:${item.w}:${id}`;
 }
 
@@ -25,7 +25,7 @@ function buildIndex() {
   index = new Map();
   const add = (w, type, d) => { const it = { type, d, cat: w.cat, w: w.id }; index.set(itemKey(it), it); };
   for (const w of WORLDS) {
-    (w.pairs || []).forEach((d) => add(w, "listen", d));
+    (w.pairs || []).forEach((d) => { add(w, "listen", d); add(w, "pairsay", d); });
     (w.sorts || []).forEach((d) => add(w, "sort", d));
     (w.stress || []).forEach((d) => add(w, "stress", d));
     (w.words || []).forEach((d) => add(w, "word", d));

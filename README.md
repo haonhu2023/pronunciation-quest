@@ -33,7 +33,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **Chuỗi ngày** có đóng băng: cứ 7 ngày liên tiếp được 1 lượt (giữ tối đa 2), lỡ 1 ngày không mất chuỗi.
 - **⚡ Tốc độ**: 60 giây nghe-chọn, combo nhân điểm tới ×4. **❤️ Sinh tồn**: 3 mạng, khó dần mỗi 5 câu.
 - **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
-- **24 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+- **25 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
 
 **Cuốn hút & hài hước (v3.5)**
 - **▶️ Luyện 5 phút**: một nút to trên bản đồ, ghép 8 câu gồm thẻ đến hạn, câu thuộc điểm yếu và 1 "tai nạn phát âm". Xong phiên có lời mời "⚡ Thêm 60 giây Tốc độ?".
@@ -150,12 +150,13 @@ src/engine/              logic thuần (test được bằng Node)
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc
   voices.js              chọn giọng vùng, tốc độ (nghe nhiều giọng)
   events.js              một cửa cho mọi hành động: thống kê, kỷ lục, thời gian, nhiệm vụ, huy hiệu
-  quests.js, achievements.js   nhiệm vụ hằng ngày, 24 huy hiệu
+  quests.js, achievements.js   nhiệm vụ hằng ngày, 25 huy hiệu
   modes.js               luật Tốc độ, Sinh tồn, Boss
   scorer.js              chọn bộ chấm (trình duyệt / Azure / tự đánh giá), hạn mức
   pilot.js, cohort.js    nhật ký/báo cáo thí điểm, tổng hợp nhóm và độ khớp máy–người nghe
   zip.js                 ghi/đọc ZIP (store + CRC32) cho bài đọc thí điểm
-  session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO
+  session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO, luyện đúng lỗi của tôi
+  report.js              báo cáo tuần (📈 Tuần này)
   ics.js                 tạo tệp lịch nhắc luyện (.ics lặp hằng ngày)
 src/data/humor.js        câu thoại Vẹt Mo (Hiền / Cà khịa) theo điểm và theo họ lỗi
 src/data/profiles.js     hồ sơ tiếng mẹ đẻ (vi / quốc tế): mức ưu tiên, cấp độ, bằng chứng

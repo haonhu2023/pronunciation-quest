@@ -38,3 +38,27 @@ export function scoreSentence(target, alts) {
   return { ...best, words: tw, errs };
 }
 export const toStars = (avg) => (avg >= 90 ? 3 : avg >= 75 ? 2 : avg >= 55 ? 1 : 0);
+
+// 🎯 Nói cho máy phân biệt: người học đọc liền "A B" (ví dụ "ship sheep"). Mỗi nửa được chấm như một từ;
+// nếu máy nghe A thành đúng B (hoặc ngược lại) thì nửa đó 0 điểm, vì người nghe sẽ hiểu sai.
+const toks = (s) => norm(s).split(" ").filter(Boolean);
+export function scorePair(a, b, alts) {
+  let best = null;
+  for (const alt of alts.length ? alts : [""]) {
+    const w = toks(alt);
+    const ha = w[0] || "", hb = w.length >= 2 ? w[w.length - 1] : "";
+    const half = (target, other, heard) => {
+      if (!heard) return { score: 0, heard };
+      if (norm(heard) === norm(other) && norm(other) !== norm(target)) return { score: 0, heard, swapped: true };
+      return { ...scoreWord(target, [heard]), heard };
+    };
+    const A = half(a, b, ha), B = half(b, a, hb);
+    const score = Math.round((A.score + B.score) / 2);
+    if (!best || score > best.score) best = { score, A, B, heard: alt };
+  }
+  const bad = best.A.score < 75 ? [a, best.A] : best.B.score < 75 ? [b, best.B] : null;
+  best.err = bad && bad[1].heard ? analyze(bad[0], bad[1].heard) : null;
+  if (best.err) best.err = { ...best.err, word: bad[0] };
+  best.swap = !!(best.A.swapped || best.B.swapped);
+  return best;
+}

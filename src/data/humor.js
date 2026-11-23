@@ -80,3 +80,17 @@ export const FREEZE_LINES = tx({
   hien: "🧊 Mo dùng 1 lượt đóng băng để giữ chuỗi ngày cho bạn!",
   khia: "🧊 Hôm qua bạn trốn học, Mo đã lén dùng đóng băng che giấu tội lỗi 🤫"
 });
+// Nhận xét tuần (📈 Tuần này của bạn): theo số ngày luyện trong tuần
+export const WEEK_LINES = tx({
+  hien: {
+    great: "Tuần này bạn luyện đều lắm! Mo tự hào về bạn 🌟",
+    good: "Tuần ổn đó! Thêm một hai ngày nữa là tuyệt vời.",
+    low: "Tuần này hơi bận nhỉ? Mỗi ngày 5 phút thôi là đủ, tuần sau mình cùng cố nhé!"
+  },
+  khia: {
+    great: "Luyện cả tuần không nghỉ? Mo nghi bạn bị app thôi miên rồi 😵‍💫🏆",
+    good: "Tuần này ổn áp đó, nhưng mấy ngày còn lại bạn đi đâu? Mo đã đứng chờ ở cửa 🚪🦜",
+    low: "Tuần này Mo gặp bạn ít hơn gặp shipper 📦 Tuần sau gặp nhau nhiều hơn nhé!"
+  }
+});
+export const weekMood = (days) => (days >= 5 ? "great" : days >= 3 ? "good" : "low");

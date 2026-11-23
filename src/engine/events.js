@@ -28,6 +28,7 @@ export function emit(save, type, data = {}, now = Date.now()) {
     inc("answers");
     if (data.score >= 75) inc("correct");
     if (data.w === "boss" && data.type === "sent") best("twister", data.score);
+    if (data.type === "pairsay" && data.score >= 80) inc("pairs");
   }
   if (type === "stage" && data.stars >= 1) inc("stages");
   if (type === "review") inc("reviews");

@@ -9,14 +9,16 @@ import { azure } from "./azure-client.js";
 import { SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
 import { play, RENDER, setMode } from "./play.js";
-import { buildSession, twisterOfWeek, warmupItems } from "../engine/session.js";
+import { buildSession, twisterOfWeek, warmupItems, errDrill, topErrors, DRILL_MIN } from "../engine/session.js";
+import { weekReport, showWeekCard, lastWeekEnd } from "../engine/report.js";
+import { WEEK_LINES, weekMood } from "../data/humor.js";
 import { makeIcs } from "../engine/ics.js";
 import { ACCIDENTS } from "../data/worlds.js";
 import { PERSONAS } from "../data/humor.js";
 import { track, streak } from "./rewards.js";
 import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
-import { shareCard, shareTwister } from "./share.js";
+import { shareCard, shareTwister, shareWeek } from "./share.js";
 import { pilotCardHTML, bindPilot } from "./pilot-ui.js";
 import { t, LANG, LANGS, L1, gloss } from "../i18n/index.js";
 import { PROFILES } from "../data/profiles.js";
@@ -52,6 +54,31 @@ function twisterCard() {
     <div class="sent" style="font-size:19px">${esc(item.d[0])}</div>
     <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-twist">${best ? t("🔁 Phá kỷ lục") : t("😏 Dám thử không?")}</button></div></div>`;
 }
+// 📈 Báo cáo tuần: dùng cho thẻ đầu tuần trên bản đồ và nút trong Hồ sơ
+function weekHTML(r, title) {
+  const fmt = (d) => { const [, m, dd] = d.split("-"); return `${+dd}/${+m}`; };
+  const cmp = (a, b) => (b == null || a === b ? "" : a > b ? `<span class="dl up"> ▲${a - b}</span>` : `<span class="dl down"> ▼${b - a}</span>`);
+  const mo = WEEK_LINES[setting(store.save, "mo")] || WEEK_LINES.hien;
+  return `<div class="card week"><div class="trow"><b>📈 ${title}</b><span class="sub">${fmt(r.from)} – ${fmt(r.to)}</span></div>
+    <div class="wgrid"><div><b>${r.days}/7${cmp(r.days, r.prev.days)}</b><small>${t("ngày luyện")}</small></div>
+      <div><b>${r.mins}′${cmp(r.mins, r.prev.mins)}</b><small>${t("phút luyện")}</small></div>
+      <div><b>${r.answers}</b><small>${t("câu đã làm")}${r.acc != null ? ` · ${t("{n}% đúng", { n: r.acc })}` : ""}</small></div>
+      <div><b>${r.accidents} 🚑 · ${r.badges} 🏅</b><small>${t("tai nạn · huy hiệu mới")}</small></div></div>
+    ${r.best ? `<p>🚀 ${t("Tiến bộ nhất: <b>{c}</b> +{n} điểm (nay {to})", { c: CAT_NAME[r.best.cat] || r.best.cat, n: r.best.delta, to: r.best.to })}</p>` : ""}
+    ${moHTML(mo[weekMood(r.days)])}
+    <div class="row" style="justify-content:flex-start"><button class="ghost" id="wshare">📤 ${t("Chia sẻ tuần này")}</button></div></div>`;
+}
+function bindWeek(r) {
+  const b = $("#wshare");
+  if (b) b.onclick = async () => { const x = await shareWeek(r); if (x === "downloaded") toast(t("Đã lưu ảnh tuần này vào máy")); };
+}
+// 🩺 Gợi ý luyện đúng lỗi hay mắc (khi một lỗi đã gặp từ DRILL_MIN lần)
+function drillCard() {
+  const top = topErrors(store.save, 1)[0];
+  if (!top || top.count < DRILL_MIN) return "";
+  return `<div class="card drill"><div>🩺 ${t("Mo thấy bạn hay mắc lỗi <b>{e}</b> ({n} lần).", { e: esc(errName(top.key)), n: top.count })}</div>
+    <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-drill">🎯 ${t("Luyện đúng lỗi của tôi")}</button></div></div>`;
+}
 function modesCard() {
   const b = store.save.best;
   return `<div class="card modes"><b>🎮 ${t("Chế độ chơi nhanh")}</b>
@@ -69,7 +96,8 @@ export function home() {
     : `<div class="card hero main"><button class="big" id="go-quick">▶️ ${t("Luyện 5 phút")}</button>
       <p class="sub" style="margin:8px 0 0;text-align:center">${t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: due })}</b> · ` : ""}${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
       <p class="sub" style="margin:8px 0 0">🎯 ${t("Lộ trình")}: ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : t("đã hoàn thành mọi thế giới!")}</p>
-      <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: due })}` : ""}</button><button class="ghost small" id="go-prof">${t("Xem hồ sơ")}</button></div></div>` + todayCard() + twisterCard() + modesCard()) +
+      <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: due })}` : ""}</button><button class="ghost small" id="go-prof">${t("Xem hồ sơ")}</button></div></div>` +
+      (showWeekCard(store.save) ? weekHTML(weekReport(store.save, lastWeekEnd()), t("Tuần trước của bạn")) : "") + drillCard() + todayCard() + twisterCard() + modesCard()) +
     (daysSinceDiag() >= RETEST_DAYS ? `<div class="card retest">🩺 ${t("Đã {n} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.", { n: daysSinceDiag() })}
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">${t("Kiểm tra lại (5 phút)")}</button></div></div>` : "") +
     `<h2>${t("Bản đồ cấp độ")}</h2><p class="sub">${t("Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem “Cơ sở”). Thế giới được đề xuất sẽ mở khóa sớm.")}</p>` +
@@ -87,7 +115,8 @@ export function home() {
     (canSpeak() ? "" : `<div class="warn">${t("Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.")}</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   g("#go-diag", startDiag);
-  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
+  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-drill", startDrill); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
+  if ($("#wshare")) bindWeek(weekReport(store.save, lastWeekEnd()));
   app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
   app().querySelectorAll(".world.locked").forEach((el) => (el.onclick = () => toast(WORLDS[+el.dataset.i].cat === "mix" ? t("Hoàn thành 5 thế giới để mở Boss") : t("Hoàn thành thế giới trước để mở khóa"))));
 }
@@ -204,6 +233,30 @@ export function startTwister() {
     $("#again").onclick = startTwister; $("#back").onclick = home;
   });
 }
+// 🩺 Luyện đúng lỗi của tôi: 8 câu từ thế giới của 2 lỗi máy ghi nhiều nhất
+export function startDrill() {
+  const items = errDrill(store.save);
+  if (!items.length) { toast(t("Chưa có lỗi nào được ghi. Luyện đọc vài câu trước nhé!")); return; }
+  play({ items, mode: "drill", onExit: home, onFinish: (scores) => {
+    const by = scoresByCat(items, scores);
+    for (const c in by) recordSkill(c, avg(by[c]));
+    const a = avg(scores), gain = 15 + Math.round(a / 4);
+    store.save.xp += gain; streak(); persist(store.save); header();
+    if (a >= 75) celebrate();
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>🎯 ${t("Xong bài luyện lỗi!")}</h2>
+      <div class="score ${a >= 75 ? "good" : a >= 55 ? "mid" : "low"}">${a}/100</div>${moHTML(moLine(a))}
+      <p class="sub">+${gain} XP · ${t("{n} câu · câu sai sẽ quay lại ngày mai", { n: items.length })}</p>
+      <div class="row"><button class="ghost" id="again">🔁 ${t("Luyện thêm")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
+    $("#again").onclick = startDrill; $("#back").onclick = home;
+  } });
+}
+export function weekScreen() {
+  nav("prof");
+  const r = weekReport(store.save);
+  app().innerHTML = `<button class="back" id="bk">← ${t("Hồ sơ")}</button>` + weekHTML(r, t("7 ngày qua của bạn"));
+  $("#bk").onclick = () => profile();
+  bindWeek(r);
+}
 // Ôn hôm nay: thẻ đến hạn trước (tối đa 10); ít hơn 5 thẻ thì bù bằng câu của 2 nhóm yếu nhất
 export function startReview() {
   const items = dueItems(store.save);
@@ -250,19 +303,21 @@ export function profile(fromDiag) {
       <div class="badges">${BADGES.map((b) => { const got = store.save.badges[b.id];
         return `<div class="bdg ${got ? "got" : ""}" title="${esc(b.desc)}"><span>${got ? b.icon : "🔒"}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`; }).join("")}</div>
       <p class="sub" style="margin-top:8px">${t("Kỷ lục: ⚡ Tốc độ {a} điểm · ❤️ Sinh tồn {b} câu", { a: store.save.best.speed || 0, b: store.save.best.survival || 0 })}</p>
-      <div class="row" style="justify-content:flex-start"><button class="ghost" id="share">📤 ${t("Chia sẻ thành tích")}</button></div></div>
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="share">📤 ${t("Chia sẻ thành tích")}</button><button class="ghost" id="week">📈 ${t("Tuần này")}</button></div></div>
     <div class="card"><h3>📒 ${t("Sổ tai nạn")} <small class="sub">${Object.keys(store.save.accidents).length}/${ACCIDENTS.length}</small></h3>
       <p class="sub">${t("Mỗi lần gặp một “tai nạn phát âm” (trong Luyện 5 phút hoặc khi đọc), thẻ sẽ được mở ở đây.")}</p>
       <div class="accbook">${ACCIDENTS.map((a) => store.save.accidents[a.id]
         ? `<div class="accpage got" title="${esc(a.say)} → ${esc(a.wrong)}"><span>${a.emoji}</span><b>${esc(a.pair[0])} → ${esc(a.pair[1])}</b><small>${esc(t(a.badVi))}</small></div>`
         : `<div class="accpage"><span>❔</span><b>???</b><small>${esc(CAT_NAME[a.cat])}</small></div>`).join("")}</div></div>
     <div class="card"><h3>🩺 ${t("Lỗi máy phát hiện nhiều nhất")}</h3>${errs.length ? errs.map(([k, n]) => `<div class="stage"><span>${esc(errName(k))}</span><b>${t("{n} lần", { n })}</b></div>`).join("")
-      : `<p class="sub">${t("Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.")}</p>`}</div>
+      : `<p class="sub">${t("Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.")}</p>`}
+      ${errs.length ? `<div class="row" style="justify-content:flex-start"><button class="ghost" id="go-drill">🎯 ${t("Luyện đúng lỗi của tôi")}</button></div>` : ""}</div>
     <div class="card"><h3>🎯 ${t("Đề xuất")}</h3>${rec.length ? rec.map((id, k) => { const w = WORLDS.find((x) => x.id === id);
       return `<div class="stage"><span>${k + 1}. ${w.icon} <b>${w.title}</b> <small class="sub">${w.level}</small></span><button data-w="${WORLDS.indexOf(w)}">${t("Luyện")}</button></div>`; }).join("") : `<p>${t("Bạn đã hoàn thành tất cả. Hãy thử Boss!")}</p>`}
       <div class="row"><button class="ghost" id="re">🔁 ${t("Kiểm tra lại")}</button><button id="map">${t("Về bản đồ")}</button></div></div>`;
   app().querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => worldScreen(+b.dataset.w)));
-  $("#re").onclick = startDiag; $("#map").onclick = home;
+  $("#re").onclick = startDiag; $("#map").onclick = home; $("#week").onclick = weekScreen;
+  if ($("#go-drill")) $("#go-drill").onclick = startDrill;
   $("#share").onclick = async () => { const r = await shareCard(); if (r === "downloaded") toast(t("Đã lưu ảnh thành tích vào máy")); };
 }
 const SRC_VI = [

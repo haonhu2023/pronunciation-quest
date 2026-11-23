@@ -106,3 +106,33 @@ async function shareCanvas(c, name, msg) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   return "downloaded";
 }
+
+// Thẻ "Tuần này của mình": 1080×1080
+export function drawWeekCard(canvas, r) {
+  const W = 1080, H = 1080;
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext("2d");
+  if (!g.roundRect) g.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#0f172a"); bg.addColorStop(1, "#14532d");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const put = (s, x, y, size, color = "#f1f5f9", weight = 700, align = "center") => {
+    g.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    g.fillStyle = color; g.textAlign = align; g.fillText(s, x, y);
+  };
+  put(t("📈 TUẦN NÀY CỦA MÌNH"), W / 2, 140, 52, "#fbbf24");
+  const tiles = [[`${r.days}/7`, t("ngày luyện")], [`${r.mins}′`, t("phút luyện")], [`${r.answers}`, t("câu đã làm")], [r.acc == null ? "–" : `${r.acc}%`, t("trả lời đúng")]];
+  tiles.forEach(([v, label], i) => {
+    const x = 90 + (i % 2) * 460, y = 220 + Math.floor(i / 2) * 260;
+    g.fillStyle = "#0b1222"; g.beginPath(); g.roundRect(x, y, 440, 230, 28); g.fill();
+    put(v, x + 220, y + 130, 96); put(label, x + 220, y + 190, 34, "#94a3b8", 400);
+  });
+  if (r.best) put(`🚀 ${CAT_NAME[r.best.cat] || r.best.cat} +${r.best.delta}`, W / 2, 850, 52, "#4ade80");
+  put(`🔥 ${r.streak} · 🚑 ${r.accidents} · 🏅 ${r.badges}`, W / 2, 930, 44);
+  put(t("🎤 Pronunciation Quest · 🦜 Mo đang chờ bạn"), W / 2, H - 50, 32, "#94a3b8", 400);
+}
+export async function shareWeek(r) {
+  const c = document.createElement("canvas");
+  drawWeekCard(c, r);
+  return shareCanvas(c, t("tuan-nay-cua-minh.png"), t("Tuần này mình luyện phát âm {d}/7 ngày, {m} phút! 💪", { d: r.days, m: r.mins }));
+}
