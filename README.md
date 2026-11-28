@@ -44,6 +44,12 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
 
+**🩺 Luyện đúng lỗi của tôi thông minh hơn (v3.11)**
+- Bài luyện giờ nhắm đúng lỗi **GẦN NHẤT** bạn mắc phải, không chỉ lỗi nhiều lần nhất từ trước đến giờ - vừa mắc một lỗi mới hôm nay là bài luyện kế tiếp đổi mục tiêu ngay, không cần đợi nó thành lỗi lớn nhất trong lịch sử.
+- Mục "đọc từ" trong bài luyện giờ cũng ưu tiên đúng âm bị lỗi (trước đây chỉ mục "nói cặp từ" làm vậy).
+- Vẹt Mo nhắc đích danh từ bạn vừa đọc sai (ví dụ "“think”: thè nhẹ đầu lưỡi ra giữa hai răng nhé."), kèm "(hôm nay đã N lần)" nếu lặp lại trong ngày - chỉ trong bài luyện này, mọi chỗ khác Mo vẫn nói như cũ.
+- Hoàn toàn offline, không thêm máy chủ hay phụ thuộc mạng nào.
+
 **🗺️ Hồ sơ theo tiếng mẹ đẻ cho nhiều nước (v3.9)**
 - Có 5 hồ sơ: 🇻🇳 Người Việt · 🌍 Quốc tế · 🇯🇵🇰🇷 Nhật/Hàn · 🇨🇳 Trung Quốc · 🇪🇸🇧🇷 Tây Ban Nha/Bồ Đào Nha. App tự chọn theo ngôn ngữ của máy (ja/ko, zh, es/pt), đổi được trong Cài đặt.
 - Mỗi hồ sơ có thứ tự ưu tiên riêng, dựa theo Swan & Smith (2001) *Learner English* và Lingua Franca Core:
