@@ -1,9 +1,9 @@
 // Phản hồi cảm giác: âm thanh (tổng hợp bằng WebAudio, không cần file → chạy offline), rung, và Vẹt Mo.
-import { store } from "../engine/game.js";
+import { store, errCountToday } from "../engine/game.js";
 import { setting } from "../engine/events.js";
 import { onReward } from "./rewards.js";
-import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, GREETINGS, FREEZE_LINES, familyOf, greetStreak } from "../data/humor.js";
-import { t } from "../i18n/index.js";
+import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, DRILL_LINES, GREETINGS, FREEZE_LINES, familyOf, greetStreak } from "../data/humor.js";
+import { t, fmt } from "../i18n/index.js";
 
 let ctx = null;
 const ac = () => {
@@ -55,9 +55,17 @@ function pickLine(arr) {
   lastLine = pool[Math.floor(Math.random() * pool.length)];
   return lastLine;
 }
-// Lời Mo sau mỗi lần trả lời: có lỗi cụ thể (và điểm chưa tốt) thì nói theo lỗi, ngược lại nói theo điểm
-export function moLine(score, { errKey } = {}) {
+// Lời Mo sau mỗi lần trả lời: có lỗi cụ thể (và điểm chưa tốt) thì nói theo lỗi, ngược lại nói theo
+// điểm. Trong bài "🩺 Luyện đúng lỗi của tôi" (mode === "drill"), nếu biết từ vừa đọc thì nhắc đích
+// danh từ đó (+ "(hôm nay đã N lần)" nếu đã gặp lại trong ngày) thay vì câu chung theo họ lỗi -
+// mọi lời gọi khác không truyền mode/word nên hành vi y hệt trước giờ.
+export function moLine(score, { errKey, word, mode } = {}) {
   const p = persona(), fam = errKey ? familyOf(errKey) : null;
+  if (mode === "drill" && word && fam && score < 75 && DRILL_LINES[p][fam]) {
+    const base = fmt(pickLine(DRILL_LINES[p][fam]), { word });
+    const n = store.save ? errCountToday(store.save, errKey) : 0;
+    return n >= 2 ? `${base} ${fmt(t("(hôm nay đã {n} lần)"), { n })}` : base;
+  }
   if (fam && score < 75 && ERROR_LINES[p][fam]) return pickLine(ERROR_LINES[p][fam]);
   const L = SCORE_LINES[p];
   return pickLine(score >= 90 ? L.great : score >= 75 ? L.good : score >= 55 ? L.mid : L.low);

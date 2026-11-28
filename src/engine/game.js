@@ -81,7 +81,19 @@ export function daysSinceDiag(now = Date.now()) {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y, m - 1, d)) / 864e5);
 }
 export const RETEST_DAYS = 14;
-export function logErr(e) { if (e) S().errs[e.key] = (S().errs[e.key] || 0) + 1; }
+export const ERR_LOG_MAX = 200; // đủ để xếp hạng "lỗi gần nhất" (topErrors), không cần giữ mãi mãi
+export function logErr(e, now = Date.now()) {
+  if (!e) return;
+  const s = S();
+  s.errs[e.key] = (s.errs[e.key] || 0) + 1;
+  s.errLog.push({ key: e.key, ts: now, word: e.word || null });
+  if (s.errLog.length > ERR_LOG_MAX) s.errLog.splice(0, s.errLog.length - ERR_LOG_MAX);
+}
+// Số lần đúng key đó xảy ra trong đúng ngày hôm nay (để Mo nhắc "(hôm nay đã N lần)")
+export function errCountToday(save, key, now = Date.now()) {
+  const d = dayStr(now);
+  return (save.errLog || []).filter((e) => e.key === key && dayStr(e.ts) === d).length;
+}
 export function logPhonemes(stats) {
   for (const [p, v] of stats) { const o = (S().ph[p] = S().ph[p] || { n: 0, sum: 0 }); o.n++; o.sum += v; }
 }

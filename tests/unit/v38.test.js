@@ -2,13 +2,14 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { scorePair } from "../../src/engine/scoring.js";
-import { store, WORLDS, stageItems } from "../../src/engine/game.js";
+import { store, WORLDS, stageItems, logErr, errCountToday, ERR_LOG_MAX } from "../../src/engine/game.js";
 import { defaultSave } from "../../src/engine/storage.js";
 import { buildSession, errDrill, topErrors, DRILL_SIZE } from "../../src/engine/session.js";
 import { weekReport, showWeekCard, lastWeekEnd } from "../../src/engine/report.js";
 import { itemKey, lookup } from "../../src/engine/srs.js";
 import { emit } from "../../src/engine/events.js";
 import { WEEK_LINES, weekMood } from "../../src/data/humor.js";
+import { moLine } from "../../src/ui/fx.js";
 
 beforeEach(() => { store.save = defaultSave(); });
 const at = (d) => new Date(d + "T12:00:00").getTime();
@@ -87,4 +88,49 @@ test("errDrill: lỗi nhiều nhất → đúng thế giới, 8 câu không lặ
   // Lỗi trọng âm (không có cặp từ) vẫn ra câu
   store.save.errs = { "Sai trọng âm": 3 };
   assert.ok(errDrill(store.save).every((i) => i.cat === "stress") && errDrill(store.save).length >= 4);
+});
+
+test("topErrors: lỗi gần nhất (theo errLog) thắng lỗi nhiều lần nhất trong lịch sử", () => {
+  store.save.errs = { "V → B": 20, "TH → T": 1 };
+  store.save.errLog = [
+    { key: "V → B", ts: at("2026-01-01"), word: "very" },   // lâu rồi, dù tổng số lần cao hơn
+    { key: "TH → T", ts: at("2026-11-27"), word: "think" }  // mới gần đây
+  ];
+  const top = topErrors(store.save, 1);
+  assert.deepEqual(top.map((e) => e.cat), ["th"]);
+  assert.equal(top[0].key, "TH → T");
+});
+
+test("topErrors: không có errLog thì xếp theo số lần như cũ (dữ liệu cũ, tương thích ngược)", () => {
+  store.save.errs = { "V → B": 7, "TH → T": 4 };
+  assert.deepEqual(topErrors(store.save).map((e) => e.cat), ["vb", "th"]);
+});
+
+test("errDrill: câu đọc từ cũng ưu tiên đúng âm bị lỗi (words), không chỉ cặp từ (pairs)", () => {
+  store.save.errs = { "TH → T": 9 };
+  const words = errDrill(store.save).filter((i) => i.type === "word");
+  assert.ok(words.length > 0);
+  for (const i of words) assert.match(i.d[1], /θ|ð/); // IPA ở d[1] phải chứa âm TH
+});
+
+test("logErr: ghi vào errLog kèm thời gian và từ, giới hạn đúng ERR_LOG_MAX mục", () => {
+  for (let k = 0; k < ERR_LOG_MAX + 5; k++) logErr({ key: "V → B", word: "very" + k }, at("2026-11-01") + k);
+  assert.equal(store.save.errLog.length, ERR_LOG_MAX);
+  assert.equal(store.save.errLog[store.save.errLog.length - 1].word, "very" + (ERR_LOG_MAX + 4));
+});
+
+test("errCountToday: chỉ đếm lỗi xảy ra trong đúng ngày hôm nay", () => {
+  store.save.errLog = [
+    { key: "V → B", ts: at("2026-11-27"), word: "very" },
+    { key: "V → B", ts: at("2026-11-28"), word: "vest" }
+  ];
+  assert.equal(errCountToday(store.save, "V → B", at("2026-11-28") + 3600_000), 1);
+});
+
+test("moLine: trong bài luyện lỗi (mode drill) thì nhắc đúng từ; ngoài drill thì dùng câu chung", () => {
+  store.save.errLog = [{ key: "V → B", ts: Date.now(), word: "very" }];
+  const inDrill = moLine(40, { errKey: "V → B", word: "very", mode: "drill" });
+  assert.match(inDrill, /very/);
+  const outside = moLine(40, { errKey: "V → B", word: "very", mode: "stage" });
+  assert.ok(!outside.includes("“very”"));
 });

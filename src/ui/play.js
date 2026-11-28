@@ -27,7 +27,8 @@ export function recordAnswer(item, score, ms) {
   track("answer", { cat: item.cat, score, type: item.type, w: item.w });
   track("time", { secs: Math.round(ms / 1000) });
 }
-// mode: "stage" | "diag" | "review" | "boss" (bộ chấm kết hợp dùng để quyết định có dùng Azure không)
+// mode: "stage" | "diag" | "review" | "boss" | "drill" (bộ chấm kết hợp dùng để quyết định có dùng
+// Azure không; "drill" còn làm Mo nhắc đích danh từ vừa đọc sai, xem fx.js moLine())
 export let currentMode = "stage";
 export const setMode = (m) => { currentMode = m; };
 export function play({ items, onExit, onFinish, mode = "stage" }) {
@@ -96,7 +97,7 @@ export const RENDER = {
       const ok = btn.dataset.o === ans;
       feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (x.dataset.o === ans) x.classList.add("ok"); });
-      if (!ok && btn.dataset.o === "/ɪd/") logErr({ key: "-ed đọc thành /ɪd/" });
+      if (!ok && btn.dataset.o === "/ɪd/") logErr({ key: "-ed đọc thành /ɪd/", word });
       const rule = kind === "ed" ? t("/ɪd/ chỉ sau t, d · /t/ sau p, k, f, s, sh, ch · /d/ với các âm còn lại")
         : t("/ɪz/ sau s, z, sh, ch, j · /s/ sau p, t, k, f · /z/ với các âm còn lại");
       const fb = card.querySelector("#fb");
@@ -119,7 +120,7 @@ export const RENDER = {
       const ok = +btn.dataset.k === idx;
       feedback(ok);
       card.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (+x.dataset.k === idx) x.classList.add("ok"); });
-      if (!ok) logErr({ key: "Sai trọng âm" });
+      if (!ok) logErr({ key: "Sai trọng âm", word });
       const shown = parts.map((p, k) => (k === idx ? p.toUpperCase() : p)).join("·");
       const fb = card.querySelector("#fb");
       fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Đúng!") : t("❌ Chưa đúng")}</div><div class="ipa">${esc(shown)}</div>`;
@@ -176,11 +177,11 @@ export const RENDER = {
     card.querySelector("#pl").onclick = () => speak(text, 0.8);
     card.querySelector("#sl").onclick = () => speak(text, 0.5);
     setTimeout(() => speak(text, 0.8), 300);
-    const result = (score, html, errKey) => {
+    const result = (score, html, errKey, word) => {
       best = Math.max(best, score);
       const last = score >= 75 || tries >= 2;
       feedback(score >= 75);
-      fb.innerHTML = `<div class="score ${score >= 75 ? "good" : score >= 55 ? "mid" : "low"}">${score}/100</div>${moHTML(moLine(score, { errKey }))}${html}
+      fb.innerHTML = `<div class="score ${score >= 75 ? "good" : score >= 55 ? "mid" : "low"}">${score}/100</div>${moHTML(moLine(score, { errKey, word, mode: currentMode }))}${html}
         <div class="row">${last ? "" : `<button class="ghost" id="rt">🔁 ${t("Thử lại")}</button>`}<button id="nx">${last ? t("Tiếp tục →") : t("Bỏ qua")}</button></div>`;
       if (!last) fb.querySelector("#rt").onclick = () => { fb.textContent = t("Bấm micro và đọc lại"); };
       fb.querySelector("#nx").onclick = () => { release(); done(best); };
@@ -203,7 +204,7 @@ export const RENDER = {
       const half = (w, h) => `<span class="${h.score >= 75 ? "w-ok" : "w-bad"}">${esc(w)} → “${esc(h.heard || "…")}”</span>`;
       result(s.score, `<div class="pairres">${half(a, s.A)}<br>${half(b, s.B)}</div>
         ${s.swap ? `<div class="diag">${t("Máy nghe hai từ thành một: người nghe sẽ không biết bạn muốn nói từ nào.")}</div>` : ""}
-        ${s.err ? errHtml(s.err, s.err.word === a ? ia : ib) : ""}${accidentBubble([s.A.heard || ""], a) || accidentBubble([s.B.heard || ""], b)}`, s.err && s.err.key);
+        ${s.err ? errHtml(s.err, s.err.word === a ? ia : ib) : ""}${accidentBubble([s.A.heard || ""], a) || accidentBubble([s.B.heard || ""], b)}`, s.err && s.err.key, s.err && s.err.word);
     };
   },
   sent(item, card, done) { speakItem(item, card, done, true); }
@@ -307,12 +308,12 @@ function speakItem(item, card, done, isSent) {
   card.querySelector("#pl").onclick = () => speak(text, 0.9);
   card.querySelector("#sl").onclick = () => speak(text, 0.55);
   if (!isSent) setTimeout(() => speak(text, 0.85), 300);
-  const result = (score, html, errKey) => {
+  const result = (score, html, errKey, word) => {
     best = Math.max(best, score);
     const cls = score >= 75 ? "good" : score >= 55 ? "mid" : "low";
     const last = score >= 75 || tries >= 2;
     feedback(score >= 75);
-    fb.innerHTML = `<div class="score ${cls}">${score}/100</div>${moHTML(moLine(score, { errKey }))}${html}
+    fb.innerHTML = `<div class="score ${cls}">${score}/100</div>${moHTML(moLine(score, { errKey, word, mode: currentMode }))}${html}
       <div class="row">${last ? "" : `<button class="ghost" id="rt">🔁 ${t("Thử lại")}</button>`}<button id="nx">${last ? t("Tiếp tục →") : t("Bỏ qua")}</button></div>`;
     if (!last) fb.querySelector("#rt").onclick = () => { fb.textContent = t("Bấm micro và đọc lại"); };
     fb.querySelector("#nx").onclick = () => { release(); done(best); };
@@ -343,7 +344,7 @@ function speakItem(item, card, done, isSent) {
       tries++;
       a.errs.forEach(logErr);
       logPhonemes(a.phStats);
-      result(a.score, azHtml(a, isSent), a.errs[0] && a.errs[0].key);
+      result(a.score, azHtml(a, isSent), a.errs[0] && a.errs[0].key, a.errs[0] && a.errs[0].word);
       fb.querySelectorAll("[data-wi]").forEach((el) => (el.onclick = () => {
         const box = fb.querySelector("#phbox"); box.innerHTML = phChips(a.words[+el.dataset.wi]);
       }));
@@ -358,13 +359,14 @@ function speakItem(item, card, done, isSent) {
       const s = scoreSentence(text, r.alts);
       s.errs.forEach(logErr);
       result(s.score, `<div class="sent" style="font-size:20px">${s.words.map((w, k) => `<span class="${s.marks[k] ? "w-ok" : "w-bad"}">${w}</span>`).join(" ")}</div>
-        <div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${s.errs.map(errHtml).join("")}${accidentBubble(r.alts, text)}`, s.errs[0] && s.errs[0].key);
+        <div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${s.errs.map(errHtml).join("")}${accidentBubble(r.alts, text)}`, s.errs[0] && s.errs[0].key, s.errs[0] && s.errs[0].word);
       offerDeep();
     } else {
       const s = scoreWord(text, r.alts);
       const e = s.score < 85 ? analyze(text, s.heard) : null;
+      if (e) e.word = text;
       logErr(e);
-      result(s.score, `<div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${e ? errHtml(e, item.d[1]) : s.score < 75 ? `<div class="diag">${t("Nghe mẫu chậm rồi thử lại, chú ý mẹo của thế giới này.")}</div>` : ""}${accidentBubble(r.alts, text)}`, e && e.key);
+      result(s.score, `<div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${e ? errHtml(e, item.d[1]) : s.score < 75 ? `<div class="diag">${t("Nghe mẫu chậm rồi thử lại, chú ý mẹo của thế giới này.")}</div>` : ""}${accidentBubble(r.alts, text)}`, e && e.key, e && e.word);
       offerDeep();
     }
   };

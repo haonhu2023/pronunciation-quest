@@ -8,6 +8,7 @@ const DB = "pronunciation-quest", STORE = "kv", ID = "save";
 export function defaultSave() {
   return {
     v: SAVE_VERSION, t: 0, xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {}, srs: {}, hist: [],
+    errLog: [],     // lỗi gần đây có mốc thời gian: [{key, ts, word}], giới hạn ERR_LOG_MAX (game.js)
     freeze: 0,      // số lượt đóng băng chuỗi
     stats: {},      // bộ đếm cho huy hiệu: answers, correct, reviews, records, bosses…
     best: {},       // kỷ lục: speed, survival, twister

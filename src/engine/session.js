@@ -1,6 +1,6 @@
 // Phiên "Luyện 5 phút", câu Tai nạn phát âm, thử thách líu lưỡi theo tuần. Thuần, test được bằng Node.
 import { ACCIDENTS, TWISTERS } from "../data/worlds.js";
-import { weakItems, need, REAL, WORLDS, stageItems, maxTier, pickByTier } from "./game.js";
+import { weakItems, need, REAL, WORLDS, stageItems, maxTier, pickByTier, STAGE_SIZE } from "./game.js";
 import { familyOf } from "../data/humor.js";
 import { phonesFromError } from "./err-phone.js";
 import { dueItems, itemKey } from "./srs.js";
@@ -60,15 +60,36 @@ export const pairsayItem = (w, d) => ({ type: "pairsay", d, cat: w.cat, w: w.id 
 // 🩺 Luyện đúng lỗi của tôi: 2 lỗi máy ghi nhiều nhất → thế giới tương ứng → 8 câu (nghe, nói cặp, đọc từ)
 export const FAMILY_CAT = { final: "final", omit: "final", ending: "ending", cluster: "cluster", th: "th", sh: "sh", lrn: "lrn", v: "vb", vowel: "vowel", stress: "stress" };
 export const DRILL_SIZE = 8, DRILL_MIN = 3; // gợi ý trên bản đồ khi một lỗi đã gặp ≥ DRILL_MIN lần
+// Xếp hạng theo lỗi GẦN NHẤT (errLog có mốc thời gian), không chỉ theo tổng số lần từ trước đến
+// giờ: nhóm theo category trước (tổng số lần + key có số lần cao nhất làm đại diện mặc định), rồi
+// quét errLog tìm key/mốc thời gian gần nhất cho mỗi category đã có trong errs. Category nào vừa
+// gặp gần đây hơn thì lên trước; hoà thì theo tổng số lần như cũ. Dữ liệu cũ (chưa có errLog, hoặc
+// mục đã bị cắt khỏi 200 dòng giới hạn - xem ERR_LOG_MAX trong game.js) không có mốc thời gian nào
+// cho category đó nên tự rơi về đúng thứ tự theo tổng số lần như trước đây.
 export function topErrors(save, n = 2) {
-  const out = [], cats = new Set();
-  for (const [key, count] of Object.entries(save.errs || {}).sort((a, b) => b[1] - a[1])) {
+  const byCat = {};
+  for (const [key, count] of Object.entries(save.errs || {})) {
     const cat = FAMILY_CAT[familyOf(key)];
-    if (!cat || cats.has(cat) || !WORLDS.some((w) => w.cat === cat)) continue;
-    cats.add(cat); out.push({ key, count, cat });
-    if (out.length >= n) break;
+    if (!cat || !WORLDS.some((w) => w.cat === cat)) continue;
+    const b = (byCat[cat] = byCat[cat] || { total: 0, lastTs: -Infinity, lastKey: null, bestKey: null, bestCount: 0 });
+    b.total += count;
+    if (count > b.bestCount) { b.bestCount = count; b.bestKey = key; }
   }
-  return out;
+  for (const { key, ts } of save.errLog || []) {
+    const b = byCat[FAMILY_CAT[familyOf(key)]];
+    if (b && ts > b.lastTs) { b.lastTs = ts; b.lastKey = key; }
+  }
+  return Object.entries(byCat)
+    .map(([cat, b]) => ({ cat, key: b.lastKey || b.bestKey, count: save.errs[b.lastKey || b.bestKey], lastTs: b.lastTs }))
+    .sort((a, b) => (b.lastTs - a.lastTs) || (b.count - a.count))
+    .slice(0, n);
+}
+// Ưu tiên các mục có đúng âm bị lỗi (theo khẩu hình suy từ khóa lỗi); nếu không đủ (ít hơn 3) thì
+// dùng cả nhóm - dùng chung cho cả "pairs" (cột IPA ở 2 và 3) lẫn "words" (cột IPA ở 1).
+function byPhone(arr, ipaCols, ph) {
+  if (!arr || !ph || !ph.target) return arr;
+  const hit = arr.filter((d) => ipaCols.some((i) => (d[i] || "").includes(ph.target)));
+  return hit.length >= 3 ? hit : arr;
 }
 export function errDrill(save) {
   const top = topErrors(save);
@@ -76,16 +97,14 @@ export function errDrill(save) {
   const per = Math.ceil(DRILL_SIZE / top.length), out = [];
   for (const { key, cat } of top) {
     const w = WORLDS.find((x) => x.cat === cat), max = maxTier(save.skill[cat]);
+    const ph = phonesFromError(key, "");
     const items = [];
     if (w.pairs) {
-      // Ưu tiên cặp từ có đúng âm bị lỗi (theo khẩu hình suy từ khóa lỗi)
-      const ph = phonesFromError(key, "");
-      const hit = ph && ph.target ? w.pairs.filter((p) => (p[2] + p[3]).includes(ph.target)) : [];
-      const pool = hit.length >= 3 ? hit : w.pairs;
-      const ps = shuffle(pickByTier(pool, 3, max));
+      const ps = shuffle(pickByTier(byPhone(w.pairs, [2, 3], ph), 3, max));
       items.push({ type: "listen", d: ps[0], cat, w: w.id }, pairsayItem(w, ps[1] || ps[0]), pairsayItem(w, ps[2] || ps[0]));
     } else items.push(...stageItems(w, w.sorts ? "sort" : "stress", max).slice(0, 3));
-    items.push(...stageItems(w, "words", max).filter((i) => i.type === "word"));
+    const words = pickByTier(byPhone(w.words, [1], ph), STAGE_SIZE.words, max);
+    items.push(...words.map((d) => ({ type: "word", d, cat, w: w.id })));
     out.push(...items.slice(0, per));
   }
   const seen = new Set();

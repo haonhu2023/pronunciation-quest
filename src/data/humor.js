@@ -71,6 +71,33 @@ export const ERROR_LINES = tx({
   }
 });
 
+// Câu trong bài "🩺 Luyện đúng lỗi của tôi": nhắc đích danh từ người học vừa đọc sai (điền {word}),
+// không chỉ theo họ lỗi chung chung như ERROR_LINES. Chỉ dùng khi play({mode:"drill"}) - xem
+// src/ui/fx.js moLine(). Không có mục cho "stress"/"omit"/"other": những họ lỗi đó hiếm khi là
+// mục tiêu chính của bài luyện lỗi, moLine() tự lùi về ERROR_LINES chung khi thiếu.
+export const DRILL_LINES = tx({
+  hien: {
+    final: ["Từ “{word}”: giữ âm cuối thật rõ, đừng để nó biến mất nhé."],
+    ending: ["Từ “{word}”: nhớ bật đuôi -s/-ed nhé."],
+    cluster: ["Từ “{word}”: ghép các phụ âm sát nhau, đừng thêm 'ơ' vào giữa."],
+    th: ["Từ “{word}”: thè nhẹ đầu lưỡi ra giữa hai răng nhé."],
+    sh: ["Từ “{word}”: chu môi ra một chút cho âm này êm hơn."],
+    lrn: ["Từ “{word}”: đọc chậm, để ý lưỡi chạm đâu nhé."],
+    v: ["Từ “{word}”: răng trên chạm môi dưới, đừng mím môi."],
+    vowel: ["Từ “{word}”: để ý độ dài và độ mở miệng của nguyên âm."]
+  },
+  khia: {
+    final: ["“{word}” lại bị cắt cụt âm cuối rồi 🕵️"],
+    ending: ["“{word}” thiếu đuôi -s/-ed, như đuôi thằn lằn rụng mất 🦎"],
+    cluster: ["“{word}”: đừng mời thêm chữ 'ơ' vào giữa cụm phụ âm 🙅"],
+    th: ["“{word}”: lưỡi ơi, ra chào thế giới đi, đừng ngại 👅"],
+    sh: ["“{word}”: chu môi lên như sắp hôn gió là ra âm này ngay 😗"],
+    lrn: ["“{word}”: L, R, N lại đánh nhau trong miệng bạn kìa 🥊"],
+    v: ["“{word}”: răng cắn nhẹ môi dưới thôi, đừng mím môi nha 😬"],
+    vowel: ["“{word}”: âm dài đừng cắt ngắn như phim chiếu rạp ✂️"]
+  }
+});
+
 export const GREETINGS = tx({
   hien: { new: "Làm bài kiểm tra 5 phút để Mo biết bạn cần luyện gì nhé!", streak: "Chuỗi {n} ngày rồi, giữ lửa nào! 🔥", plain: "Mỗi ngày vài phút là đủ để tiến bộ đó!" },
   khia: { new: "5 phút kiểm tra thôi, nhanh hơn chờ trà sữa đó 🧋", streak: "Chuỗi {n} ngày! Bạn chăm hơn cả Mo rồi đó 😤🔥", plain: "Mở app rồi thì luyện 5 phút đi, đừng chỉ ngắm Mo 🦜" }
