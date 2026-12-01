@@ -911,6 +911,7 @@ export default {
   "Tải file .zip": "Download .zip",
   "Về Cài đặt": "Back to Settings",
   "(hôm nay đã {n} lần)": "({n} times today)",
+  "Mo thấy bạn hay mắc lỗi nhóm <b>{g}</b> ({n} lần), gần nhất là <b>{e}</b>.": "Mo noticed you often make <b>{g}</b> errors ({n} times), most recently <b>{e}</b>.",
   "Từ “{word}”: giữ âm cuối thật rõ, đừng để nó biến mất nhé.": "The word “{word}”: keep that final sound clear, don't let it disappear.",
   "Từ “{word}”: nhớ bật đuôi -s/-ed nhé.": "The word “{word}”: remember to say the -s/-ed ending.",
   "Từ “{word}”: ghép các phụ âm sát nhau, đừng thêm 'ơ' vào giữa.": "The word “{word}”: join the consonants tightly, no extra vowel in between.",

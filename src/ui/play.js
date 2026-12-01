@@ -3,7 +3,7 @@ import { esc, shuffle } from "../engine/util.js";
 import { analyze } from "../engine/analyze.js";
 import { scoreWord, scoreSentence, scorePair } from "../engine/scoring.js";
 import { interpret } from "../engine/azure-interpret.js";
-import { CAT_NAME, logErr, logPhonemes, store } from "../engine/game.js";
+import { CAT_NAME, logErr, logErrs, logPhonemes, store } from "../engine/game.js";
 import { review } from "../engine/srs.js";
 import { track } from "./rewards.js";
 import { pickScorer, azureUsed, countAzure } from "../engine/scorer.js";
@@ -251,7 +251,7 @@ function azHtml(a, isSent) {
   const minPh = (w) => Math.min(w.acc, ...w.phs.map((x) => x.acc));
   const worst = isSent ? a.words.filter((w) => w.type !== "Omission" && w.phs.length).sort((x, y) => minPh(x) - minPh(y))[0] : a.words[0];
   return `<div class="azbadge">Azure · ${t("chấm từng âm")}</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
-    a.errs.map(errHtml).join("");
+    a.errs.map((e) => errHtml(e)).join(""); // không dùng map(errHtml): map truyền chỉ số vào ipa
 }
 // Khối "Ghi để so sánh": ghi giọng mình, xem dạng sóng, nghe xen kẽ với mẫu
 function shadowUI(el, text, isSent) {
@@ -342,7 +342,7 @@ function speakItem(item, card, done, isSent) {
       const a = r.json && interpret(r.json, isSent);
       if (r.nomatch || !a || !a.words.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
       tries++;
-      a.errs.forEach(logErr);
+      logErrs(a.errs);
       logPhonemes(a.phStats);
       result(a.score, azHtml(a, isSent), a.errs[0] && a.errs[0].key, a.errs[0] && a.errs[0].word);
       fb.querySelectorAll("[data-wi]").forEach((el) => (el.onclick = () => {
@@ -357,9 +357,9 @@ function speakItem(item, card, done, isSent) {
     tries++;
     if (isSent) {
       const s = scoreSentence(text, r.alts);
-      s.errs.forEach(logErr);
+      logErrs(s.errs);
       result(s.score, `<div class="sent" style="font-size:20px">${s.words.map((w, k) => `<span class="${s.marks[k] ? "w-ok" : "w-bad"}">${w}</span>`).join(" ")}</div>
-        <div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${s.errs.map(errHtml).join("")}${accidentBubble(r.alts, text)}`, s.errs[0] && s.errs[0].key, s.errs[0] && s.errs[0].word);
+        <div>${t("Máy nghe: “{h}”", { h: esc(s.heard) })}</div>${s.errs.map((e) => errHtml(e)).join("")}${accidentBubble(r.alts, text)}`, s.errs[0] && s.errs[0].key, s.errs[0] && s.errs[0].word);
       offerDeep();
     } else {
       const s = scoreWord(text, r.alts);

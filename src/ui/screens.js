@@ -75,8 +75,12 @@ function bindWeek(r) {
 // 🩺 Gợi ý luyện đúng lỗi hay mắc (khi một lỗi đã gặp từ DRILL_MIN lần)
 function drillCard() {
   const top = topErrors(store.save, 1)[0];
-  if (!top || top.count < DRILL_MIN) return "";
-  return `<div class="card drill"><div>🩺 ${t("Mo thấy bạn hay mắc lỗi <b>{e}</b> ({n} lần).", { e: esc(errName(top.key)), n: top.count })}</div>
+  if (!top || top.total < DRILL_MIN) return "";
+  // Nhóm có nhiều biến thể (TH → T, TH → D…): nói tổng của nhóm và lỗi gần nhất, không ghép số của nhóm vào tên một lỗi
+  const msg = top.keyCount === top.total
+    ? t("Mo thấy bạn hay mắc lỗi <b>{e}</b> ({n} lần).", { e: esc(errName(top.key)), n: top.total })
+    : t("Mo thấy bạn hay mắc lỗi nhóm <b>{g}</b> ({n} lần), gần nhất là <b>{e}</b>.", { g: esc(CAT_NAME[top.cat] || top.cat), n: top.total, e: esc(errName(top.key)) });
+  return `<div class="card drill"><div>🩺 ${msg}</div>
     <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-drill">🎯 ${t("Luyện đúng lỗi của tôi")}</button></div></div>`;
 }
 function modesCard() {

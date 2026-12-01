@@ -25,6 +25,14 @@ export function defaultSave() {
   };
 }
 const kind = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);
+export const ERR_LOG_MAX = 200; // đủ để xếp hạng "lỗi gần nhất" (topErrors), không cần giữ mãi mãi
+const strOrNull = (v) => (typeof v === "string" ? v : null);
+// Mỗi mục errLog phải dùng được ngay (bản sao lưu có thể chứa rác, ví dụ [null])
+function cleanErrLog(log) {
+  return log.filter((e) => e && typeof e === "object" && typeof e.key === "string" && e.key && Number.isFinite(e.ts))
+    .map((e) => ({ key: e.key, ts: e.ts, word: strOrNull(e.word), lost: strOrNull(e.lost) }))
+    .slice(-ERR_LOG_MAX);
+}
 // Chuẩn hóa dữ liệu từ bất kỳ phiên bản nào: chỉ giữ trường đã biết và đúng kiểu.
 export function normalize(raw) {
   const s = defaultSave();
@@ -35,6 +43,7 @@ export function normalize(raw) {
     if (v == null) continue;
     if (kind(v) === kind(s[k])) s[k] = v;
   }
+  s.errLog = cleanErrLog(s.errLog);
   return s;
 }
 export function exportText(save, now = new Date()) {

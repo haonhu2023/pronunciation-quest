@@ -3,6 +3,7 @@ import { WORLDS } from "../data/worlds.js";
 import { PRIORITY } from "../data/profiles.js";
 import { tx } from "../i18n/index.js";
 import { shuffle, pick, dayStr } from "./util.js";
+import { ERR_LOG_MAX } from "./storage.js";
 
 export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", vb: "V–W–B–P–F", th: "Âm TH", stress: "Trọng âm" });
 export const RANKS = tx([[0, "🌱 Người mới"], [150, "🥉 Tập sự"], [400, "🥈 Khá"], [900, "🥇 Giỏi"], [1800, "💎 Chuẩn bản xứ"]]);
@@ -81,14 +82,16 @@ export function daysSinceDiag(now = Date.now()) {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y, m - 1, d)) / 864e5);
 }
 export const RETEST_DAYS = 14;
-export const ERR_LOG_MAX = 200; // đủ để xếp hạng "lỗi gần nhất" (topErrors), không cần giữ mãi mãi
+export { ERR_LOG_MAX };
 export function logErr(e, now = Date.now()) {
   if (!e) return;
   const s = S();
   s.errs[e.key] = (s.errs[e.key] || 0) + 1;
-  s.errLog.push({ key: e.key, ts: now, word: e.word || null });
+  s.errLog.push({ key: e.key, ts: now, word: e.word || null, lost: e.lost || null });
   if (s.errLog.length > ERR_LOG_MAX) s.errLog.splice(0, s.errLog.length - ERR_LOG_MAX);
 }
+// Ghi nhiều lỗi cùng lúc. Đừng dùng list.forEach(logErr): forEach truyền chỉ số mảng vào `now`.
+export function logErrs(list, now = Date.now()) { for (const e of list || []) logErr(e, now); }
 // Số lần đúng key đó xảy ra trong đúng ngày hôm nay (để Mo nhắc "(hôm nay đã N lần)")
 export function errCountToday(save, key, now = Date.now()) {
   const d = dayStr(now);

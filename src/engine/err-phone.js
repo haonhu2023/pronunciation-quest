@@ -19,7 +19,7 @@ export function lastPhone(ipa) {
   const m = ipa.replace(/[\/ˈˌ]/g, "").match(/(tʃ|dʒ|[^ː])ː?$/);
   return m ? m[1] : null;
 }
-const FINAL_KEYS = new Set(["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s"]);
+export const FINAL_KEYS = new Set(["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s"]);
 // Âm (gần đúng) của phần chữ cuối bị mất, khi không có phiên âm: "top" → p, "th" → θ, "ck" → k, "se" → s
 const LETTER_PHONE = { th: "θ", sh: "ʃ", ch: "tʃ", ng: "ŋ", ck: "k", ph: "f", gh: "f", dge: "dʒ", ge: "dʒ", x: "s",
   p: "p", b: "b", t: "t", d: "d", k: "k", c: "k", g: "ɡ", f: "f", v: "v", s: "s", z: "z", l: "l", m: "m", n: "n", r: "r" };

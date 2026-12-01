@@ -49,6 +49,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - Mục "đọc từ" trong bài luyện giờ cũng ưu tiên đúng âm bị lỗi (trước đây chỉ mục "nói cặp từ" làm vậy).
 - Vẹt Mo nhắc đích danh từ bạn vừa đọc sai (ví dụ "“think”: thè nhẹ đầu lưỡi ra giữa hai răng nhé."), kèm "(hôm nay đã N lần)" nếu lặp lại trong ngày - chỉ trong bài luyện này, mọi chỗ khác Mo vẫn nói như cũ.
 - Hoàn toàn offline, không thêm máy chủ hay phụ thuộc mạng nào.
+- **v3.11.1** (sửa theo rà soát): lỗi chấm bằng Azure và đọc câu được ghi đúng thời điểm (trước đó bị ghi mốc 1970); âm cuối và đuôi -s/-ed lấy đúng âm của từ bạn vừa đọc sai (/k/, /d/, /z/…) thay vì đoán /t/ - không biết chắc thì luyện cả nhóm, không đoán; lỗi bỏ sót từ không còn bị xếp nhầm vào âm cuối; mỗi bài luyện có 4/8 câu đọc từ (1 nhóm lỗi: 5/8); thẻ gợi ý nói rõ tổng lỗi của nhóm và lỗi gần nhất; bản sao lưu có dữ liệu lỗi hỏng không làm treo app; sửa luôn một lỗi cũ làm câu đọc có lỗi TH bị kẹt ở "Đang nghe...".
 
 **🗺️ Hồ sơ theo tiếng mẹ đẻ cho nhiều nước (v3.9)**
 - Có 5 hồ sơ: 🇻🇳 Người Việt · 🌍 Quốc tế · 🇯🇵🇰🇷 Nhật/Hàn · 🇨🇳 Trung Quốc · 🇪🇸🇧🇷 Tây Ban Nha/Bồ Đào Nha. App tự chọn theo ngôn ngữ của máy (ja/ko, zh, es/pt), đổi được trong Cài đặt.

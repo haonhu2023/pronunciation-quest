@@ -4,6 +4,7 @@ import { setting } from "../engine/events.js";
 import { onReward } from "./rewards.js";
 import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, DRILL_LINES, GREETINGS, FREEZE_LINES, familyOf, greetStreak } from "../data/humor.js";
 import { t, fmt } from "../i18n/index.js";
+import { esc } from "../engine/util.js";
 
 let ctx = null;
 const ac = () => {
@@ -62,7 +63,7 @@ function pickLine(arr) {
 export function moLine(score, { errKey, word, mode } = {}) {
   const p = persona(), fam = errKey ? familyOf(errKey) : null;
   if (mode === "drill" && word && fam && score < 75 && DRILL_LINES[p][fam]) {
-    const base = fmt(pickLine(DRILL_LINES[p][fam]), { word });
+    const base = fmt(pickLine(DRILL_LINES[p][fam]), { word: esc(word) }); // moHTML chèn thẳng vào HTML
     const n = store.save ? errCountToday(store.save, errKey) : 0;
     return n >= 2 ? `${base} ${fmt(t("(hôm nay đã {n} lần)"), { n })}` : base;
   }

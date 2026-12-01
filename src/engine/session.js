@@ -1,8 +1,8 @@
 // Phiên "Luyện 5 phút", câu Tai nạn phát âm, thử thách líu lưỡi theo tuần. Thuần, test được bằng Node.
 import { ACCIDENTS, TWISTERS } from "../data/worlds.js";
-import { weakItems, need, REAL, WORLDS, stageItems, maxTier, pickByTier, STAGE_SIZE } from "./game.js";
+import { weakItems, need, REAL, WORLDS, stageItems, maxTier, pickByTier } from "./game.js";
 import { familyOf } from "../data/humor.js";
-import { phonesFromError } from "./err-phone.js";
+import { phonesFromError, FINAL_KEYS, lastPhone, phoneOfLetters } from "./err-phone.js";
 import { dueItems, itemKey } from "./srs.js";
 import { shuffle, dayStr } from "./util.js";
 
@@ -58,54 +58,88 @@ export function twisterOfWeek(now = Date.now()) {
 export const pairsayItem = (w, d) => ({ type: "pairsay", d, cat: w.cat, w: w.id });
 
 // 🩺 Luyện đúng lỗi của tôi: 2 lỗi máy ghi nhiều nhất → thế giới tương ứng → 8 câu (nghe, nói cặp, đọc từ)
-export const FAMILY_CAT = { final: "final", omit: "final", ending: "ending", cluster: "cluster", th: "th", sh: "sh", lrn: "lrn", v: "vb", vowel: "vowel", stress: "stress" };
-export const DRILL_SIZE = 8, DRILL_MIN = 3; // gợi ý trên bản đồ khi một lỗi đã gặp ≥ DRILL_MIN lần
-// Xếp hạng theo lỗi GẦN NHẤT (errLog có mốc thời gian), không chỉ theo tổng số lần từ trước đến
-// giờ: nhóm theo category trước (tổng số lần + key có số lần cao nhất làm đại diện mặc định), rồi
-// quét errLog tìm key/mốc thời gian gần nhất cho mỗi category đã có trong errs. Category nào vừa
-// gặp gần đây hơn thì lên trước; hoà thì theo tổng số lần như cũ. Dữ liệu cũ (chưa có errLog, hoặc
-// mục đã bị cắt khỏi 200 dòng giới hạn - xem ERR_LOG_MAX trong game.js) không có mốc thời gian nào
-// cho category đó nên tự rơi về đúng thứ tự theo tổng số lần như trước đây.
+// "omit" (bỏ sót cả một từ) cố ý không có ở đây: nó không phải lỗi âm cuối, và chưa có thế giới luyện riêng.
+export const FAMILY_CAT = { final: "final", ending: "ending", cluster: "cluster", th: "th", sh: "sh", lrn: "lrn", v: "vb", vowel: "vowel", stress: "stress" };
+export const DRILL_SIZE = 8, DRILL_MIN = 3; // gợi ý trên bản đồ khi một nhóm lỗi đã gặp ≥ DRILL_MIN lần
+// Xếp hạng theo lỗi GẦN NHẤT (errLog), không chỉ theo tổng số lần. Mỗi kết quả có:
+//   total    – tổng lỗi của cả nhóm (xếp hạng khi trùng thời điểm, ngưỡng gợi ý DRILL_MIN)
+//   key      – lỗi đại diện: lỗi ghi gần nhất trong nhóm; không có errLog thì lỗi nhiều lần nhất
+//   keyCount – số lần của đúng `key` (để hiển thị cùng tên lỗi)
+// Dữ liệu cũ không có errLog cho nhóm nào thì thứ tự rơi về theo `total` như trước đây.
 export function topErrors(save, n = 2) {
-  const byCat = {};
-  for (const [key, count] of Object.entries(save.errs || {})) {
+  const byCat = {}, errs = save.errs || {};
+  for (const [key, count] of Object.entries(errs)) {
     const cat = FAMILY_CAT[familyOf(key)];
     if (!cat || !WORLDS.some((w) => w.cat === cat)) continue;
     const b = (byCat[cat] = byCat[cat] || { total: 0, lastTs: -Infinity, lastKey: null, bestKey: null, bestCount: 0 });
     b.total += count;
     if (count > b.bestCount) { b.bestCount = count; b.bestKey = key; }
   }
-  for (const { key, ts } of save.errLog || []) {
-    const b = byCat[FAMILY_CAT[familyOf(key)]];
-    if (b && ts > b.lastTs) { b.lastTs = ts; b.lastKey = key; }
+  // Quét theo thứ tự ghi: mục ghi sau thắng khi trùng mốc thời gian (nhiều lỗi của cùng một câu)
+  for (const e of save.errLog || []) {
+    if (!e || !Number.isFinite(e.ts) || !errs[e.key]) continue;
+    const b = byCat[FAMILY_CAT[familyOf(e.key)]];
+    if (b && e.ts >= b.lastTs) { b.lastTs = e.ts; b.lastKey = e.key; }
   }
   return Object.entries(byCat)
-    .map(([cat, b]) => ({ cat, key: b.lastKey || b.bestKey, count: save.errs[b.lastKey || b.bestKey], lastTs: b.lastTs }))
-    .sort((a, b) => (b.lastTs - a.lastTs) || (b.count - a.count))
+    .map(([cat, b]) => { const key = b.lastKey || b.bestKey; return { cat, key, keyCount: errs[key], total: b.total, lastTs: b.lastTs }; })
+    .sort((a, b) => (b.lastTs - a.lastTs) || (b.total - a.total))
     .slice(0, n);
 }
-// Ưu tiên các mục có đúng âm bị lỗi (theo khẩu hình suy từ khóa lỗi); nếu không đủ (ít hơn 3) thì
-// dùng cả nhóm - dùng chung cho cả "pairs" (cột IPA ở 2 và 3) lẫn "words" (cột IPA ở 1).
-function byPhone(arr, ipaCols, ph) {
-  if (!arr || !ph || !ph.target) return arr;
-  const hit = arr.filter((d) => ipaCols.some((i) => (d[i] || "").includes(ph.target)));
+
+// Phiên âm của mọi từ có trong dữ liệu (từ đơn và cặp từ), để biết âm cuối thật của từ người học vừa đọc
+let wordIpa = null;
+function ipaOfWord(word) {
+  if (!wordIpa) {
+    wordIpa = new Map();
+    for (const w of WORLDS) {
+      for (const [x, ipa] of w.words || []) wordIpa.set(x.toLowerCase(), ipa);
+      for (const [a, b, ia, ib] of w.pairs || []) { wordIpa.set(a.toLowerCase(), ia); wordIpa.set(b.toLowerCase(), ib); }
+    }
+  }
+  return wordIpa.get(String(word).toLowerCase()) || null;
+}
+// Âm đích của bài luyện, CHỈ khi biết chắc; không chắc thì null (dùng cả nhóm, không đoán).
+//   match "last": âm cuối của từ phải đúng âm đó (lỗi âm cuối, đuôi -s/-ed)
+//   match "has":  phiên âm có chứa âm đó (TH, SH, V, L/R/N, nguyên âm…)
+function drillTarget(key, save) {
+  const az = key.match(/^Bỏ âm cuối \/(.+?)\/$/); // Azure đã chỉ ra đúng âm
+  if (az) return { target: az[1], match: "last" };
+  if (FINAL_KEYS.has(key)) {
+    const last = (save.errLog || []).filter((e) => e && e.key === key).pop();
+    const ipa = last && last.word && ipaOfWord(last.word);
+    if (ipa && lastPhone(ipa)) return { target: lastPhone(ipa), match: "last" };
+    // Chữ bị mất chỉ đáng tin với âm cuối thường; với đuôi -s/-ed chữ không cho biết là /s/, /z/ hay /ɪz/…
+    const p = key === "Bỏ âm cuối" && last && last.lost ? phoneOfLetters(last.lost) : null;
+    return p ? { target: p, match: "last" } : null;
+  }
+  const ph = phonesFromError(key, "");
+  return ph && ph.target ? { target: ph.target, match: "has" } : null;
+}
+// Ưu tiên các mục có đúng âm bị lỗi; ít hơn 3 mục khớp thì dùng cả nhóm.
+function byPhone(arr, ipaCols, tgt) {
+  if (!arr || !tgt) return arr;
+  const ok = (ipa) => (tgt.match === "last" ? lastPhone(ipa || "") === tgt.target : (ipa || "").includes(tgt.target));
+  const hit = arr.filter((d) => ipaCols.some((i) => ok(d[i])));
   return hit.length >= 3 ? hit : arr;
 }
+// Mỗi nhóm: 2 nhóm lỗi → 2 câu nghe/nói cặp + 2 câu đọc từ; 1 nhóm → 3 + 5. Thiếu thì bù lẫn nhau.
 export function errDrill(save) {
   const top = topErrors(save);
   if (!top.length) return [];
-  const per = Math.ceil(DRILL_SIZE / top.length), out = [];
+  const per = Math.ceil(DRILL_SIZE / top.length), nPair = per >= DRILL_SIZE ? 3 : 2, out = [];
   for (const { key, cat } of top) {
     const w = WORLDS.find((x) => x.cat === cat), max = maxTier(save.skill[cat]);
-    const ph = phonesFromError(key, "");
-    const items = [];
+    const tgt = drillTarget(key, save);
+    let pairs;
     if (w.pairs) {
-      const ps = shuffle(pickByTier(byPhone(w.pairs, [2, 3], ph), 3, max));
-      items.push({ type: "listen", d: ps[0], cat, w: w.id }, pairsayItem(w, ps[1] || ps[0]), pairsayItem(w, ps[2] || ps[0]));
-    } else items.push(...stageItems(w, w.sorts ? "sort" : "stress", max).slice(0, 3));
-    const words = pickByTier(byPhone(w.words, [1], ph), STAGE_SIZE.words, max);
-    items.push(...words.map((d) => ({ type: "word", d, cat, w: w.id })));
-    out.push(...items.slice(0, per));
+      const ps = shuffle(pickByTier(byPhone(w.pairs, [2, 3], tgt), per, max));
+      pairs = ps.map((d, k) => (k === 0 ? { type: "listen", d, cat, w: w.id } : pairsayItem(w, d)));
+    } else pairs = stageItems(w, w.sorts ? "sort" : "stress", max);
+    const words = pickByTier(byPhone(w.words, [1], tgt), per, max).map((d) => ({ type: "word", d, cat, w: w.id }));
+    const main = [...pairs.slice(0, nPair), ...words.slice(0, per - nPair)];
+    const rest = [...words.slice(per - nPair), ...pairs.slice(nPair)];
+    out.push(...main, ...rest.slice(0, per - main.length));
   }
   const seen = new Set();
   return out.filter((i) => { const k = itemKey(i); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, DRILL_SIZE);

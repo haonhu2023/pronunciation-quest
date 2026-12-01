@@ -1,6 +1,6 @@
 // v3.8: nói cho máy phân biệt cặp từ, báo cáo tuần, luyện đúng lỗi của tôi.
 import { test, expect } from "@playwright/test";
-import { mockPerfectSR } from "./mocks.js";
+import { mockPerfectSR, mockBrowserSR, mockAzureSDK } from "./mocks.js";
 
 const seed = (extra = {}) => {
   if (sessionStorage.seeded) return;
@@ -112,4 +112,48 @@ test.describe("tiếng Anh", () => {
     await expect(page.locator(".score")).toHaveText("100/100");
     expect(await vi()).toBe(false);
   });
+});
+
+// v3.11.1: cả hai đường chấm (Azure và nhận dạng của trình duyệt) phải ghi lịch sử lỗi với đúng thời điểm hiện tại.
+// Trước đây a.errs.forEach(logErr) truyền chỉ số mảng làm thời điểm → lỗi mang mốc năm 1970.
+const renderItem = async (page, item) => {
+  await page.waitForFunction(() => window.__pq && window.__pq.store && window.__pq.store.save);
+  return page.evaluate(async (item) => {
+  const { RENDER, setMode } = await import("/src/ui/play.js");
+  setMode("drill");
+  document.querySelector("#app").innerHTML = `<div class="card" id="card"></div>`;
+  RENDER[item.type](item, document.querySelector("#card"), () => {});
+  }, item);
+};
+const recentErrLog = (page) => page.evaluate(() => {
+  const log = window.__pq.store.save.errLog;
+  return { n: log.length, recent: log.every((e) => Date.now() - e.ts < 60_000), bubble: document.querySelector(".mo .bubble")?.textContent || "" };
+});
+
+test("🩺 Azure: lỗi ghi vào lịch sử đúng thời điểm, Mo nhắc đúng từ", async ({ page }) => {
+  await page.addInitScript(mockPerfectSR);
+  await page.addInitScript(mockAzureSDK);
+  await page.route("**/api/speech-token", (r) => r.fulfill({ json: { token: "fake", region: "southeastasia" } }));
+  await page.addInitScript(seed, { skill: { th: 20 } });
+  await page.goto("/");
+  await expect(page.locator("#toast")).toContainText("Azure");
+  await renderItem(page, { type: "word", d: ["think", "/θɪŋk/", "nghĩ", 1], cat: "th", w: "th" });
+  await page.locator("#mic").click();
+  await expect(page.locator(".azbadge")).toBeVisible();
+  const r = await recentErrLog(page);
+  expect(r.n).toBeGreaterThan(0);
+  expect(r.recent).toBe(true);
+  expect(r.bubble).toContain("“think”");
+});
+
+test("🩺 Trình duyệt (đọc câu, offline): lỗi ghi vào lịch sử đúng thời điểm", async ({ page }) => {
+  await page.addInitScript(mockBrowserSR);
+  await page.addInitScript(seed);
+  await page.goto("/");
+  await renderItem(page, { type: "sent", d: ["I think the three things are thin.", "Tôi nghĩ…", 1], cat: "th", w: "th" });
+  await page.locator("#mic").click();
+  await expect(page.locator("#fb .score")).toBeVisible();
+  const r = await recentErrLog(page);
+  expect(r.n).toBeGreaterThan(0);
+  expect(r.recent).toBe(true);
 });
