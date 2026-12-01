@@ -231,3 +231,4 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .week .wgrid b{display:block;font-size:22px}
 .week .wgrid small{color:var(--mut)}
 .dl.up{color:var(--ok)}.dl.down{color:var(--bad)}
+.levelcard{border:2px solid var(--accent,#0275b5);background:rgba(2,117,181,.08)}

@@ -31,7 +31,8 @@ export function recordAnswer(item, score, ms) {
 // Azure không; "drill" còn làm Mo nhắc đích danh từ vừa đọc sai, xem fx.js moLine())
 export let currentMode = "stage";
 export const setMode = (m) => { currentMode = m; };
-export function play({ items, onExit, onFinish, mode = "stage" }) {
+// adapt(idx, scores, items): tùy chọn, được gọi sau mỗi câu và có thể thay phần đuôi `items` tại chỗ (độ khó thích ứng)
+export function play({ items, onExit, onFinish, mode = "stage", adapt }) {
   const scores = [];
   let idx = 0, shownAt = 0;
   currentMode = mode;
@@ -39,6 +40,7 @@ export function play({ items, onExit, onFinish, mode = "stage" }) {
     scores.push(score);
     // Mọi câu trả lời đều được ghi nhận và lưu ngay, để không mất nếu người chơi thoát giữa chừng
     recordAnswer(items[idx], score, performance.now() - shownAt);
+    if (adapt && idx + 1 < items.length) adapt(idx, scores, items);
     idx++;
     idx >= items.length ? onFinish(scores, items) : show();
   };

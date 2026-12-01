@@ -3,7 +3,8 @@ import { esc, starStr, dayStr, avg } from "../engine/util.js";
 import { toStars } from "../engine/scoring.js";
 import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, complete, need, recommended, unlocked,
   touchStreak, recordSkill, stageItems, diagItems, weakItems, scoresByCat,
-  snapshot, series, progressSince, bestProgress, daysSinceDiag, RETEST_DAYS } from "../engine/game.js";
+  snapshot, series, progressSince, bestProgress, daysSinceDiag, RETEST_DAYS, tierFor, masteryOf } from "../engine/game.js";
+import { challengeReady, challengeItems, finishChallenge, adaptTail } from "../engine/levels.js";
 import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
 import { SR, useAz, canSpeak } from "./audio.js";
@@ -11,11 +12,11 @@ import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
 import { play, RENDER, setMode } from "./play.js";
 import { buildSession, twisterOfWeek, warmupItems, errDrill, topErrors, DRILL_MIN } from "../engine/session.js";
 import { weekReport, showWeekCard, lastWeekEnd } from "../engine/report.js";
-import { WEEK_LINES, weekMood } from "../data/humor.js";
+import { WEEK_LINES, weekMood, LEVELUP_LINES, LEVELFAIL_LINES } from "../data/humor.js";
 import { makeIcs } from "../engine/ics.js";
 import { ACCIDENTS } from "../data/worlds.js";
 import { PERSONAS } from "../data/humor.js";
-import { track, streak } from "./rewards.js";
+import { track, streak, announce } from "./rewards.js";
 import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
 import { shareCard, shareTwister, shareWeek } from "./share.js";
@@ -113,7 +114,7 @@ export function home() {
       return `<div class="card world ${ok ? "" : "locked"}" data-i="${i}">
         <div class="ico">${ok ? w.icon : "🔒"}</div>
         <div class="meta"><b>${w.title}</b> <small>· ${w.level}</small> ${r >= 0 ? `<span class="badge">🎯 ${t("Ưu tiên #{n}", { n: r + 1 })}</span>` : ""}<br>
-        <small>${w.sounds}${sk != null ? ` · ${t("kỹ năng {n}%", { n: sk })}` : ""}</small></div>
+        <small>${w.sounds}${sk != null ? ` · ${t("kỹ năng {n}%", { n: sk })} · ${t("Thạo Bậc {m}/3", { m: masteryOf(store.save, w.cat) })}` : ""}</small></div>
         <div class="stars"><small>${total}/9 ★</small></div></div>`;
     }).join("") +
     (canSpeak() ? "" : `<div class="warn">${t("Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.")}</div>`);
@@ -128,7 +129,8 @@ export function worldScreen(i) {
   const w = WORLDS[i];
   nav("home");
   app().innerHTML = `<button class="back" id="bk">← ${t("Bản đồ")}</button>
-    <h2>${w.icon} ${w.title}</h2><p class="sub">${w.level} · ${w.sounds}</p>
+    <h2>${w.icon} ${w.title}</h2><p class="sub">${w.level} · ${w.sounds}${store.save.skill[w.cat] != null ? ` · ${t("Thạo Bậc {m}/3", { m: masteryOf(store.save, w.cat) })}` : ""}</p>
+    ${levelCard(w)}
     <div class="tipbox evid">📚 <b>${t("Vì sao cần luyện:")}</b> ${w.evidence}</div>
     <div class="tipbox">💡 <b>${t("Mẹo phát âm:")}</b> ${w.tip}</div>
     ${(FOCUS[w.cat] || []).length ? `<div class="card"><b>👄 ${t("Khẩu hình các âm trọng tâm")}</b>
@@ -142,11 +144,42 @@ export function worldScreen(i) {
     <div style="text-align:right">${beaten ? "🏆" : ""}<button id="boss" ${ready ? "" : "disabled"}>${ready ? t("Đánh") : "🔒"}</button></div></div>`);
   if (ready) $("#boss").onclick = () => bossBattle(w, () => worldScreen(i));
   $("#bk").onclick = home;
+  if ($("#go-level")) $("#go-level").onclick = () => startChallenge(i);
   app().querySelectorAll("button[data-s]").forEach((b) => (b.onclick = () => startStage(i, b.dataset.s)));
 }
+// 🚀 Thử thách lên bậc: hiện khi điểm kỹ năng đã ổn ở bậc đang luyện (xem engine/levels.js)
+function levelCard(w) {
+  if (!challengeReady(store.save, w.cat)) return "";
+  const T = tierFor(store.save, w.cat);
+  return `<div class="card stage levelcard"><div>🚀 <b>${t("Sẵn sàng lên Bậc {n}!", { n: T })}</b><br><small class="sub">${t("6 câu đúng bậc {n}, cần trung bình từ 80 điểm.", { n: T })}</small></div>
+    <div style="text-align:right"><button id="go-level">${t("Thử thách lên Bậc {n}", { n: T })}</button></div></div>`;
+}
+export function startChallenge(i) {
+  const w = WORLDS[i], T = tierFor(store.save, w.cat);
+  play({ items: challengeItems(w, T), mode: "challenge", onExit: () => worldScreen(i), onFinish: (scores) => {
+    const sc = avg(scores), r = finishChallenge(store.save, w.cat, T, sc), mo = store.save.settings.mo === "hien" ? "hien" : "khia";
+    persist(store.save); header();
+    if (r.first) track("levelup", { cat: w.cat, tier: T });
+    if (r.passed) celebrate();
+    if (r.first) announce(`🧗 ${t("Lên bậc! {w}: Thạo Bậc {n}/3 +{x} XP", { w: w.title, n: T, x: r.gain })}`, "gold");
+    const line = r.passed ? LEVELUP_LINES[mo][0] : LEVELFAIL_LINES[mo][0];
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>${r.passed ? t("Lên bậc thành công! 🎉") : t("Chưa lên bậc 💪")}</h2>
+      <div class="score ${r.passed ? "good" : sc >= 55 ? "mid" : "low"}">${sc}/100</div>
+      ${moHTML(r.passed ? line.replace("{n}", T).replace("{world}", esc(w.title)) : line)}
+      <p class="sub">${r.passed ? t("Thạo Bậc {m}/3 · các màn của {w} giờ ra câu khó hơn.", { m: masteryOf(store.save, w.cat), w: esc(w.title) }) : t("Cần trung bình từ 80 điểm. Luyện thêm các màn rồi thử lại, không bị trừ gì cả.")}</p>
+      <div class="row">${r.passed ? "" : `<button class="ghost" id="again">🔁 ${t("Thử lại")}</button>`}<button id="back">${t("Về thế giới")}</button></div></div>`;
+    if ($("#again")) $("#again").onclick = () => startChallenge(i);
+    $("#back").onclick = () => worldScreen(i);
+  } });
+}
 export function startStage(i, kind) {
-  const w = WORLDS[i];
-  play({ items: stageItems(w, kind), onExit: () => worldScreen(i), onFinish: (scores) => {
+  const w = WORLDS[i], base = tierFor(store.save, w.cat);
+  // Độ khó thích ứng: 2 câu tốt liên tiếp thì các câu còn lại khó lên một bậc, 2 câu kém thì dễ xuống (xem engine/levels.js)
+  const adapt = (idx, scores, items) => {
+    const d = adaptTail(items, idx, scores, base);
+    if (d) toast(d === "up" ? t("⬆️ Đang ổn! Mo nâng độ khó") : t("⬇️ Mo hạ độ khó cho dễ thở"));
+  };
+  play({ items: stageItems(w, kind), adapt, onExit: () => worldScreen(i), onFinish: (scores) => {
     const sc = avg(scores);
     recordSkill(w.cat, sc);
     const st = toStars(sc), prev = stars(w.id, kind);

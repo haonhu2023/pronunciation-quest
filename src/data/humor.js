@@ -107,6 +107,15 @@ export const FREEZE_LINES = tx({
   hien: "🧊 Mo dùng 1 lượt đóng băng để giữ chuỗi ngày cho bạn!",
   khia: "🧊 Hôm qua bạn trốn học, Mo đã lén dùng đóng băng che giấu tội lỗi 🤫"
 });
+// Lên bậc thạo ở một nhóm âm ({n} = bậc vừa thạo, {world} = tên thế giới)
+export const LEVELUP_LINES = tx({
+  hien: ["Chúc mừng! Bạn đã thạo Bậc {n} của {world}. Mo tự hào lắm 🎉"],
+  khia: ["Thạo Bậc {n} của {world} rồi á? Mo phải gọi cả vườn chim ra xem 🦜🎊"]
+});
+export const LEVELFAIL_LINES = tx({
+  hien: ["Chưa qua lần này, không sao đâu. Luyện thêm một chút rồi thử lại nhé 💪"],
+  khia: ["Suýt thì lên bậc… suýt thôi 😏 Luyện thêm rồi quay lại, Mo đợi ở đây"]
+});
 // Nhận xét tuần (📈 Tuần này của bạn): theo số ngày luyện trong tuần
 export const WEEK_LINES = tx({
   hien: {

@@ -18,7 +18,7 @@ export function dayProgress(save, now = Date.now()) {
 }
 
 // type: answer {cat,score,type,w} | stage {stars,w} | review | diag | speed {score} | survival {streak}
-//       record | boss {w, won} | time {secs}
+//       record | boss {w, won} | time {secs} | levelup {cat, tier}
 export function emit(save, type, data = {}, now = Date.now()) {
   const d = dayStr(now), out = { xp: 0, quests: [], bonus: false, badges: [], goal: false };
   logDay(save, type, data, now);
@@ -32,6 +32,7 @@ export function emit(save, type, data = {}, now = Date.now()) {
   }
   if (type === "stage" && data.stars >= 1) inc("stages");
   if (type === "review") inc("reviews");
+  if (type === "levelup") inc("levelups");
   if (type === "record") inc("records");
   if (type === "speed") best("speed", data.score);
   if (type === "survival") best("survival", data.streak);

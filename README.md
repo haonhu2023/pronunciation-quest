@@ -33,7 +33,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **Chuỗi ngày** có đóng băng: cứ 7 ngày liên tiếp được 1 lượt (giữ tối đa 2), lỡ 1 ngày không mất chuỗi.
 - **⚡ Tốc độ**: 60 giây nghe-chọn, combo nhân điểm tới ×4. **❤️ Sinh tồn**: 3 mạng, khó dần mỗi 5 câu.
 - **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
-- **25 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+- **27 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
 
 **Cuốn hút & hài hước (v3.5)**
 - **▶️ Luyện 5 phút**: một nút to trên bản đồ, ghép 8 câu gồm thẻ đến hạn, câu thuộc điểm yếu và 1 "tai nạn phát âm". Xong phiên có lời mời "⚡ Thêm 60 giây Tốc độ?".
@@ -43,6 +43,12 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (17 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
+
+**🧗 Bậc thạo và thử thách lên bậc (v3.12)**
+- Mỗi nhóm âm có **Bậc thạo 0–3** ("Thạo Bậc 2/3" trên bản đồ và đầu thế giới). Các màn luôn ra câu ở bậc bạn *đang luyện* (= bậc thạo + 1); người chơi cũ chưa có bậc thạo thì giữ nguyên bậc suy từ điểm kỹ năng như trước.
+- Khi điểm kỹ năng của nhóm từ 70, thế giới hiện **🚀 Thử thách lên Bậc N**: 6 câu đúng bậc N (nghe/nói cặp, đọc từ, đọc câu), trung bình từ 80 là lên bậc, mở câu khó hơn cho cả các màn, bài luyện lỗi và Luyện 5 phút. Trượt thì không mất gì và không đổi điểm kỹ năng; XP chỉ tính lần đạt đầu tiên của mỗi bậc. Huy hiệu mới 🧗 *Leo bậc* và 🏆 *Cao thủ*.
+- **Độ khó thích ứng ngay trong màn**: 2 câu đúng liên tiếp (từ 85 điểm) thì các câu còn lại khó lên một bậc, 2 câu kém liên tiếp (dưới 55) thì dễ xuống một bậc, Mo báo bằng một dòng nhỏ. Luôn trong bậc 1–3 và chỉ lệch ±1 so với bậc đang luyện; không có câu thay thế phù hợp thì giữ nguyên.
+- Hoàn toàn offline; logic ở `src/engine/levels.js` (thuần, có test).
 
 **🩺 Luyện đúng lỗi của tôi thông minh hơn (v3.11)**
 - Bài luyện giờ nhắm đúng lỗi **GẦN NHẤT** bạn mắc phải, không chỉ lỗi nhiều lần nhất từ trước đến giờ - vừa mắc một lỗi mới hôm nay là bài luyện kế tiếp đổi mục tiêu ngay, không cần đợi nó thành lỗi lớn nhất trong lịch sử.
@@ -171,11 +177,12 @@ src/engine/              logic thuần (test được bằng Node)
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc
   voices.js              chọn giọng vùng, tốc độ (nghe nhiều giọng)
   events.js              một cửa cho mọi hành động: thống kê, kỷ lục, thời gian, nhiệm vụ, huy hiệu
-  quests.js, achievements.js   nhiệm vụ hằng ngày, 25 huy hiệu
+  quests.js, achievements.js   nhiệm vụ hằng ngày, 27 huy hiệu
   modes.js               luật Tốc độ, Sinh tồn, Boss
   scorer.js              chọn bộ chấm (trình duyệt / Azure / tự đánh giá), hạn mức
   pilot.js, cohort.js    nhật ký/báo cáo thí điểm, tổng hợp nhóm và độ khớp máy–người nghe
   zip.js                 ghi/đọc ZIP (store + CRC32) cho bài đọc thí điểm
+  levels.js              bậc thạo, thử thách lên bậc, độ khó thích ứng trong màn
   session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO, luyện đúng lỗi của tôi
   report.js              báo cáo tuần (📈 Tuần này)
   ics.js                 tạo tệp lịch nhắc luyện (.ics lặp hằng ngày)

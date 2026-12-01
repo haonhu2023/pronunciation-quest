@@ -8,6 +8,7 @@ const DB = "pronunciation-quest", STORE = "kv", ID = "save";
 export function defaultSave() {
   return {
     v: SAVE_VERSION, t: 0, xp: 0, streak: 0, last: "", prog: {}, skill: {}, errs: {}, diag: "", ph: {}, srs: {}, hist: [],
+    mastery: {},    // bậc thạo từng nhóm âm: {cat: 0..3} (đã qua thử thách tới bậc nào)
     errLog: [],     // lỗi gần đây có mốc thời gian: [{key, ts, word}], giới hạn ERR_LOG_MAX (game.js)
     freeze: 0,      // số lượt đóng băng chuỗi
     stats: {},      // bộ đếm cho huy hiệu: answers, correct, reviews, records, bosses…
@@ -44,6 +45,7 @@ export function normalize(raw) {
     if (kind(v) === kind(s[k])) s[k] = v;
   }
   s.errLog = cleanErrLog(s.errLog);
+  s.mastery = Object.fromEntries(Object.entries(s.mastery).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= 3));
   return s;
 }
 export function exportText(save, now = new Date()) {

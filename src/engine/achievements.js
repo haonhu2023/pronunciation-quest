@@ -30,7 +30,9 @@ export const BADGES = [
   { id: "twister", icon: "🌀", name: "Lưỡi dẻo", desc: "Đọc một câu líu lưỡi từ 90 điểm", test: (s) => best(s, "twister") >= 90 },
   { id: "pairs10", icon: "🎯", name: "Miệng phân minh", desc: "Đọc đúng cả hai từ của một cặp 10 lần", test: (s) => st(s, "pairs") >= 10 },
   { id: "accident1", icon: "🚑", name: "Tai nạn đầu tiên", desc: "Mở thẻ Tai nạn phát âm đầu tiên", test: (s) => Object.keys(s.accidents || {}).length >= 1 },
-  { id: "accident10", icon: "📒", name: "Nhà sưu tầm tai nạn", desc: "Mở 10 thẻ trong Sổ tai nạn", test: (s) => Object.keys(s.accidents || {}).length >= 10 }
+  { id: "accident10", icon: "📒", name: "Nhà sưu tầm tai nạn", desc: "Mở 10 thẻ trong Sổ tai nạn", test: (s) => Object.keys(s.accidents || {}).length >= 10 },
+  { id: "levelup1", icon: "🧗", name: "Leo bậc", desc: "Qua thử thách lên bậc đầu tiên", test: (s) => st(s, "levelups") >= 1 },
+  { id: "mastery3", icon: "🏆", name: "Cao thủ", desc: "Thạo cả 3 bậc của một nhóm âm", test: (s) => Object.values(s.mastery || {}).some((m) => m >= 3) }
 ];
 for (const b of BADGES) { b.name = t(b.name); b.desc = t(b.desc); }
 // Trả về danh sách huy hiệu vừa mở (và ghi vào save.badges)

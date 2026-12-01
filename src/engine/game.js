@@ -115,6 +115,19 @@ export function unlocked(i) {
 export const tierOf = (d) => (typeof d[d.length - 1] === "number" ? d[d.length - 1] : 1);
 // Bậc tối đa theo kỹ năng: < 50 điểm chỉ bậc 1; 50–79 tới bậc 2; ≥ 80 mọi bậc; chưa đo thì tới bậc 2
 export const maxTier = (skill) => (skill == null ? 2 : skill < 50 ? 1 : skill < 80 ? 2 : 3);
+// Bậc đang luyện của một nhóm âm = bậc thạo + 1 (tối đa 3). Chưa có bậc thạo rõ ràng (người chơi cũ, hoặc chưa qua
+// thử thách nào) thì suy từ điểm kỹ năng như trước đây.
+export function tierFor(save, cat) {
+  const m = save && save.mastery && save.mastery[cat];
+  return Number.isInteger(m) ? Math.min(3, m + 1) : maxTier(save && save.skill ? save.skill[cat] : null);
+}
+// Bậc thạo để hiển thị: 0 = chưa thạo bậc nào, 3 = thạo hết
+export function masteryOf(save, cat) {
+  const m = save && save.mastery && save.mastery[cat];
+  if (Number.isInteger(m)) return m;
+  const sk = save && save.skill ? save.skill[cat] : null;
+  return sk == null ? 0 : maxTier(sk) - 1;
+}
 // Lấy n mục ngẫu nhiên trong bậc cho phép; thiếu thì bù bằng bậc kế tiếp (dễ trước)
 export function pickByTier(arr, n, max) {
   const ok = shuffle(arr.filter((d) => tierOf(d) <= max));
@@ -123,7 +136,7 @@ export function pickByTier(arr, n, max) {
   return [...ok, ...rest].slice(0, n);
 }
 export const STAGE_SIZE = { listen: 5, sort: 8, stress: 6, words: 6, sent: 4 };
-export function stageItems(w, kind, max = maxTier(w.cat === "mix" ? 100 : S() && S().skill[w.cat])) {
+export function stageItems(w, kind, max = w.cat === "mix" ? 3 : tierFor(S(), w.cat)) {
   const it = (type) => (d) => ({ type, d, cat: w.cat, w: w.id });
   const src = { listen: w.pairs, sort: w.sorts, stress: w.stress, words: w.words, sent: w.sentences }[kind];
   const type = { listen: "listen", sort: "sort", stress: "stress", words: "word", sent: "sent" }[kind];

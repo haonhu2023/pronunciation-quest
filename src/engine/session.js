@@ -1,6 +1,6 @@
 // Phiên "Luyện 5 phút", câu Tai nạn phát âm, thử thách líu lưỡi theo tuần. Thuần, test được bằng Node.
 import { ACCIDENTS, TWISTERS } from "../data/worlds.js";
-import { weakItems, need, REAL, WORLDS, stageItems, maxTier, pickByTier } from "./game.js";
+import { weakItems, need, REAL, WORLDS, stageItems, tierFor, pickByTier } from "./game.js";
 import { familyOf } from "../data/humor.js";
 import { phonesFromError, FINAL_KEYS, lastPhone, phoneOfLetters } from "./err-phone.js";
 import { dueItems, itemKey } from "./srs.js";
@@ -31,7 +31,7 @@ export function buildSession(save, now = Date.now()) {
   dueItems(save, now, SESSION_DUE).forEach(add);
   // 1 câu "nói cho máy phân biệt" ở nhóm yếu nhất có cặp từ
   const pw = [...REAL].filter((w) => w.pairs).sort((a, b) => need(b) - need(a))[0];
-  if (pw && out.length < SESSION_SIZE - 2) add(pairsayItem(pw, pickByTier(pw.pairs, 1, maxTier(save.skill[pw.cat]))[0]));
+  if (pw && out.length < SESSION_SIZE - 2) add(pairsayItem(pw, pickByTier(pw.pairs, 1, tierFor(save, pw.cat))[0]));
   for (const it of weakItems()) { if (out.length >= SESSION_SIZE - 1) break; if (it.type !== "pairsay") add(it); }
   const acc = accidentItem(pickAccident(save, new Set(out.filter((i) => i.type === "accident").map((i) => i.d.id))));
   if (!seen.has(itemKey(acc))) out.splice(Math.min(out.length, 3), 0, acc);
@@ -129,7 +129,7 @@ export function errDrill(save) {
   if (!top.length) return [];
   const per = Math.ceil(DRILL_SIZE / top.length), nPair = per >= DRILL_SIZE ? 3 : 2, out = [];
   for (const { key, cat } of top) {
-    const w = WORLDS.find((x) => x.cat === cat), max = maxTier(save.skill[cat]);
+    const w = WORLDS.find((x) => x.cat === cat), max = tierFor(save, cat);
     const tgt = drillTarget(key, save);
     let pairs;
     if (w.pairs) {
