@@ -57,7 +57,7 @@ test("nguồn sstress: từ HOA không phải từ chức năng, từ thường 
 test("thế giới rhythm: có sau Trọng âm từ, trước Boss; mở khi qua Trọng âm từ; màn đầu là sstress", () => {
   const cats = WORLDS.map((w) => w.cat);
   assert.equal(cats[cats.indexOf("stress") + 1], "rhythm");
-  assert.equal(cats[cats.indexOf("rhythm") + 1], "mix");
+  assert.equal(cats.at(-1), "mix");
   assert.equal(firstKind(rhythm), "sstress");
   assert.deepEqual(stagesOf(rhythm), ["sstress", "words", "sent"]);
   assert.ok(CAT_NAME.rhythm && BOSSES.rhythm && BOSSES.rhythm.lines.win);

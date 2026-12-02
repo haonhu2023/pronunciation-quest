@@ -11,8 +11,8 @@ export const PROFILES = {
   vi: { name: "Người Việt học tiếng Anh", priority: VI_PRIORITY },
   intl: {
     name: "Người học quốc tế (mọi tiếng mẹ đẻ)",
-    priority: { final: 0.9, cluster: 0.9, vowel: 0.85, lrn: 0.85, stress: 0.85, ending: 0.8, sh: 0.75, vb: 0.75, rhythm: 0.5, th: 0.4 },
-    level: { final: 1, cluster: 1, vowel: 2, lrn: 2, stress: 2, ending: 2, sh: 3, vb: 3, rhythm: 3, th: 4, mix: 5 },
+    priority: { final: 0.9, cluster: 0.9, vowel: 0.85, lrn: 0.85, stress: 0.85, ending: 0.8, sh: 0.75, vb: 0.75, rhythm: 0.5, diph: 0.5, th: 0.4 },
+    level: { final: 1, cluster: 1, vowel: 2, lrn: 2, stress: 2, ending: 2, sh: 3, vb: 3, rhythm: 3, diph: 3, th: 4, mix: 5 },
     evidence: {
       final: "Bỏ hoặc làm yếu phụ âm cuối là lỗi rất phổ biến ở người nói tiếng Trung, Nhật, Hàn, Thái, Tây Ban Nha… Theo Lingua Franca Core (Jenkins 2000), các phụ âm (trừ TH) là phần cốt lõi để người nghe quốc tế hiểu bạn; mất âm cuối làm nhiều từ trùng nhau (seat/see, bike/buy).",
       ending: "Đuôi -s và -ed mang nghĩa ngữ pháp (số nhiều, quá khứ). Người học có tiếng mẹ đẻ không biến đổi từ (Trung, Thái, Việt…) hay bỏ đuôi; người học tiếng Nhật, Hàn thường chèn thêm nguyên âm (walked → 'wokudo').",
@@ -24,13 +24,14 @@ export const PROFILES = {
       th: "Ai cũng thấy TH khó, nhưng theo Lingua Franca Core, thay /θ ð/ bằng /f v/ hay /t d/ hiếm khi làm người nghe quốc tế hiểu sai, và TH có tải chức năng thấp. Vì vậy với hồ sơ quốc tế, TH được xếp ưu tiên thấp nhất.",
       stress: "Lingua Franca Core coi trọng âm nhấn (nhấn đúng từ quan trọng trong câu) là cốt lõi. Field (2005) cho thấy đặt sai trọng âm từ làm người nghe khó nhận ra từ, kể cả người bản xứ. Người học từ các ngôn ngữ đọc theo nhịp âm tiết (Tây Ban Nha, Pháp, Trung…) hay đọc đều từng tiếng.",
       rhythm: "Theo Lingua Franca Core (Jenkins 2000), nhấn đúng từ quan trọng trong cụm là cốt lõi, còn nhịp stress-timed và dạng yếu của từ chức năng (the, a, to, of…) KHÔNG bắt buộc để người nghe quốc tế hiểu bạn. Nhưng người bản xứ đọc lướt các từ chức năng rất nhanh, nên luyện nhịp giúp bạn NGHE hiểu họ và nói tự nhiên hơn. Vì vậy với hồ sơ quốc tế, nhóm này xếp ưu tiên thấp. Lưu ý: trình duyệt chỉ nhận ra chữ, không chấm được nhịp giọng đọc, nên màn đầu là bài chọn từ được nhấn.",
+      diph: "Lingua Franca Core (Jenkins 2000) coi độ dài nguyên âm là cốt lõi nhưng cho phép nhiều biến thể về chất lượng nguyên âm, kể cả nguyên âm đôi, nên với hồ sơ quốc tế nhóm này xếp ưu tiên thấp. Tuy vậy đọc nguyên âm đôi thành nguyên âm đơn vẫn có thể làm người nghe phải đoán nghĩa (wait/wet, pain/pen, coat/cot); /ɜː/ (bird, girl, work) cũng không có ở nhiều ngôn ngữ nên hay bị đọc thành /ʌ/ hoặc /ɔː/. Tài liệu này chưa có nghiên cứu thực nghiệm riêng về nhóm này.",
       mix: "Màn tổng hợp: trộn tất cả các nhóm lỗi vào câu dài và tongue twister, giống tình huống nói thật."
     }
   }
 };
 PROFILES.east = {
   name: "Người nói tiếng Nhật / Hàn",
-  priority: { lrn: 1, cluster: 0.95, vb: 0.9, final: 0.85, vowel: 0.8, stress: 0.8, ending: 0.75, sh: 0.7, rhythm: 0.55, th: 0.4 },
+  priority: { lrn: 1, cluster: 0.95, vb: 0.9, final: 0.85, vowel: 0.8, stress: 0.8, ending: 0.75, sh: 0.7, rhythm: 0.55, diph: 0.55, th: 0.4 },
   evidence: {
     lrn: "Tiếng Nhật chỉ có một âm lỏng (giữa l và r), tiếng Hàn dùng chung một chữ ㄹ cho cả hai, nên light/right, glass/grass, collect/correct rất dễ lẫn. Đây là lỗi được nghiên cứu nhiều nhất ở người học Nhật – Hàn, và L–R có tải chức năng rất cao.",
     cluster: "Tiếng Nhật, Hàn gần như không có cụm phụ âm, nên người học hay chèn nguyên âm: strike → 'sutoraiku', street → 'seuteuriteu'. Lingua Franca Core yêu cầu giữ nguyên cụm phụ âm đầu từ.",
@@ -40,7 +41,7 @@ PROFILES.east = {
 };
 PROFILES.zh = {
   name: "Người nói tiếng Trung",
-  priority: { final: 1, ending: 0.9, cluster: 0.85, vowel: 0.85, lrn: 0.8, stress: 0.8, vb: 0.75, sh: 0.6, rhythm: 0.55, th: 0.45 },
+  priority: { final: 1, ending: 0.9, cluster: 0.85, vowel: 0.85, lrn: 0.8, stress: 0.8, vb: 0.75, sh: 0.6, rhythm: 0.55, diph: 0.55, th: 0.45 },
   evidence: {
     final: "Tiếng Phổ thông chỉ có -n và -ng ở cuối âm tiết, nên các phụ âm cuối khác (/t d k s z l v/) hay bị bỏ hoặc nuốt: bike → 'buy', seat → 'see'. Đây là lỗi ảnh hưởng nhiều nhất tới độ dễ hiểu của người học Trung Quốc.",
     ending: "Tiếng Trung không biến đổi hình thái từ, nên đuôi -s và -ed hay bị bỏ hoặc đọc thêm nguyên âm (walked → 'walk-ed'). Bỏ đuôi làm mất nghĩa số nhiều, quá khứ.",
@@ -50,7 +51,7 @@ PROFILES.zh = {
 };
 PROFILES.es = {
   name: "Người nói tiếng Tây Ban Nha / Bồ Đào Nha",
-  priority: { vowel: 1, cluster: 0.95, vb: 0.9, sh: 0.85, stress: 0.8, ending: 0.8, final: 0.7, rhythm: 0.55, lrn: 0.5, th: 0.4 },
+  priority: { vowel: 1, cluster: 0.95, vb: 0.9, sh: 0.85, stress: 0.8, ending: 0.8, final: 0.7, rhythm: 0.55, diph: 0.55, lrn: 0.5, th: 0.4 },
   evidence: {
     vowel: "Tiếng Tây Ban Nha chỉ có 5 nguyên âm, không phân biệt dài – ngắn, nên ship/sheep, full/fool, cat/cut rất dễ lẫn. Đây là lỗi gây hiểu nhầm nhiều nhất ở người học nói tiếng Tây Ban Nha.",
     cluster: "Tiếng Tây Ban Nha không có từ bắt đầu bằng s + phụ âm, nên người học thêm 'e' phía trước: Spain → 'Espain', school → 'eschool'. Cụm phụ âm cuối (texts, months) cũng hay bị rút gọn.",

@@ -64,11 +64,11 @@ test("báo cáo thí điểm: chỉ mã + số liệu, không tên/âm thanh/cà
   assert.throws(() => parseReport('{"kind":"other"}'), /không phải báo cáo/i);
   assert.deepEqual(["L10A-07", "ab", "a", "Nguyễn Văn A", "x".repeat(30)].map(validCode), [true, true, false, false, false]);
 });
-test("bài đọc thí điểm: 10 câu cố định, đủ 8 nhóm lỗi ban đầu (không đổi khi thêm thế giới mới: vb, rhythm)", () => {
+test("bài đọc thí điểm: 10 câu cố định, đủ 8 nhóm lỗi ban đầu (không đổi khi thêm thế giới mới: vb, rhythm, diph)", () => {
   const a = pilotSentences(), b = pilotSentences();
   assert.equal(a.length, 10);
   assert.deepEqual(a.map((x) => x.d[0]), b.map((x) => x.d[0]));
-  const ADDED = ["vb", "rhythm"];
+  const ADDED = ["vb", "rhythm", "diph"];
   for (const c of Object.keys(CAT_NAME).filter((c) => !ADDED.includes(c))) assert.ok(a.some((x) => x.cat === c), c);
   assert.ok(!a.some((x) => ADDED.includes(x.cat)));
 });

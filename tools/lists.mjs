@@ -326,6 +326,32 @@ export const LISTS = {
       ["The best way to learn is to practice every day", "Cách học tốt nhất là luyện tập mỗi ngày", 3]
     ]
   },
+  // 🌊 Nguyên âm đôi & /ɜː/: cặp tối thiểu giữa nguyên âm đôi (eɪ aɪ oʊ aʊ ɔɪ) và nguyên âm đơn gần giống, và /ɜː/ (bird)
+  diph: {
+    pairs: [
+      ["wait", "wet", 1], ["late", "let", 1], ["pain", "pen", 1], ["gate", "get", 1], ["bite", "bit", 1], ["time", "Tim", 1],
+      ["now", "no", 1], ["coat", "cot", 1],
+      ["right", "rate", 2], ["white", "wait", 2], ["hope", "hop", 2], ["note", "not", 2], ["down", "done", 2], ["found", "fund", 2],
+      ["toy", "tow", 2], ["coin", "cone", 2],
+      ["bird", "bud", 3], ["turn", "ton", 3], ["girl", "gull", 3], ["work", "walk", 3], ["shirt", "short", 3], ["first", "fast", 3],
+      ["burn", "barn", 3], ["hurt", "heart", 3]
+    ],
+    words: [
+      ["day", "ngày", 1], ["face", "khuôn mặt", 1], ["rain", "mưa", 1], ["nine", "chín", 1], ["time", "thời gian", 1], ["boat", "con thuyền", 1],
+      ["home", "nhà", 1], ["now", "bây giờ", 1],
+      ["night", "đêm", 2], ["five", "năm (số 5)", 2], ["phone", "điện thoại", 2], ["road", "con đường", 2], ["house", "ngôi nhà", 2],
+      ["town", "thị trấn", 2], ["boy", "cậu bé", 2], ["oil", "dầu", 2],
+      ["bird", "con chim", 3], ["girl", "cô gái", 3], ["word", "từ", 3], ["work", "công việc", 3], ["learn", "học", 3], ["turn", "rẽ, quay", 3],
+      ["early", "sớm", 3], ["nurse", "y tá", 3]
+    ],
+    sentences: [
+      ["The boy has a toy", "Cậu bé có một món đồ chơi", 1], ["I like my new bike", "Tôi thích chiếc xe đạp mới của mình", 1], ["Go home now", "Về nhà ngay bây giờ", 1],
+      ["The plane is late today", "Hôm nay máy bay đến trễ", 2], ["He found a coin in the house", "Anh ấy tìm thấy một đồng xu trong nhà", 2],
+      ["The phone is on the table", "Điện thoại ở trên bàn", 2], ["We can't wait in the rain", "Chúng ta không thể đợi dưới mưa", 2],
+      ["The early bird catches the worm", "Chim dậy sớm bắt được sâu", 3], ["The girl learned a new word at work", "Cô gái học được một từ mới ở chỗ làm", 3],
+      ["Turn right at the third house", "Rẽ phải ở ngôi nhà thứ ba", 3]
+    ]
+  },
   boss: {
     pairs: [
       ["thread", "shred", 2], ["clothes", "close", 2], ["thirty", "dirty", 2], ["walked", "walk", 2], ["sixth", "six", 3],
@@ -383,7 +409,9 @@ export const ACCIDENTS = [
   ["th", "Thank you!", "Tank you!", "Cảm ơn bạn!", "Xe tăng bạn! 🪖", "🪖"],
   ["th", "I think so.", "I sink so.", "Tôi nghĩ vậy.", "Tôi… chìm vậy. 🌊", "🌊"],
   ["stress", "I ate a dessert.", "I ate a desert.", "Tôi ăn món tráng miệng.", "Tôi ăn… cả sa mạc. 🏜️", "🏜️"],
-  ["rhythm", "I can come tonight.", "I can't come tonight.", "Tối nay tôi đến được.", "Tối nay tôi KHÔNG đến được (mọi người ngồi chờ vô ích 😅)", "🙅"]
+  ["rhythm", "I can come tonight.", "I can't come tonight.", "Tối nay tôi đến được.", "Tối nay tôi KHÔNG đến được (mọi người ngồi chờ vô ích 😅)", "🙅"],
+  ["diph", "I bought a coat.", "I bought a cot.", "Tôi mua một cái áo khoác.", "Tôi mua… một cái giường xếp. 🛏️", "🛏️"],
+  ["diph", "Let's wait here.", "Let's wet here.", "Mình đợi ở đây nhé.", "Mình… làm ướt chỗ này nhé. 💦", "💦"]
 ];
 
 // 🌀 Câu líu lưỡi cho thử thách tuần: [câu, nghĩa/ghi chú, nhóm lỗi luyện nhiều nhất]

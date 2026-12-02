@@ -10,7 +10,7 @@ test("chưa kiểm tra đầu vào thì chưa có đề xuất; chỉ thế gi�
   assert.deepEqual(WORLDS.map((_, i) => unlocked(i)), WORLDS.map((_, i) => i === 0));
 });
 test("đề xuất xếp theo (100 − điểm) × ưu tiên và được mở khóa sớm", () => {
-  Object.assign(store.save, { diag: "2026-11-22", skill: { final: 90, ending: 90, cluster: 90, lrn: 90, sh: 90, vowel: 90, vb: 90, th: 0, stress: 30, rhythm: 90 } }); // th: 100×0,6=60 > stress: 70×0,8=56
+  Object.assign(store.save, { diag: "2026-11-22", skill: { final: 90, ending: 90, cluster: 90, lrn: 90, sh: 90, vowel: 90, vb: 90, th: 0, stress: 30, rhythm: 90, diph: 90 } }); // th: 100×0,6=60 > stress: 70×0,8=56
   const rec = recommended();
   assert.deepEqual(rec, ["th", "stress", "final"]);
   assert.ok(unlocked(WORLDS.findIndex((w) => w.id === "th")));
@@ -34,11 +34,11 @@ test("recordSkill: lần đầu lấy nguyên điểm, sau đó trung bình trư
   recordSkill("mix", 100);
   assert.equal(store.save.skill.mix, undefined);
 });
-test("bài kiểm tra đầu vào: 2 câu × mỗi nhóm lỗi (10 nhóm = 20 câu); không có mic thì không có câu đọc", () => {
+test("bài kiểm tra đầu vào: 2 câu × mỗi nhóm lỗi (11 nhóm = 22 câu); không có mic thì không có câu đọc", () => {
   for (const can of [true, false]) {
     const items = diagItems(can);
     assert.equal(items.length, 2 * Object.keys(CAT_NAME).length);
-    assert.equal(items.length, 20);
+    assert.equal(items.length, 22);
     for (const c of Object.keys(CAT_NAME)) assert.equal(items.filter((i) => i.cat === c).length, 2, c);
     assert.equal(items.some((i) => i.type === "word"), can);
   }

@@ -59,7 +59,7 @@ export const pairsayItem = (w, d) => ({ type: "pairsay", d, cat: w.cat, w: w.id 
 
 // 🩺 Luyện đúng lỗi của tôi: 2 lỗi máy ghi nhiều nhất → thế giới tương ứng → 8 câu (nghe, nói cặp, đọc từ)
 // "omit" (bỏ sót cả một từ) cố ý không có ở đây: nó không phải lỗi âm cuối, và chưa có thế giới luyện riêng.
-export const FAMILY_CAT = { final: "final", ending: "ending", cluster: "cluster", th: "th", sh: "sh", lrn: "lrn", v: "vb", vowel: "vowel", stress: "stress", rhythm: "rhythm" };
+export const FAMILY_CAT = { final: "final", ending: "ending", cluster: "cluster", th: "th", sh: "sh", lrn: "lrn", v: "vb", vowel: "vowel", stress: "stress", rhythm: "rhythm", diph: "diph" };
 export const DRILL_SIZE = 8, DRILL_MIN = 3; // gợi ý trên bản đồ khi một nhóm lỗi đã gặp ≥ DRILL_MIN lần
 // Xếp hạng theo lỗi GẦN NHẤT (errLog), không chỉ theo tổng số lần. Mỗi kết quả có:
 //   total    – tổng lỗi của cả nhóm (xếp hạng khi trùng thời điểm, ngưỡng gợi ý DRILL_MIN)

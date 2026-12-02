@@ -4,7 +4,7 @@
 // sorts: [từ, đáp án, "ed"|"s", bậc] · stress: [từ, "âm|tiết", vị trí trọng âm (0-based), nghĩa, bậc]
 
 // Trọng số ưu tiên: mức ảnh hưởng tới độ dễ hiểu (tải chức năng + mức bằng chứng)
-export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6,"vb":0.55,"rhythm":0.7};
+export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6,"vb":0.55,"rhythm":0.7,"diph":0.65};
 
 export const WORLDS = [
  {
@@ -3896,6 +3896,384 @@ export const WORLDS = [
   ]
  },
  {
+  "id": "diph",
+  "cat": "diph",
+  "icon": "🌊",
+  "title": "Nguyên âm đôi & /ɜː/",
+  "sounds": "/eɪ/ /aɪ/ /oʊ/ /aʊ/ /ɔɪ/ · /ɜː/",
+  "level": "Cấp 3",
+  "evidence": "Nguyên âm đôi tiếng Anh (/eɪ/ trong day, /aɪ/ trong time, /oʊ/ trong go, /aʊ/ trong now, /ɔɪ/ trong boy) là âm trượt từ vị trí này sang vị trí khác; người học thường đọc thành nguyên âm đơn (wait → wet, coat → cot). /ɜː/ (bird, girl, work) không có trong tiếng Việt nên hay bị đọc thành /ʌ/ hoặc /ɔː/ (bird → bud, shirt → short). Tài liệu này chưa có nghiên cứu thực nghiệm riêng về nhóm này; đây là mô tả âm vị chuẩn và quan sát giảng dạy. Theo Gao & Weinberger (2018) lỗi nguyên âm bị người nghe đánh giá là 'nặng giọng' hơn lỗi phụ âm.",
+  "tip": "Nguyên âm đôi là MỘT âm trượt, không phải hai âm rời: day = /d/ + /e/ trượt lên /ɪ/, đừng dừng ở /e/ (wait ≠ wet). Với /ɜː/ (bird): môi thả lỏng, lưỡi ở giữa miệng, kéo dài và không chu môi (khác /ɔː/ trong short, khác /ʌ/ trong bud).",
+  "pairs": [
+   [
+    "wait",
+    "wet",
+    "/weɪt/",
+    "/wet/",
+    1
+   ],
+   [
+    "late",
+    "let",
+    "/leɪt/",
+    "/let/",
+    1
+   ],
+   [
+    "pain",
+    "pen",
+    "/peɪn/",
+    "/pen/",
+    1
+   ],
+   [
+    "gate",
+    "get",
+    "/ɡeɪt/",
+    "/ɡet/",
+    1
+   ],
+   [
+    "bite",
+    "bit",
+    "/baɪt/",
+    "/bɪt/",
+    1
+   ],
+   [
+    "time",
+    "Tim",
+    "/taɪm/",
+    "/tɪm/",
+    1
+   ],
+   [
+    "now",
+    "no",
+    "/naʊ/",
+    "/noʊ/",
+    1
+   ],
+   [
+    "coat",
+    "cot",
+    "/koʊt/",
+    "/kɑːt/",
+    1
+   ],
+   [
+    "right",
+    "rate",
+    "/raɪt/",
+    "/reɪt/",
+    2
+   ],
+   [
+    "white",
+    "wait",
+    "/waɪt/",
+    "/weɪt/",
+    2
+   ],
+   [
+    "hope",
+    "hop",
+    "/hoʊp/",
+    "/hɑːp/",
+    2
+   ],
+   [
+    "note",
+    "not",
+    "/noʊt/",
+    "/nɑːt/",
+    2
+   ],
+   [
+    "down",
+    "done",
+    "/daʊn/",
+    "/dʌn/",
+    2
+   ],
+   [
+    "found",
+    "fund",
+    "/faʊnd/",
+    "/fʌnd/",
+    2
+   ],
+   [
+    "toy",
+    "tow",
+    "/tɔɪ/",
+    "/toʊ/",
+    2
+   ],
+   [
+    "coin",
+    "cone",
+    "/kɔɪn/",
+    "/koʊn/",
+    2
+   ],
+   [
+    "bird",
+    "bud",
+    "/bɜːrd/",
+    "/bʌd/",
+    3
+   ],
+   [
+    "turn",
+    "ton",
+    "/tɜːrn/",
+    "/tʌn/",
+    3
+   ],
+   [
+    "girl",
+    "gull",
+    "/ɡɜːrl/",
+    "/ɡʌl/",
+    3
+   ],
+   [
+    "work",
+    "walk",
+    "/wɜːrk/",
+    "/wɔːk/",
+    3
+   ],
+   [
+    "shirt",
+    "short",
+    "/ʃɜːrt/",
+    "/ʃɔːrt/",
+    3
+   ],
+   [
+    "first",
+    "fast",
+    "/fɜːrst/",
+    "/fæst/",
+    3
+   ],
+   [
+    "burn",
+    "barn",
+    "/bɜːrn/",
+    "/bɑːrn/",
+    3
+   ],
+   [
+    "hurt",
+    "heart",
+    "/hɜːrt/",
+    "/hɑːrt/",
+    3
+   ]
+  ],
+  "words": [
+   [
+    "day",
+    "/deɪ/",
+    "ngày",
+    1
+   ],
+   [
+    "face",
+    "/feɪs/",
+    "khuôn mặt",
+    1
+   ],
+   [
+    "rain",
+    "/reɪn/",
+    "mưa",
+    1
+   ],
+   [
+    "nine",
+    "/naɪn/",
+    "chín",
+    1
+   ],
+   [
+    "time",
+    "/taɪm/",
+    "thời gian",
+    1
+   ],
+   [
+    "boat",
+    "/boʊt/",
+    "con thuyền",
+    1
+   ],
+   [
+    "home",
+    "/hoʊm/",
+    "nhà",
+    1
+   ],
+   [
+    "now",
+    "/naʊ/",
+    "bây giờ",
+    1
+   ],
+   [
+    "night",
+    "/naɪt/",
+    "đêm",
+    2
+   ],
+   [
+    "five",
+    "/faɪv/",
+    "năm (số 5)",
+    2
+   ],
+   [
+    "phone",
+    "/foʊn/",
+    "điện thoại",
+    2
+   ],
+   [
+    "road",
+    "/roʊd/",
+    "con đường",
+    2
+   ],
+   [
+    "house",
+    "/haʊs/",
+    "ngôi nhà",
+    2
+   ],
+   [
+    "town",
+    "/taʊn/",
+    "thị trấn",
+    2
+   ],
+   [
+    "boy",
+    "/bɔɪ/",
+    "cậu bé",
+    2
+   ],
+   [
+    "oil",
+    "/ɔɪl/",
+    "dầu",
+    2
+   ],
+   [
+    "bird",
+    "/bɜːrd/",
+    "con chim",
+    3
+   ],
+   [
+    "girl",
+    "/ɡɜːrl/",
+    "cô gái",
+    3
+   ],
+   [
+    "word",
+    "/wɜːrd/",
+    "từ",
+    3
+   ],
+   [
+    "work",
+    "/wɜːrk/",
+    "công việc",
+    3
+   ],
+   [
+    "learn",
+    "/lɜːrn/",
+    "học",
+    3
+   ],
+   [
+    "turn",
+    "/tɜːrn/",
+    "rẽ, quay",
+    3
+   ],
+   [
+    "early",
+    "/ˈɜːrli/",
+    "sớm",
+    3
+   ],
+   [
+    "nurse",
+    "/nɜːrs/",
+    "y tá",
+    3
+   ]
+  ],
+  "sentences": [
+   [
+    "The boy has a toy",
+    "Cậu bé có một món đồ chơi",
+    1
+   ],
+   [
+    "I like my new bike",
+    "Tôi thích chiếc xe đạp mới của mình",
+    1
+   ],
+   [
+    "Go home now",
+    "Về nhà ngay bây giờ",
+    1
+   ],
+   [
+    "The plane is late today",
+    "Hôm nay máy bay đến trễ",
+    2
+   ],
+   [
+    "He found a coin in the house",
+    "Anh ấy tìm thấy một đồng xu trong nhà",
+    2
+   ],
+   [
+    "The phone is on the table",
+    "Điện thoại ở trên bàn",
+    2
+   ],
+   [
+    "We can't wait in the rain",
+    "Chúng ta không thể đợi dưới mưa",
+    2
+   ],
+   [
+    "The early bird catches the worm",
+    "Chim dậy sớm bắt được sâu",
+    3
+   ],
+   [
+    "The girl learned a new word at work",
+    "Cô gái học được một từ mới ở chỗ làm",
+    3
+   ],
+   [
+    "Turn right at the third house",
+    "Rẽ phải ở ngôi nhà thứ ba",
+    3
+   ]
+  ]
+ },
+ {
   "id": "boss",
   "cat": "mix",
   "icon": "🏆",
@@ -4622,6 +5000,40 @@ export const ACCIDENTS = [
   "ipa": [
    "/kæn/",
    "/kænt/"
+  ]
+ },
+ {
+  "id": "diph-coat-cot",
+  "cat": "diph",
+  "say": "I bought a coat.",
+  "wrong": "I bought a cot.",
+  "okVi": "Tôi mua một cái áo khoác.",
+  "badVi": "Tôi mua… một cái giường xếp. 🛏️",
+  "emoji": "🛏️",
+  "pair": [
+   "coat",
+   "cot"
+  ],
+  "ipa": [
+   "/koʊt/",
+   "/kɑːt/"
+  ]
+ },
+ {
+  "id": "diph-wait-wet",
+  "cat": "diph",
+  "say": "Let's wait here.",
+  "wrong": "Let's wet here.",
+  "okVi": "Mình đợi ở đây nhé.",
+  "badVi": "Mình… làm ướt chỗ này nhé. 💦",
+  "emoji": "💦",
+  "pair": [
+   "wait",
+   "wet"
+  ],
+  "ipa": [
+   "/weɪt/",
+   "/wet/"
   ]
  }
 ];

@@ -33,6 +33,22 @@ export const SUBS = [
   ["ee", "i", "Nguyên âm dài → ngắn", "Kéo dài /iː/, căng môi như cười."],
   ["ea", "i", "Nguyên âm dài → ngắn", "Kéo dài /iː/, căng môi như cười."],
   ["i", "ee", "Nguyên âm ngắn → dài", "/ɪ/ ngắn và thả lỏng."],
+  // Nguyên âm đôi bị đọc thành nguyên âm đơn (wait → wet, coat → cot) và /ɜː/ bị đọc thành nguyên âm khác (bird → bud)
+  ["ai", "e", "Nguyên âm đôi → đơn", "Nguyên âm đôi là MỘT âm trượt: kéo từ /e/ lên /ɪ/, đừng dừng giữa chừng."],
+  ["ate", "et", "Nguyên âm đôi → đơn", "Nguyên âm đôi là MỘT âm trượt: kéo từ /e/ lên /ɪ/, đừng dừng giữa chừng."],
+  ["ite", "it", "Nguyên âm đôi → đơn", "/aɪ/ trượt từ /a/ lên /ɪ/, kéo dài hơn /ɪ/ ngắn."],
+  ["ime", "im", "Nguyên âm đôi → đơn", "/aɪ/ trượt từ /a/ lên /ɪ/, kéo dài hơn /ɪ/ ngắn."],
+  ["oa", "o", "Nguyên âm đôi → đơn", "/oʊ/ trượt từ /o/ tròn môi sang /ʊ/, không dừng ở /ɑː/."],
+  ["ope", "op", "Nguyên âm đôi → đơn", "/oʊ/ trượt từ /o/ tròn môi sang /ʊ/, không dừng ở /ɑː/."],
+  ["ote", "ot", "Nguyên âm đôi → đơn", "/oʊ/ trượt từ /o/ tròn môi sang /ʊ/, không dừng ở /ɑː/."],
+  ["ou", "u", "Nguyên âm đôi → đơn", "/aʊ/ trượt từ /a/ sang /ʊ/, môi tròn dần."],
+  ["irl", "ull", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, lưỡi ở giữa miệng, kéo dài; không chu môi."],
+  ["or", "al", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, không chu môi như /ɔː/ (work ≠ walk)."],
+  ["ir", "u", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, lưỡi ở giữa miệng, kéo dài; không chu môi như /ɔː/."],
+  ["ur", "o", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, lưỡi ở giữa miệng, kéo dài."],
+  ["ir", "or", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, không chu môi như /ɔː/ (shirt ≠ short)."],
+  ["ir", "a", "/ɜː/ → nguyên âm khác", "/ɜː/: miệng khép vừa, không há rộng như /æ/."],
+  ["ur", "ar", "/ɜː/ → nguyên âm khác", "/ɜː/: lưỡi giữa miệng, không kéo thấp xuống như /ɑː/."],
   ["i", "ea", "Nguyên âm ngắn → dài", "/ɪ/ ngắn và thả lỏng."],
   ["oo", "u", "Nguyên âm dài → ngắn", "Kéo dài /uː/, chu môi tròn."],
   ["u", "oo", "Nguyên âm ngắn → dài", "/ʊ/ ngắn, môi thả lỏng."],
@@ -43,7 +59,7 @@ export const SUBS = [
 ].map(([a, b, k, tip]) => [a, b, k, tr(tip)]);
 // Các khóa lỗi cố định (lưu trong dữ liệu, dịch khi hiển thị)
 export const ERR_KEYS = ["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s", "Thêm /s/ thừa", "-ed đọc thành /ɪd/", "Chèn nguyên âm vào cụm",
-  "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều", "Nhấn nhầm từ chức năng", "Bỏ nhấn từ nội dung"];
+  "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều", "Nhấn nhầm từ chức năng", "Bỏ nhấn từ nội dung", "Nguyên âm đôi → đơn", "/ɜː/ → nguyên âm khác"];
 // Tên lỗi để hiển thị (khóa lỗi lưu trong dữ liệu luôn là tiếng Việt)
 export function errName(key = "") {
   let m = key.match(/^Bỏ âm cuối (\/.+\/)$/);
@@ -58,7 +74,8 @@ export function analyze(target, heard) {
   if (!t || !h || t === h) return null;
   // "mouth" → "mout" không phải bỏ âm cuối "h": th/sh/ch là MỘT âm, đây là lỗi thay âm (TH → T) xử lý ở dưới
   const splitsDigraph = t.length === h.length + 1 && t.endsWith("h") && /[tsc]$/.test(h);
-  if (t.startsWith(h) && h.length >= 2 && !splitsDigraph) {
+  // "e" cuối là chữ câm (bite → "bit"), "w/y" sau nguyên âm là một phần nguyên âm đôi (now → "no"): đó không phải bỏ âm cuối, để các luật bên dưới xử lý
+  if (t.startsWith(h) && h.length >= 2 && !splitsDigraph && t.slice(h.length) !== "e" && !(/^[wy]$/.test(t.slice(h.length)) && /[aeiou]$/.test(h))) {
     const lost = t.slice(h.length);
     if (/^(e?d)$/.test(lost)) return { key: "Bỏ đuôi -ed", msg: tr("Bạn bỏ mất đuôi -ed. Đọc rõ /t/, /d/ hoặc /ɪd/ ở cuối.") };
     if (/^(e?s)$/.test(lost)) return { key: "Bỏ đuôi -s", msg: tr("Bạn bỏ mất đuôi -s. Giữ âm /s/, /z/ hoặc /ɪz/ ở cuối.") };
@@ -84,9 +101,9 @@ export function analyze(target, heard) {
   if (exact) return exact;
   const groups = (s) => (s.match(/[aeiouy]+/g) || []).length;
   const epen = { key: "Chèn nguyên âm vào cụm", msg: tr("Bạn chèn thêm nguyên âm vào cụm phụ âm (kiểu sport → support). Ghép các phụ âm sát nhau, không thêm 'ơ'.") };
-  for (let i = 0; i < h.length; i++) if (VOW.includes(h[i]) && h.slice(0, i) + h.slice(i + 1) === t) return epen;
+  for (let i = 0; i < h.length; i++) if (VOW.includes(h[i]) && !(i === h.length - 1 && h[i] === "e") && h.slice(0, i) + h.slice(i + 1) === t) return epen;
   for (let i = 0; i < t.length; i++)
-    if (!VOW.includes(t[i]) && t.slice(0, i) + t.slice(i + 1) === h)
+    if (!VOW.includes(t[i]) && !(/[wy]/.test(t[i]) && i > 0 && VOW.includes(t[i - 1])) && t.slice(0, i) + t.slice(i + 1) === h)
       return { key: "Bỏ phụ âm trong cụm", msg: tr("Bạn bỏ mất phụ âm “{c}”. Đọc đủ từng phụ âm trong cụm.", { c: t[i] }) };
   const fuzzy = subs(1);
   if (fuzzy) return fuzzy;

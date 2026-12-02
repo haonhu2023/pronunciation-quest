@@ -11,7 +11,7 @@ const BY_KEY = {
   "Bỏ âm cuối": ["t", null], "Bỏ đuôi -ed": ["t", null], "Bỏ đuôi -s": ["s", null]
 };
 // Lỗi chỉ có lời khuyên bằng chữ (không gắn với một âm)
-export const TEXT_ONLY = new Set(["Thêm /s/ thừa", "-ed đọc thành /ɪd/", "Chèn nguyên âm vào cụm", "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều"]);
+export const TEXT_ONLY = new Set(["Thêm /s/ thừa", "-ed đọc thành /ɪd/", "Chèn nguyên âm vào cụm", "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều", "Nguyên âm đôi → đơn", "/ɜː/ → nguyên âm khác"]);
 
 // ipa: phiên âm của từ đang đọc (nếu biết), để chọn đúng biến thể, ví dụ "this" là /ð/ chứ không phải /θ/
 // Âm cuối của một phiên âm IPA, ví dụ /maʊθ/ → θ, /dɑːɡz/ → z, /tʃeɪndʒ/ → dʒ

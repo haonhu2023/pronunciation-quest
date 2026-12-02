@@ -49,7 +49,7 @@ test("▶️ Luyện 5 phút: 8 câu có 1 tai nạn, xong thì tổng kết và
   await page.locator("#back").click();
   await page.locator('nav button[data-go="prof"]').click();
   await expect(page.locator(".accpage.got")).toHaveCount(1);
-  await expect(page.locator("h3", { hasText: "Sổ tai nạn" })).toContainText("1/31");
+  await expect(page.locator("h3", { hasText: "Sổ tai nạn" })).toContainText("1/33");
 });
 
 test("🚑 Câu tai nạn: chọn sai vẫn hiện thẻ hài hước và nút xem khẩu hình", async ({ page }) => {

@@ -19,7 +19,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 ## Cách hoạt động
 **Học hiệu quả**
-1. **Kiểm tra đầu vào** (20 câu, khoảng 5 phút): đo điểm của bạn ở 10 nhóm lỗi hay gặp. Sau 14 ngày, game nhắc kiểm tra lại.
+1. **Kiểm tra đầu vào** (22 câu, khoảng 5 phút): đo điểm của bạn ở 11 nhóm lỗi hay gặp. Sau 14 ngày, game nhắc kiểm tra lại.
 2. **Lộ trình cá nhân**: 3 thế giới ưu tiên được tính bằng (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu, và được mở khóa ngay.
 3. **Luyện theo bậc khó**: mỗi thế giới có 3 bậc; câu hỏi được chọn theo kỹ năng của bạn.
 4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng và tốc độ mỗi lần phát (high variability phonetic training).
@@ -43,6 +43,13 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (17 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
+
+**🌊 Thế giới "Nguyên âm đôi & /ɜː/" (v3.14)**
+- Thế giới thứ 11, sau Nhấn câu & nhịp điệu. 24 cặp tối thiểu giữa nguyên âm đôi (/eɪ aɪ oʊ aʊ ɔɪ/) và nguyên âm đơn gần giống (wait/wet, bite/bit, coat/cot, found/fund) cùng /ɜː/ (bird/bud, shirt/short, work/walk), 24 từ, 10 câu, boss 🌪️ Lốc Xoáy Nguyên Âm, 2 thẻ tai nạn (coat → cot, wait → wet).
+- Dùng lại các màn nghe phân biệt, nói cho máy phân biệt, đọc từ, đọc câu. Máy gọi tên hai lỗi mới: **Nguyên âm đôi → đơn** (wait → "wet") và **/ɜː/ → nguyên âm khác** (bird → "bud"), thuộc họ lỗi riêng nên "Luyện đúng lỗi của tôi" ra bài của đúng thế giới này.
+- Nhân tiện sửa chẩn đoán: "e" câm (bite → "bit") và "w/y" sau nguyên âm (now → "no") không còn bị gọi nhầm là "bỏ âm cuối".
+- **Nói thẳng:** tài liệu này chưa có nghiên cứu thực nghiệm riêng về nhóm này (mô tả âm vị chuẩn và quan sát giảng dạy). Theo Lingua Franca Core, độ dài nguyên âm là cốt lõi nhưng chất lượng nguyên âm được phép biến thể, nên hồ sơ quốc tế xếp ưu tiên thấp (0,5; người Việt 0,65, là ước lượng). Chẩn đoán dựa vào chữ máy ghi nên chỉ nhận ra một phần các cặp (19/24 cặp theo chiều từ đích → chữ máy nghe), phần còn lại vẫn chấm điểm nhưng không gọi tên lỗi.
+- Chưa có sơ đồ khẩu hình cho các âm này.
 
 **🥁 Thế giới "Nhấn câu & nhịp điệu" (v3.13)**
 - Thế giới thứ 10, nằm sau Trọng âm từ. Tiếng Việt đọc theo nhịp âm tiết nên người Việt hay đọc đều từng tiếng; tiếng Anh **nhấn các từ mang nghĩa** (danh từ, động từ chính, tính từ, trạng từ, phủ định) và **đọc lướt từ chức năng** (the, a, to, of, can, was, he…).
@@ -116,7 +123,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 | 1 | Âm cuối bị nuốt · Đuôi -s/-ed | Nghe phân biệt · Phân loại đuôi /t d ɪd/, /s z ɪz/ |
 | 2 | Cụm phụ âm · L–R–N | Nghe phân biệt |
 | 3 | S–SH–Z–J · Nguyên âm dài/ngắn · V–W–B–P–F | Nghe phân biệt |
-| 4 | Âm TH · Trọng âm từ · Nhấn câu & nhịp điệu | Nghe phân biệt · Tìm âm tiết nhấn · Chạm từ được nhấn |
+| 4 | Âm TH · Trọng âm từ · Nhấn câu & nhịp điệu · Nguyên âm đôi & /ɜː/ | Nghe phân biệt · Tìm âm tiết nhấn · Chạm từ được nhấn |
 | 5 | Đấu trường Boss | Tổng hợp |
 
 Mỗi thế giới có 3 thử thách (nhận biết → đọc từ → đọc câu), chấm 0–3 sao. Có XP, cấp bậc và chuỗi ngày luyện, lưu trong localStorage.
@@ -172,7 +179,7 @@ Khi thêm hoặc đổi tên file trong `src/` hay `icons/`, cập nhật `PRECA
 ```
 index.html, style.css, manifest.webmanifest, sw.js, icons/
 src/main.js              khởi động, điều hướng, đăng ký service worker
-src/data/worlds.js       nội dung 11 thế giới (10 nhóm lỗi + Boss) (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
+src/data/worlds.js       nội dung 12 thế giới (11 nhóm lỗi + Boss) (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
 src/engine/              logic thuần (test được bằng Node)
   analyze.js             suy loại lỗi từ chữ máy nghe được
   scoring.js             chấm điểm từ/câu

@@ -18,9 +18,11 @@ Vì vậy game kết hợp hai thứ: (1) thứ tự ưu tiên rút từ nghiên
 | 8 | **Trọng âm từ** | Tiếng Việt là ngôn ngữ đơn âm tiết, đọc theo nhịp âm tiết (syllable-timed) nên gần như không có trọng âm từ. Nhiều nghiên cứu ghi nhận đặt sai trọng âm ở từ nhiều âm tiết. Levis khuyên ưu tiên ngữ điệu và trọng âm song song với âm. | Cao với độ dễ hiểu | Cấp 4 · Trọng âm |
 | 9 | **Nhấn câu & nhịp điệu** (từ nội dung nhấn, từ chức năng đọc nhẹ; từ ghép nhấn âm đầu) | **Chưa có nghiên cứu riêng cho người Việt trong tài liệu này.** Đây là quy tắc nhịp chuẩn của tiếng Anh (stress-timed) cộng với đặc điểm tiếng Việt đọc theo nhịp âm tiết (như mục 8). Theo Lingua Franca Core (Jenkins 2000), nhấn đúng từ quan trọng là cốt lõi còn nhịp và dạng yếu của từ chức năng thì KHÔNG; vì vậy hồ sơ quốc tế xếp ưu tiên thấp, và nhóm này chủ yếu giúp nghe hiểu người bản xứ. Trình duyệt không chấm được nhịp giọng đọc. | Trung bình (ước lượng, chưa có số đo) | Cấp 4 · Nhấn câu |
 
+| 10 | **Nguyên âm đôi & /ɜː/** (wait/wet, coat/cot, bird/bud) | **Chưa có nghiên cứu thực nghiệm riêng trong tài liệu này**: mô tả âm vị chuẩn và quan sát giảng dạy (đọc nguyên âm đôi thành đơn; /ɜː/ không có trong tiếng Việt). Gao & Weinberger (2018, đã nêu ở mục 6): lỗi nguyên âm bị đánh giá 'nặng giọng' hơn lỗi phụ âm. Theo Lingua Franca Core (Jenkins 2000) chất lượng nguyên âm được phép biến thể nên hồ sơ quốc tế xếp thấp. | Trung bình (ước lượng, chưa có số đo) | Cấp 3 · Nguyên âm đôi |
+
 ## Cách game áp dụng
 - **Thứ tự cấp độ** theo mức ảnh hưởng tới độ dễ hiểu (Munro & Derwing 2006: tập trung vào lỗi tải cao giúp người nghe hiểu tốt hơn). Vì thế TH bị đẩy xuống sau, dù là lỗi "nổi tiếng" nhất.
-- **Kiểm tra đầu vào** (20 câu, 2 câu cho mỗi nhóm lỗi) đo điểm thực của người chơi, rồi xếp lộ trình theo `(100 − điểm) × trọng số ưu tiên`.
+- **Kiểm tra đầu vào** (22 câu, 2 câu cho mỗi nhóm lỗi) đo điểm thực của người chơi, rồi xếp lộ trình theo `(100 − điểm) × trọng số ưu tiên`.
 - **Chẩn đoán lỗi tự động**: so từ máy nghe được với từ đích để gọi tên lỗi (bỏ âm cuối, thêm /s/, chèn nguyên âm, TH→T, SH→S, L→N…), rồi cộng dồn vào "Hồ sơ phát âm".
 
 ## Nguồn

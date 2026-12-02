@@ -11,7 +11,7 @@ test("hồ sơ: 8 thẻ tiến bộ, dòng 'tiến bộ nhiều nhất', bảng 
   await page.goto("/");
   await expect(page.locator(".retest")).toContainText("Đã 21 ngày");
   await page.locator('nav button[data-go="prof"]').click();
-  await expect(page.locator(".tile")).toHaveCount(10);
+  await expect(page.locator(".tile")).toHaveCount(11);
   await expect(page.locator(".best")).toContainText("Âm cuối +18 điểm kể từ 1/11");
   const finalTile = page.locator(".tile", { hasText: "Âm cuối" });
   await expect(finalTile.locator(".tv")).toHaveText("68/100");

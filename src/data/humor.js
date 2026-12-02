@@ -34,6 +34,7 @@ export function familyOf(key = "") {
   if (/^(SH|S|CH|J|Z) →|\/(ʃ|ʒ|tʃ|dʒ|s|z)\//.test(key)) return "sh";
   if (/^(R|L|N) →|\/(r|ɹ|l|n)\//.test(key)) return "lrn";
   if (/^(V|W|F|P|B) →|\/[vwbfp]\//.test(key)) return "v";
+  if (/đôi → đơn|\/ɜː\/ → nguyên âm|\/(eɪ|aɪ|oʊ|aʊ|ɔɪ|ɝ|ɜː)\//.test(key)) return "diph";
   if (/[Nn]guyên âm|\/(æ|e|ɛ|ʌ|ɑ|ɑː|ɔ|ɔː|ə|ɪ|i|iː|ʊ|u|uː|eɪ|aɪ|oʊ|aʊ|ɔɪ|ɝ|ɚ|ɜː)\//.test(key)) return "vowel";
   if (/trọng âm|đều đều/.test(key)) return "stress";
   if (/sót từ/.test(key)) return "omit";
@@ -53,6 +54,7 @@ export const ERROR_LINES = tx({
     v: ["/v/: răng trên chạm môi dưới, có rung nhé.", "Đừng mím môi khi đọc /v/ nha.", "/p/ đầu từ nhớ bật hơi mạnh một chút nhé."],
     vowel: ["Âm dài kéo dài ra, âm ngắn gọn lại nhé.", "Để ý độ mở miệng của nguyên âm nha."],
     stress: ["Nhấn mạnh đúng âm tiết là người nghe hiểu ngay!", "Lên xuống giọng một chút cho tự nhiên nhé."],
+    diph: ["Nguyên âm đôi là một âm TRƯỢT: bắt đầu ở âm đầu rồi trượt sang âm sau, đừng dừng giữa chừng nhé.", "Với /ɜː/ (bird): môi thả lỏng, kéo dài, đừng chu môi."],
     rhythm: ["Từ có nghĩa thì nhấn, từ nhỏ như the, a, to thì đọc lướt nhé.", "Thử nhẩm theo nhịp: chỉ vỗ tay ở từ mang nghĩa."],
     omit: ["Có một từ bị sót, đọc lại đủ cả câu nhé."],
     other: ["Bấm 👄 xem khẩu hình rồi thử lại nhé."]
@@ -68,6 +70,7 @@ export const ERROR_LINES = tx({
       "Coffee thành copy rồi… cho Mo một ly bản photo nóng nhé 📠"],
     vowel: ["Ship hay sheep? Con cừu vừa được lên tàu du lịch miễn phí 🚢🐑", "Âm dài bị cắt ngắn như phim chiếu rạp ở Việt Nam ✂️", "'Full' thành 'fool' là từ no bụng thành… ngốc 🤡"],
     stress: ["Đọc đều đều như robot đọc thời sự 🤖 Nhấn một chỗ thôi!", "Trọng âm đặt sai nhà rồi, dọn về đúng chỗ đi 🏠"],
+    diph: ["Wait thành wet rồi: người ta đợi, còn bạn thì… làm ướt chỗ đó 💦", "Coat thành cot: mua áo khoác mà đưa về cái giường xếp 🛏️", "Bird mà đọc thành bud là chú chim biến thành… nụ hoa 🌱"],
     rhythm: ["“The”, “a”, “to” mà cũng đòi nhấn à? Tụi nó chỉ là nhân viên phụ, cho đọc lướt thôi 🏃", "Từ có nghĩa mà đọc nhẹ tênh thì người nghe chạy mất dép 🩴"],
     omit: ["Có một từ đã bốc hơi khỏi câu 🫥 Gọi nó về đi!"],
     other: ["Âm này hơi lạ, Mo phải tra từ điển cho vẹt 📖 Bấm 👄 xem nhé."]
@@ -88,6 +91,7 @@ export const DRILL_LINES = tx({
     lrn: ["Từ “{word}”: đọc chậm, để ý lưỡi chạm đâu nhé."],
     v: ["Từ “{word}”: răng trên chạm môi dưới, đừng mím môi."],
     vowel: ["Từ “{word}”: để ý độ dài và độ mở miệng của nguyên âm."],
+    diph: ["Từ “{word}”: kéo âm trượt cho trọn, đừng dừng ở nửa đường nhé."],
     rhythm: ["Từ “{word}”: xem nó là từ mang nghĩa (nhấn) hay từ nhỏ (đọc lướt) nhé."]
   },
   khia: {
@@ -99,6 +103,7 @@ export const DRILL_LINES = tx({
     lrn: ["“{word}”: L, R, N lại đánh nhau trong miệng bạn kìa 🥊"],
     v: ["“{word}”: răng cắn nhẹ môi dưới thôi, đừng mím môi nha 😬"],
     vowel: ["“{word}”: âm dài đừng cắt ngắn như phim chiếu rạp ✂️"],
+    diph: ["“{word}”: nguyên âm đôi là một cú trượt, đừng phanh gấp giữa chừng 🛷"],
     rhythm: ["“{word}”: nhấn hay lướt cũng phải có lý do, đừng chọn bừa như bốc thăm 🎲"]
   }
 });

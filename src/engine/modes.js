@@ -68,6 +68,9 @@ export const BOSSES = tx({
   stress: { icon: "🥁", name: "Trống Đều Đều", taunt: "Đọc đều đều từng tiếng như ta đi!", lines: {
     half: "Ơ, ngươi biết nhấn nhá rồi? Nhịp của ta loạn mất! 🥁", low: "Bùm… chát… bùm… ta lạc nhịp rồi! 😵",
     win: "Ngươi có nhịp điệu! Ta xin giải nghệ 🎤", lose: "Tùng… tùng… tùng… đều như ta, tuyệt vời (cho ta) 🤖" } },
+  diph: { icon: "🌪️", name: "Lốc Xoáy Nguyên Âm", taunt: "Nguyên âm của ngươi sẽ bị ta ép thành một đường thẳng!", lines: {
+    half: "Ơ, âm trượt của ngươi mượt thật… lốc xoáy của ta hụt hơi rồi! 🌀", low: "Ta… quay… chậm… dần… 😵‍💫",
+    win: "Wait… à không, WAIT chứ không phải wet. Ta xin thua! 🌪️", lose: "Coat thành cot – cảm ơn ngươi đã tặng ta một cái giường xếp 🛏️" } },
   rhythm: { icon: "⏱️", name: "Máy Gõ Nhịp", taunt: "Mỗi từ một nhịp, đều tăm tắp! Ngươi dám đọc lướt từ nhỏ sao?", lines: {
     half: "Ơ, sao ngươi đọc “the”, “a” nhẹ tênh thế? Nhịp của ta lệch hết rồi! ⏱️", low: "Tích… tắc… tích… ta chạy chậm lại rồi… 🔋",
     win: "Ngươi nhấn đúng chỗ, lướt đúng chỗ. Ta xin tắt máy 🎼", lose: "Tích tắc tích tắc… đều như máy, và ngươi cũng thế 🤖" } },
