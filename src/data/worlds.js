@@ -4,7 +4,7 @@
 // sorts: [từ, đáp án, "ed"|"s", bậc] · stress: [từ, "âm|tiết", vị trí trọng âm (0-based), nghĩa, bậc]
 
 // Trọng số ưu tiên: mức ảnh hưởng tới độ dễ hiểu (tải chức năng + mức bằng chứng)
-export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6,"vb":0.55};
+export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6,"vb":0.55,"rhythm":0.7};
 
 export const WORLDS = [
  {
@@ -3469,6 +3469,433 @@ export const WORLDS = [
   ]
  },
  {
+  "id": "rhythm",
+  "cat": "rhythm",
+  "icon": "🎼",
+  "title": "Nhấn câu & nhịp điệu",
+  "sounds": "Từ nội dung nhấn · từ chức năng đọc nhẹ",
+  "level": "Cấp 4",
+  "evidence": "Tiếng Việt đọc theo nhịp âm tiết nên người Việt hay đọc đều từng tiếng, trong khi tiếng Anh nhấn các từ nội dung (danh từ, động từ chính, tính từ, trạng từ) và đọc lướt các từ chức năng (the, a, to, of, can, was…). Đây là quy tắc nhịp chuẩn của tiếng Anh và đặc điểm tiếng Việt đọc theo nhịp âm tiết; tài liệu này chưa có nghiên cứu thực nghiệm riêng về nhịp câu của người Việt. Luyện nhịp giúp bạn nghe hiểu người bản xứ (họ nuốt từ chức năng rất nhanh) và nói tự nhiên hơn. Lưu ý: trình duyệt chỉ nhận ra chữ, không chấm được nhịp giọng đọc, nên màn đầu là bài chọn từ được nhấn.",
+  "tip": "Chỉ nhấn từ mang nghĩa: I LIKE COFFEE, SHE BOUGHT a NEW CAR. Từ chức năng (the, a, to, of, can, was, he…) đọc nhẹ và nhanh, thường thành /ə/. Phủ định (can't, don't) luôn được nhấn. Từ ghép nhấn âm đầu: BLACKboard (bảng đen) khác black BOARD (tấm bảng màu đen).",
+  "sstress": [
+   [
+    "I like coffee",
+    [
+     1,
+     2
+    ],
+    "Tôi thích cà phê",
+    1
+   ],
+   [
+    "She loves music",
+    [
+     1,
+     2
+    ],
+    "Cô ấy yêu âm nhạc",
+    1
+   ],
+   [
+    "He plays football",
+    [
+     1,
+     2
+    ],
+    "Anh ấy chơi bóng đá",
+    1
+   ],
+   [
+    "We need water",
+    [
+     1,
+     2
+    ],
+    "Chúng tôi cần nước",
+    1
+   ],
+   [
+    "The baby sleeps",
+    [
+     1,
+     2
+    ],
+    "Em bé đang ngủ",
+    1
+   ],
+   [
+    "Birds can fly",
+    [
+     0,
+     2
+    ],
+    "Chim biết bay",
+    1
+   ],
+   [
+    "Tom is tired",
+    [
+     0,
+     2
+    ],
+    "Tom mệt rồi",
+    1
+   ],
+   [
+    "I don't know",
+    [
+     1,
+     2
+    ],
+    "Tôi không biết",
+    1
+   ],
+   [
+    "She bought a new car",
+    [
+     1,
+     3,
+     4
+    ],
+    "Cô ấy mua một chiếc xe mới",
+    2
+   ],
+   [
+    "The children are playing outside",
+    [
+     1,
+     3,
+     4
+    ],
+    "Bọn trẻ đang chơi ngoài trời",
+    2
+   ],
+   [
+    "My brother works in a hospital",
+    [
+     1,
+     2,
+     5
+    ],
+    "Anh trai tôi làm việc ở bệnh viện",
+    2
+   ],
+   [
+    "We walked to the beach",
+    [
+     1,
+     4
+    ],
+    "Chúng tôi đi bộ ra bãi biển",
+    2
+   ],
+   [
+    "They are watching a movie",
+    [
+     2,
+     4
+    ],
+    "Họ đang xem phim",
+    2
+   ],
+   [
+    "He always drinks hot tea",
+    [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Anh ấy luôn uống trà nóng",
+    2
+   ],
+   [
+    "Could you open the window",
+    [
+     2,
+     4
+    ],
+    "Bạn mở giúp cửa sổ được không",
+    2
+   ],
+   [
+    "I can't find my blue umbrella anywhere",
+    [
+     1,
+     2,
+     4,
+     5,
+     6
+    ],
+    "Tôi không tìm thấy chiếc ô xanh ở đâu cả",
+    3
+   ],
+   [
+    "She was waiting for the last bus to town",
+    [
+     2,
+     5,
+     6,
+     8
+    ],
+    "Cô ấy đang chờ chuyến xe buýt cuối vào thị trấn",
+    3
+   ],
+   [
+    "They didn't want to go because of the rain",
+    [
+     1,
+     2,
+     4,
+     8
+    ],
+    "Họ không muốn đi vì trời mưa",
+    3
+   ],
+   [
+    "My mother is cooking dinner for the whole family",
+    [
+     1,
+     3,
+     4,
+     7,
+     8
+    ],
+    "Mẹ tôi đang nấu bữa tối cho cả nhà",
+    3
+   ],
+   [
+    "We should buy some fresh fruit and vegetables",
+    [
+     2,
+     4,
+     5,
+     7
+    ],
+    "Mình nên mua ít trái cây và rau tươi",
+    3
+   ],
+   [
+    "He has lived in paris for ten years",
+    [
+     2,
+     4,
+     6,
+     7
+    ],
+    "Anh ấy đã sống ở Paris mười năm",
+    3
+   ],
+   [
+    "I will call you after the meeting",
+    [
+     2,
+     6
+    ],
+    "Tôi sẽ gọi cho bạn sau cuộc họp",
+    3
+   ]
+  ],
+  "words": [
+   [
+    "toothbrush",
+    "/ˈtuːθbrəʃ/",
+    "bàn chải đánh răng",
+    1
+   ],
+   [
+    "blackboard",
+    "/ˈblækˌbɔːrd/",
+    "bảng đen",
+    1
+   ],
+   [
+    "airport",
+    "/ˈerˌpɔːrt/",
+    "sân bay",
+    1
+   ],
+   [
+    "classroom",
+    "/ˈklæsˌruːm/",
+    "lớp học",
+    1
+   ],
+   [
+    "notebook",
+    "/ˈnoʊtˌbʊk/",
+    "quyển vở",
+    1
+   ],
+   [
+    "football",
+    "/ˈfʊtˌbɔːl/",
+    "bóng đá",
+    1
+   ],
+   [
+    "homework",
+    "/ˈhoʊmˌwɜːrk/",
+    "bài tập về nhà",
+    1
+   ],
+   [
+    "birthday",
+    "/ˈbɜːrθˌdeɪ/",
+    "sinh nhật",
+    1
+   ],
+   [
+    "bedroom",
+    "/ˈbeˌdruːm/",
+    "phòng ngủ",
+    2
+   ],
+   [
+    "headache",
+    "/ˈheˌdeɪk/",
+    "đau đầu",
+    2
+   ],
+   [
+    "rainbow",
+    "/ˈreɪnˌboʊ/",
+    "cầu vồng",
+    2
+   ],
+   [
+    "toothpaste",
+    "/ˈtuːθˌpeɪst/",
+    "kem đánh răng",
+    2
+   ],
+   [
+    "newspaper",
+    "/ˈnuːzˌpeɪpər/",
+    "tờ báo",
+    2
+   ],
+   [
+    "sunflower",
+    "/ˈsʌnˌflaʊər/",
+    "hoa hướng dương",
+    2
+   ],
+   [
+    "raincoat",
+    "/ˈreɪnˌkoʊt/",
+    "áo mưa",
+    2
+   ],
+   [
+    "postcard",
+    "/ˈpoʊstˌkɑːrd/",
+    "bưu thiếp",
+    2
+   ],
+   [
+    "sunglasses",
+    "/ˈsʌnˌɡlæsɪz/",
+    "kính râm",
+    3
+   ],
+   [
+    "handbag",
+    "/ˈhændˌbæɡ/",
+    "túi xách",
+    3
+   ],
+   [
+    "greenhouse",
+    "/ˈɡriːnˌhaʊs/",
+    "nhà kính trồng cây",
+    3
+   ],
+   [
+    "bookshop",
+    "/ˈbʊkˌʃɑːp/",
+    "hiệu sách",
+    3
+   ],
+   [
+    "passport",
+    "/ˈpæˌspɔːrt/",
+    "hộ chiếu",
+    3
+   ],
+   [
+    "keyboard",
+    "/ˈkiːˌbɔːrd/",
+    "bàn phím",
+    3
+   ],
+   [
+    "wallpaper",
+    "/ˈwɔːlˌpeɪpər/",
+    "giấy dán tường",
+    3
+   ],
+   [
+    "fireplace",
+    "/ˈfaɪərˌpleɪs/",
+    "lò sưởi",
+    3
+   ]
+  ],
+  "sentences": [
+   [
+    "Tom likes hot tea",
+    "Tom thích trà nóng",
+    1
+   ],
+   [
+    "She has a red bag",
+    "Cô ấy có một cái túi đỏ",
+    1
+   ],
+   [
+    "We can see the moon",
+    "Chúng ta có thể thấy mặt trăng",
+    1
+   ],
+   [
+    "My teacher gave me a book",
+    "Cô giáo cho tôi một cuốn sách",
+    2
+   ],
+   [
+    "They are walking to the station",
+    "Họ đang đi bộ đến nhà ga",
+    2
+   ],
+   [
+    "He wants to buy a new phone",
+    "Anh ấy muốn mua một chiếc điện thoại mới",
+    2
+   ],
+   [
+    "I will call you after the meeting",
+    "Tôi sẽ gọi bạn sau cuộc họp",
+    2
+   ],
+   [
+    "She doesn't like cold coffee in the morning",
+    "Cô ấy không thích cà phê lạnh vào buổi sáng",
+    3
+   ],
+   [
+    "We were waiting for the bus for an hour",
+    "Chúng tôi đã chờ xe buýt cả tiếng",
+    3
+   ],
+   [
+    "The best way to learn is to practice every day",
+    "Cách học tốt nhất là luyện tập mỗi ngày",
+    3
+   ]
+  ]
+ },
+ {
   "id": "boss",
   "cat": "mix",
   "icon": "🏆",
@@ -4178,6 +4605,23 @@ export const ACCIDENTS = [
   "ipa": [
    "/dɪˈzɜːrt/",
    "/ˈdezərt/"
+  ]
+ },
+ {
+  "id": "rhythm-can-can't",
+  "cat": "rhythm",
+  "say": "I can come tonight.",
+  "wrong": "I can't come tonight.",
+  "okVi": "Tối nay tôi đến được.",
+  "badVi": "Tối nay tôi KHÔNG đến được (mọi người ngồi chờ vô ích 😅)",
+  "emoji": "🙅",
+  "pair": [
+   "can",
+   "can't"
+  ],
+  "ipa": [
+   "/kæn/",
+   "/kænt/"
   ]
  }
 ];

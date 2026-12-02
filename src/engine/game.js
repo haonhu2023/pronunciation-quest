@@ -5,18 +5,19 @@ import { tx } from "../i18n/index.js";
 import { shuffle, pick, dayStr } from "./util.js";
 import { ERR_LOG_MAX } from "./storage.js";
 
-export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", vb: "V–W–B–P–F", th: "Âm TH", stress: "Trọng âm" });
+export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", vb: "V–W–B–P–F", th: "Âm TH", stress: "Trọng âm", rhythm: "Nhấn câu" });
 export const RANKS = tx([[0, "🌱 Người mới"], [150, "🥉 Tập sự"], [400, "🥈 Khá"], [900, "🥇 Giỏi"], [1800, "💎 Chuẩn bản xứ"]]);
 const FIRST = tx({
   listen: { icon: "👂", name: "Nghe & phân biệt", desc: "Nghe 1 từ, chọn đúng trong cặp từ gần giống" },
   sort: { icon: "🧮", name: "Phân loại đuôi", desc: "Nghe từ, chọn cách đọc đúng của đuôi -s / -ed" },
-  stress: { icon: "📢", name: "Tìm trọng âm", desc: "Nghe từ, chọn âm tiết được nhấn mạnh" }
+  stress: { icon: "📢", name: "Tìm trọng âm", desc: "Nghe từ, chọn âm tiết được nhấn mạnh" },
+  sstress: { icon: "👆", name: "Chạm từ được nhấn", desc: "Nghe câu, chạm các từ mang nghĩa được nhấn mạnh" }
 });
 const SPEAK = tx({
   words: { icon: "🗣️", name: "Đọc từ", desc: "Đọc to từng từ, máy chấm điểm và gọi tên lỗi" },
   sent: { icon: "💬", name: "Đọc câu", desc: "Đọc cả câu, xem từ nào bị sai" }
 });
-export const firstKind = (w) => (w.sorts ? "sort" : w.stress ? "stress" : "listen");
+export const firstKind = (w) => (w.sorts ? "sort" : w.stress ? "stress" : w.sstress ? "sstress" : "listen");
 export const stagesOf = (w) => [firstKind(w), "words", "sent"];
 export const stageInfo = (k) => FIRST[k] || SPEAK[k];
 export const REAL = WORLDS.filter((w) => w.cat !== "mix");
@@ -135,11 +136,11 @@ export function pickByTier(arr, n, max) {
   const rest = shuffle(arr.filter((d) => tierOf(d) > max)).sort((a, b) => tierOf(a) - tierOf(b));
   return [...ok, ...rest].slice(0, n);
 }
-export const STAGE_SIZE = { listen: 5, sort: 8, stress: 6, words: 6, sent: 4 };
+export const STAGE_SIZE = { listen: 5, sort: 8, stress: 6, sstress: 6, words: 6, sent: 4 };
 export function stageItems(w, kind, max = w.cat === "mix" ? 3 : tierFor(S(), w.cat)) {
   const it = (type) => (d) => ({ type, d, cat: w.cat, w: w.id });
-  const src = { listen: w.pairs, sort: w.sorts, stress: w.stress, words: w.words, sent: w.sentences }[kind];
-  const type = { listen: "listen", sort: "sort", stress: "stress", words: "word", sent: "sent" }[kind];
+  const src = { listen: w.pairs, sort: w.sorts, stress: w.stress, sstress: w.sstress, words: w.words, sent: w.sentences }[kind];
+  const type = { listen: "listen", sort: "sort", stress: "stress", sstress: "sstress", words: "word", sent: "sent" }[kind];
   const out = pickByTier(src, STAGE_SIZE[kind], max).map(it(type));
   // Màn "Đọc từ": 2 câu là "nói cho máy phân biệt" một cặp từ (nếu thế giới có cặp từ)
   if (kind === "words" && w.pairs && w.cat !== "mix") {
@@ -158,6 +159,7 @@ export function diagItems(canSpeak) {
     // Bài kiểm tra chỉ dùng bậc ≤ 2 để mọi người được đo trên cùng mức độ khó
     const easy = (arr) => arr.filter((d) => tierOf(d) <= 2);
     if (w.stress) { const [a, b] = shuffle(easy(w.stress)); out.push(it("stress", a), it("stress", b)); }
+    else if (w.sstress) { const [a, b] = shuffle(easy(w.sstress)); out.push(it("sstress", a), it("sstress", b)); }
     else if (w.sorts) {
       out.push(it("sort", pick(easy(w.sorts).filter((s) => s[2] === "ed" && s[1] !== "/ɪd/"))));
       out.push(canSpeak ? it("word", pick(easy(w.words))) : it("sort", pick(easy(w.sorts).filter((s) => s[2] === "s"))));

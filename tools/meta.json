@@ -8,7 +8,8 @@
     "sh": 0.75,
     "vowel": 0.75,
     "th": 0.6,
-    "vb": 0.55
+    "vb": 0.55,
+    "rhythm": 0.7
   },
   "worlds": [
     {
@@ -100,6 +101,16 @@
       "level": "Cấp 4",
       "evidence": "Tiếng Việt là ngôn ngữ đơn âm tiết, đọc theo nhịp âm tiết, nên gần như không có trọng âm từ. Nhiều nghiên cứu ghi nhận người Việt đặt sai trọng âm ở từ nhiều âm tiết. Các chuyên gia (Levis) khuyên luyện trọng âm và ngữ điệu song song với luyện âm.",
       "tip": "Âm tiết có trọng âm đọc TO hơn, DÀI hơn, CAO hơn; các âm tiết còn lại đọc lướt, thường thành /ə/. PHO-to-graph nhưng pho-TO-gra-phy. Đừng đọc đều từng tiếng như tiếng Việt."
+    },
+    {
+      "id": "rhythm",
+      "cat": "rhythm",
+      "icon": "🎼",
+      "title": "Nhấn câu & nhịp điệu",
+      "sounds": "Từ nội dung nhấn · từ chức năng đọc nhẹ",
+      "level": "Cấp 4",
+      "evidence": "Tiếng Việt đọc theo nhịp âm tiết nên người Việt hay đọc đều từng tiếng, trong khi tiếng Anh nhấn các từ nội dung (danh từ, động từ chính, tính từ, trạng từ) và đọc lướt các từ chức năng (the, a, to, of, can, was…). Đây là quy tắc nhịp chuẩn của tiếng Anh và đặc điểm tiếng Việt đọc theo nhịp âm tiết; tài liệu này chưa có nghiên cứu thực nghiệm riêng về nhịp câu của người Việt. Luyện nhịp giúp bạn nghe hiểu người bản xứ (họ nuốt từ chức năng rất nhanh) và nói tự nhiên hơn. Lưu ý: trình duyệt chỉ nhận ra chữ, không chấm được nhịp giọng đọc, nên màn đầu là bài chọn từ được nhấn.",
+      "tip": "Chỉ nhấn từ mang nghĩa: I LIKE COFFEE, SHE BOUGHT a NEW CAR. Từ chức năng (the, a, to, of, can, was, he…) đọc nhẹ và nhanh, thường thành /ə/. Phủ định (can't, don't) luôn được nhấn. Từ ghép nhấn âm đầu: BLACKboard (bảng đen) khác black BOARD (tấm bảng màu đen)."
     },
     {
       "id": "boss",

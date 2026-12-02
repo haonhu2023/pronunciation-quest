@@ -8,6 +8,7 @@ async function answer(page) {
   const card = page.locator("#card");
   await expect(card).toBeVisible();
   if (await page.locator(".opt").count()) await page.locator(".opt").first().click();
+  else if (await page.locator("#ck").count()) { await page.locator(".wtap").first().click(); await page.locator("#ck").click(); } // câu "nhấn câu"
   else await page.locator("#mic").click();
   const next = page.locator("#nx");
   await expect(next).toBeVisible();
@@ -16,7 +17,7 @@ async function answer(page) {
 async function doDiag(page) {
   await page.locator("#go-diag").click();
   await page.locator("#start").click();
-  for (let k = 0; k < 18; k++) await answer(page);
+  for (let k = 0; k < 20; k++) await answer(page);
   await expect(page.locator(".tile").first()).toBeVisible();
 }
 
@@ -26,7 +27,7 @@ test("kiểm tra đầu vào → hồ sơ → lộ trình, tiến độ còn sau
   await page.goto("/");
   await doDiag(page);
   await expect(page.locator("h2")).toContainText("kết quả kiểm tra");
-  await expect(page.locator(".tile")).toHaveCount(9);
+  await expect(page.locator(".tile")).toHaveCount(10);
   await page.locator("#map").click();
   await expect(page.locator(".world .badge")).toHaveCount(3);
   const xp = await page.locator("#st-xp").textContent();

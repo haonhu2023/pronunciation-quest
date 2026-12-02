@@ -27,6 +27,7 @@ export const SCORE_LINES = tx({
 // Họ lỗi: suy ra từ khóa lỗi do analyze()/interpret() sinh ra
 export function familyOf(key = "") {
   if (/^Bỏ âm cuối/.test(key)) return "final";
+  if (/nhấn nhầm|bỏ nhấn/i.test(key)) return "rhythm";
   if (/đuôi|Thêm \/s\/|-ed/.test(key)) return "ending";
   if (/cụm/.test(key)) return "cluster";
   if (/^TH|\/[θð]\//.test(key)) return "th";
@@ -52,6 +53,7 @@ export const ERROR_LINES = tx({
     v: ["/v/: răng trên chạm môi dưới, có rung nhé.", "Đừng mím môi khi đọc /v/ nha.", "/p/ đầu từ nhớ bật hơi mạnh một chút nhé."],
     vowel: ["Âm dài kéo dài ra, âm ngắn gọn lại nhé.", "Để ý độ mở miệng của nguyên âm nha."],
     stress: ["Nhấn mạnh đúng âm tiết là người nghe hiểu ngay!", "Lên xuống giọng một chút cho tự nhiên nhé."],
+    rhythm: ["Từ có nghĩa thì nhấn, từ nhỏ như the, a, to thì đọc lướt nhé.", "Thử nhẩm theo nhịp: chỉ vỗ tay ở từ mang nghĩa."],
     omit: ["Có một từ bị sót, đọc lại đủ cả câu nhé."],
     other: ["Bấm 👄 xem khẩu hình rồi thử lại nhé."]
   },
@@ -66,6 +68,7 @@ export const ERROR_LINES = tx({
       "Coffee thành copy rồi… cho Mo một ly bản photo nóng nhé 📠"],
     vowel: ["Ship hay sheep? Con cừu vừa được lên tàu du lịch miễn phí 🚢🐑", "Âm dài bị cắt ngắn như phim chiếu rạp ở Việt Nam ✂️", "'Full' thành 'fool' là từ no bụng thành… ngốc 🤡"],
     stress: ["Đọc đều đều như robot đọc thời sự 🤖 Nhấn một chỗ thôi!", "Trọng âm đặt sai nhà rồi, dọn về đúng chỗ đi 🏠"],
+    rhythm: ["“The”, “a”, “to” mà cũng đòi nhấn à? Tụi nó chỉ là nhân viên phụ, cho đọc lướt thôi 🏃", "Từ có nghĩa mà đọc nhẹ tênh thì người nghe chạy mất dép 🩴"],
     omit: ["Có một từ đã bốc hơi khỏi câu 🫥 Gọi nó về đi!"],
     other: ["Âm này hơi lạ, Mo phải tra từ điển cho vẹt 📖 Bấm 👄 xem nhé."]
   }
@@ -84,7 +87,8 @@ export const DRILL_LINES = tx({
     sh: ["Từ “{word}”: chu môi ra một chút cho âm này êm hơn."],
     lrn: ["Từ “{word}”: đọc chậm, để ý lưỡi chạm đâu nhé."],
     v: ["Từ “{word}”: răng trên chạm môi dưới, đừng mím môi."],
-    vowel: ["Từ “{word}”: để ý độ dài và độ mở miệng của nguyên âm."]
+    vowel: ["Từ “{word}”: để ý độ dài và độ mở miệng của nguyên âm."],
+    rhythm: ["Từ “{word}”: xem nó là từ mang nghĩa (nhấn) hay từ nhỏ (đọc lướt) nhé."]
   },
   khia: {
     final: ["“{word}” lại bị cắt cụt âm cuối rồi 🕵️"],
@@ -94,7 +98,8 @@ export const DRILL_LINES = tx({
     sh: ["“{word}”: chu môi lên như sắp hôn gió là ra âm này ngay 😗"],
     lrn: ["“{word}”: L, R, N lại đánh nhau trong miệng bạn kìa 🥊"],
     v: ["“{word}”: răng cắn nhẹ môi dưới thôi, đừng mím môi nha 😬"],
-    vowel: ["“{word}”: âm dài đừng cắt ngắn như phim chiếu rạp ✂️"]
+    vowel: ["“{word}”: âm dài đừng cắt ngắn như phim chiếu rạp ✂️"],
+    rhythm: ["“{word}”: nhấn hay lướt cũng phải có lý do, đừng chọn bừa như bốc thăm 🎲"]
   }
 });
 

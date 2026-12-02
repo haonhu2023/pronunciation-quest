@@ -62,3 +62,15 @@ export function scorePair(a, b, alts) {
   best.swap = !!(best.A.swapped || best.B.swapped);
   return best;
 }
+
+// 🥁 Nhấn câu: người học chạm các từ cho là được NHẤN. strongIdx: chỉ số các từ nội dung (được nhấn) trong câu n từ.
+// Điểm = 100 trừ phần trăm từ bị sai (nhấn nhầm từ chức năng hoặc bỏ sót từ nội dung); lỗi trả về là lỗi ĐẦU TIÊN,
+// ưu tiên "nhấn nhầm" vì đó là lỗi người học đọc đều từng tiếng hay mắc. missed/wrong: chỉ số các từ sai để tô màu.
+export function scoreStress(strongIdx, pickedIdx, n) {
+  const strong = new Set(strongIdx), picked = new Set(pickedIdx);
+  const wrong = [...picked].filter((i) => !strong.has(i)).sort((a, b) => a - b);
+  const missed = [...strong].filter((i) => !picked.has(i)).sort((a, b) => a - b);
+  const score = Math.max(0, Math.round(100 * (1 - (wrong.length + missed.length) / Math.max(1, n))));
+  const err = wrong.length ? { key: "Nhấn nhầm từ chức năng", index: wrong[0] } : missed.length ? { key: "Bỏ nhấn từ nội dung", index: missed[0] } : null;
+  return { score, wrong, missed, err };
+}

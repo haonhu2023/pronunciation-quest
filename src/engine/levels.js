@@ -8,7 +8,7 @@ export const LEVEL_PASS = 80;   // điểm trung bình tối thiểu để qua t
 export const CHALLENGE_SIZE = 6;
 export const ADAPT_UP = 85, ADAPT_DOWN = 55; // 2 câu liên tiếp ≥ ADAPT_UP thì khó lên, < ADAPT_DOWN thì dễ xuống
 
-const ROWS = { listen: "pairs", pairsay: "pairs", word: "words", sent: "sentences", sort: "sorts", stress: "stress" };
+const ROWS = { listen: "pairs", pairsay: "pairs", word: "words", sent: "sentences", sort: "sorts", stress: "stress", sstress: "sstress" };
 const rowsOf = (w, type) => (w && w[ROWS[type]]) || [];
 const make = (w, type, d) => ({ type, d, cat: w.cat, w: w.id });
 

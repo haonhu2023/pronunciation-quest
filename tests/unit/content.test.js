@@ -24,7 +24,7 @@ test("mọi ghi đè cách đọc đều có lý do và có dùng tới", () => 
 });
 test("đủ khối lượng: mỗi thế giới (trừ Boss) có ≥ 20 cặp/mục nhận biết, 24 từ, 10 câu, đủ 3 bậc", () => {
   for (const w of WORLDS.filter((x) => x.cat !== "mix")) {
-    const first = w.pairs || w.sorts || w.stress;
+    const first = w.pairs || w.sorts || w.stress || w.sstress;
     assert.ok(first.length >= 20, `${w.id}: ${first.length} mục nhận biết`);
     assert.equal(w.words.length, 24, w.id);
     assert.equal(w.sentences.length, 10, w.id);

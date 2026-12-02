@@ -43,7 +43,7 @@ export const SUBS = [
 ].map(([a, b, k, tip]) => [a, b, k, tr(tip)]);
 // Các khóa lỗi cố định (lưu trong dữ liệu, dịch khi hiển thị)
 export const ERR_KEYS = ["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s", "Thêm /s/ thừa", "-ed đọc thành /ɪd/", "Chèn nguyên âm vào cụm",
-  "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều"];
+  "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều", "Nhấn nhầm từ chức năng", "Bỏ nhấn từ nội dung"];
 // Tên lỗi để hiển thị (khóa lỗi lưu trong dữ liệu luôn là tiếng Việt)
 export function errName(key = "") {
   let m = key.match(/^Bỏ âm cuối (\/.+\/)$/);

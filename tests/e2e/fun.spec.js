@@ -20,6 +20,10 @@ async function answer(page, right = true) {
     await page.locator(right ? `.opt[data-w="${t}"]` : `.opt:not([data-w="${t}"])`).first().click();
   } else if (it && it.type === "sort") {
     await page.locator(right ? `.opt[data-o="${it.d[1]}"]` : `.opt:not([data-o="${it.d[1]}"])`).first().click();
+  } else if (it && it.type === "sstress") {
+    for (const i of right ? it.d[1] : []) await page.locator(`.wtap[data-i="${i}"]`).click();
+    if (!right) await page.locator(".wtap").first().click();
+    await page.locator("#ck").click();
   } else {
     await page.locator(right ? `.opt[data-k="${it.d[2]}"]` : `.opt:not([data-k="${it.d[2]}"])`).first().click();
   }
@@ -45,7 +49,7 @@ test("▶️ Luyện 5 phút: 8 câu có 1 tai nạn, xong thì tổng kết và
   await page.locator("#back").click();
   await page.locator('nav button[data-go="prof"]').click();
   await expect(page.locator(".accpage.got")).toHaveCount(1);
-  await expect(page.locator("h3", { hasText: "Sổ tai nạn" })).toContainText("1/30");
+  await expect(page.locator("h3", { hasText: "Sổ tai nạn" })).toContainText("1/31");
 });
 
 test("🚑 Câu tai nạn: chọn sai vẫn hiện thẻ hài hước và nút xem khẩu hình", async ({ page }) => {

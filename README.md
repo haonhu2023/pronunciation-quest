@@ -19,7 +19,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 ## Cách hoạt động
 **Học hiệu quả**
-1. **Kiểm tra đầu vào** (18 câu, khoảng 5 phút): đo điểm của bạn ở 9 nhóm lỗi hay gặp. Sau 14 ngày, game nhắc kiểm tra lại.
+1. **Kiểm tra đầu vào** (20 câu, khoảng 5 phút): đo điểm của bạn ở 10 nhóm lỗi hay gặp. Sau 14 ngày, game nhắc kiểm tra lại.
 2. **Lộ trình cá nhân**: 3 thế giới ưu tiên được tính bằng (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu, và được mở khóa ngay.
 3. **Luyện theo bậc khó**: mỗi thế giới có 3 bậc; câu hỏi được chọn theo kỹ năng của bạn.
 4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng và tốc độ mỗi lần phát (high variability phonetic training).
@@ -43,6 +43,12 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (17 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
+
+**🥁 Thế giới "Nhấn câu & nhịp điệu" (v3.13)**
+- Thế giới thứ 10, nằm sau Trọng âm từ. Tiếng Việt đọc theo nhịp âm tiết nên người Việt hay đọc đều từng tiếng; tiếng Anh **nhấn các từ mang nghĩa** (danh từ, động từ chính, tính từ, trạng từ, phủ định) và **đọc lướt từ chức năng** (the, a, to, of, can, was, he…).
+- Màn 1 **👆 Chạm từ được nhấn** (loại câu mới `sstress`): nghe câu rồi chạm các từ được nhấn; chấm theo quy tắc, trừ điểm cho từ nhấn nhầm hoặc bỏ sót, Mo nhắc đúng từ sai. Màn 2 đọc 24 **từ ghép nhấn âm đầu** (BLACKboard khác black BOARD), màn 3 đọc 10 câu; Boss mới ⏱️ Máy Gõ Nhịp; 1 thẻ tai nạn (can / can't).
+- **Giới hạn nói thẳng:** nhận dạng giọng của trình duyệt chỉ trả ra chữ nên **không chấm được nhịp giọng đọc**; màn 1 kiểm quy tắc, không phải kiểm giọng. Hồ sơ quốc tế xếp nhóm này ưu tiên thấp vì Lingua Franca Core (Jenkins 2000) xem nhịp stress-timed và dạng yếu của từ chức năng là không cốt lõi; nó giúp NGHE hiểu người bản xứ. Với người Việt chưa có nghiên cứu riêng trong tài liệu này (xem RESEARCH.md).
+- Câu "nhấn câu" viết ở `tools/lists.mjs` với từ nhấn viết HOA; `npm run build:data` **từ chối** câu mơ hồ (từ HOA là từ chức năng, hoặc từ thường không phải từ chức năng, xem `tools/function-words.mjs`). Bài kiểm tra đầu vào giờ 20 câu (2 × 10 nhóm); bài đọc thí điểm giữ 10 câu cũ.
 
 **🧗 Bậc thạo và thử thách lên bậc (v3.12)**
 - Mỗi nhóm âm có **Bậc thạo 0–3** ("Thạo Bậc 2/3" trên bản đồ và đầu thế giới). Các màn luôn ra câu ở bậc bạn *đang luyện* (= bậc thạo + 1); người chơi cũ chưa có bậc thạo thì giữ nguyên bậc suy từ điểm kỹ năng như trước.
@@ -110,7 +116,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 | 1 | Âm cuối bị nuốt · Đuôi -s/-ed | Nghe phân biệt · Phân loại đuôi /t d ɪd/, /s z ɪz/ |
 | 2 | Cụm phụ âm · L–R–N | Nghe phân biệt |
 | 3 | S–SH–Z–J · Nguyên âm dài/ngắn · V–W–B–P–F | Nghe phân biệt |
-| 4 | Âm TH · Trọng âm từ | Nghe phân biệt · Tìm âm tiết nhấn |
+| 4 | Âm TH · Trọng âm từ · Nhấn câu & nhịp điệu | Nghe phân biệt · Tìm âm tiết nhấn · Chạm từ được nhấn |
 | 5 | Đấu trường Boss | Tổng hợp |
 
 Mỗi thế giới có 3 thử thách (nhận biết → đọc từ → đọc câu), chấm 0–3 sao. Có XP, cấp bậc và chuỗi ngày luyện, lưu trong localStorage.
@@ -166,7 +172,7 @@ Khi thêm hoặc đổi tên file trong `src/` hay `icons/`, cập nhật `PRECA
 ```
 index.html, style.css, manifest.webmanifest, sw.js, icons/
 src/main.js              khởi động, điều hướng, đăng ký service worker
-src/data/worlds.js       nội dung 10 thế giới (9 nhóm lỗi + Boss) (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
+src/data/worlds.js       nội dung 11 thế giới (10 nhóm lỗi + Boss) (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
 src/engine/              logic thuần (test được bằng Node)
   analyze.js             suy loại lỗi từ chữ máy nghe được
   scoring.js             chấm điểm từ/câu

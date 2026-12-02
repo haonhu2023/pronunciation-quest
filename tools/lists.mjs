@@ -289,6 +289,43 @@ export const LISTS = {
       ["Good pronunciation helps you communicate.", "Phát âm tốt giúp bạn giao tiếp.", 3]
     ]
   },
+  // 🥁 Nhấn câu & nhịp điệu. sstress: từ được NHẤN viết HOA (từ nội dung: danh từ, động từ chính, tính từ, trạng từ, số,
+  // dạng phủ định can't/don't…); từ viết thường là từ chức năng đọc nhẹ (xem tools/function-words.mjs, build kiểm).
+  // words: từ ghép nhấn âm ĐẦU (BLACKboard, khác cụm tính từ + danh từ "black BOARD").
+  rhythm: {
+    sstress: [
+      ["I LIKE COFFEE", "Tôi thích cà phê", 1], ["She LOVES MUSIC", "Cô ấy yêu âm nhạc", 1], ["He PLAYS FOOTBALL", "Anh ấy chơi bóng đá", 1],
+      ["We NEED WATER", "Chúng tôi cần nước", 1], ["The BABY SLEEPS", "Em bé đang ngủ", 1], ["BIRDS can FLY", "Chim biết bay", 1],
+      ["TOM is TIRED", "Tom mệt rồi", 1], ["I DON'T KNOW", "Tôi không biết", 1],
+      ["She BOUGHT a NEW CAR", "Cô ấy mua một chiếc xe mới", 2], ["The CHILDREN are PLAYING OUTSIDE", "Bọn trẻ đang chơi ngoài trời", 2],
+      ["My BROTHER WORKS in a HOSPITAL", "Anh trai tôi làm việc ở bệnh viện", 2], ["We WALKED to the BEACH", "Chúng tôi đi bộ ra bãi biển", 2],
+      ["They are WATCHING a MOVIE", "Họ đang xem phim", 2], ["He ALWAYS DRINKS HOT TEA", "Anh ấy luôn uống trà nóng", 2],
+      ["Could you OPEN the WINDOW", "Bạn mở giúp cửa sổ được không", 2],
+      ["I CAN'T FIND my BLUE UMBRELLA ANYWHERE", "Tôi không tìm thấy chiếc ô xanh ở đâu cả", 3],
+      ["She was WAITING for the LAST BUS to TOWN", "Cô ấy đang chờ chuyến xe buýt cuối vào thị trấn", 3],
+      ["They DIDN'T WANT to GO because of the RAIN", "Họ không muốn đi vì trời mưa", 3],
+      ["My MOTHER is COOKING DINNER for the WHOLE FAMILY", "Mẹ tôi đang nấu bữa tối cho cả nhà", 3],
+      ["We should BUY some FRESH FRUIT and VEGETABLES", "Mình nên mua ít trái cây và rau tươi", 3],
+      ["He has LIVED in PARIS for TEN YEARS", "Anh ấy đã sống ở Paris mười năm", 3],
+      ["I will CALL you after the MEETING", "Tôi sẽ gọi cho bạn sau cuộc họp", 3]
+    ],
+    words: [
+      ["toothbrush", "bàn chải đánh răng", 1], ["blackboard", "bảng đen", 1], ["airport", "sân bay", 1], ["classroom", "lớp học", 1],
+      ["notebook", "quyển vở", 1], ["football", "bóng đá", 1], ["homework", "bài tập về nhà", 1], ["birthday", "sinh nhật", 1],
+      ["bedroom", "phòng ngủ", 2], ["headache", "đau đầu", 2], ["rainbow", "cầu vồng", 2], ["toothpaste", "kem đánh răng", 2],
+      ["newspaper", "tờ báo", 2], ["sunflower", "hoa hướng dương", 2], ["raincoat", "áo mưa", 2], ["postcard", "bưu thiếp", 2],
+      ["sunglasses", "kính râm", 3], ["handbag", "túi xách", 3], ["greenhouse", "nhà kính trồng cây", 3], ["bookshop", "hiệu sách", 3],
+      ["passport", "hộ chiếu", 3], ["keyboard", "bàn phím", 3], ["wallpaper", "giấy dán tường", 3], ["fireplace", "lò sưởi", 3]
+    ],
+    sentences: [
+      ["Tom likes hot tea", "Tom thích trà nóng", 1], ["She has a red bag", "Cô ấy có một cái túi đỏ", 1], ["We can see the moon", "Chúng ta có thể thấy mặt trăng", 1],
+      ["My teacher gave me a book", "Cô giáo cho tôi một cuốn sách", 2], ["They are walking to the station", "Họ đang đi bộ đến nhà ga", 2],
+      ["He wants to buy a new phone", "Anh ấy muốn mua một chiếc điện thoại mới", 2], ["I will call you after the meeting", "Tôi sẽ gọi bạn sau cuộc họp", 2],
+      ["She doesn't like cold coffee in the morning", "Cô ấy không thích cà phê lạnh vào buổi sáng", 3],
+      ["We were waiting for the bus for an hour", "Chúng tôi đã chờ xe buýt cả tiếng", 3],
+      ["The best way to learn is to practice every day", "Cách học tốt nhất là luyện tập mỗi ngày", 3]
+    ]
+  },
   boss: {
     pairs: [
       ["thread", "shred", 2], ["clothes", "close", 2], ["thirty", "dirty", 2], ["walked", "walk", 2], ["sixth", "six", 3],
@@ -345,7 +382,8 @@ export const ACCIDENTS = [
   ["th", "I'm thirty.", "I'm dirty.", "Tôi ba mươi tuổi.", "Tôi… bẩn. 🫢", "🫢"],
   ["th", "Thank you!", "Tank you!", "Cảm ơn bạn!", "Xe tăng bạn! 🪖", "🪖"],
   ["th", "I think so.", "I sink so.", "Tôi nghĩ vậy.", "Tôi… chìm vậy. 🌊", "🌊"],
-  ["stress", "I ate a dessert.", "I ate a desert.", "Tôi ăn món tráng miệng.", "Tôi ăn… cả sa mạc. 🏜️", "🏜️"]
+  ["stress", "I ate a dessert.", "I ate a desert.", "Tôi ăn món tráng miệng.", "Tôi ăn… cả sa mạc. 🏜️", "🏜️"],
+  ["rhythm", "I can come tonight.", "I can't come tonight.", "Tối nay tôi đến được.", "Tối nay tôi KHÔNG đến được (mọi người ngồi chờ vô ích 😅)", "🙅"]
 ];
 
 // 🌀 Câu líu lưỡi cho thử thách tuần: [câu, nghĩa/ghi chú, nhóm lỗi luyện nhiều nhất]

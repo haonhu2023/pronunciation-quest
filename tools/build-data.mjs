@@ -6,6 +6,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LISTS, ACCIDENTS, TWISTERS } from "./lists.mjs";
 import { ipaOf, stressInfo, endingOf, sentenceWords, known } from "./cmu-ipa.js";
+import { FUNCTION_WORDS, tokensOf, isStrongToken } from "./function-words.mjs";
 
 const META = JSON.parse(fs.readFileSync(new URL("./meta.json", import.meta.url), "utf8"));
 export const OUT = new URL("../src/data/worlds.js", import.meta.url);
@@ -47,6 +48,23 @@ export function build() {
         else if (st.syllables !== parts.length) problems.push(`${where("stress")}: "${word}" có ${st.syllables} âm tiết theo CMUdict, nhưng tách thành ${parts.length} (${syl})`);
         if (parts.join("").toLowerCase() !== word.toLowerCase()) problems.push(`${where("stress")}: tách âm tiết "${syl}" không khớp chữ "${word}"`);
         return [word, syl, st ? st.primary : 0, vi, tier];
+      });
+    }
+    if (L.sstress) {
+      // Câu "nhấn câu": từ HOA = được nhấn, phải là từ nội dung; từ thường = đọc nhẹ, phải là từ chức năng
+      dup(L.sstress, (s) => s[0].toLowerCase(), where("sstress"));
+      w.sstress = L.sstress.map(([raw, vi, tier]) => {
+        const toks = tokensOf(raw), strong = [];
+        if (toks.length < 3 || toks.length > 9) problems.push(`${where("sstress")}: "${raw}" phải có 3-9 từ`);
+        toks.forEach((tk, i) => {
+          const lower = tk.toLowerCase(), isStrong = isStrongToken(tk);
+          if (isStrong) strong.push(i);
+          if (isStrong && FUNCTION_WORDS.has(lower)) problems.push(`${where("sstress")}: "${tk}" trong "${raw}" là từ chức năng nhưng viết HOA (được nhấn)`);
+          if (!isStrong && !FUNCTION_WORDS.has(lower)) problems.push(`${where("sstress")}: "${tk}" trong "${raw}" không phải từ chức năng nhưng viết thường (đọc nhẹ)`);
+          if (!known(lower)) problems.push(`${where("sstress")}: "${tk}" trong "${raw}" không có trong CMUdict`);
+        });
+        if (!strong.length || strong.length === toks.length) problems.push(`${where("sstress")}: "${raw}" phải có cả từ nhấn và từ đọc nhẹ`);
+        return [toks.map((x) => (isStrongToken(x) ? x.toLowerCase() : x)).join(" ").replace(/^./, (c) => c.toUpperCase()), strong, vi, tier];
       });
     }
     dup(L.words, (x) => x[0], where("words"));

@@ -28,6 +28,7 @@ function buildIndex() {
     (w.pairs || []).forEach((d) => { add(w, "listen", d); add(w, "pairsay", d); });
     (w.sorts || []).forEach((d) => add(w, "sort", d));
     (w.stress || []).forEach((d) => add(w, "stress", d));
+    (w.sstress || []).forEach((d) => add(w, "sstress", d));
     (w.words || []).forEach((d) => add(w, "word", d));
     (w.sentences || []).forEach((d) => add(w, "sent", d));
   }

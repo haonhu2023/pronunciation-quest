@@ -1,7 +1,7 @@
 // Trình chơi chung và cách hiển thị từng loại câu hỏi.
 import { esc, shuffle } from "../engine/util.js";
 import { analyze } from "../engine/analyze.js";
-import { scoreWord, scoreSentence, scorePair } from "../engine/scoring.js";
+import { scoreWord, scoreSentence, scorePair, scoreStress } from "../engine/scoring.js";
 import { interpret } from "../engine/azure-interpret.js";
 import { CAT_NAME, logErr, logErrs, logPhonemes, store } from "../engine/game.js";
 import { review } from "../engine/srs.js";
@@ -128,6 +128,43 @@ export const RENDER = {
       fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Đúng!") : t("❌ Chưa đúng")}</div><div class="ipa">${esc(shown)}</div>`;
       fb.appendChild(nextBtn(done, ok ? 100 : 0));
     }));
+  },
+  // 🥁 Nhấn câu: chạm các từ mang nghĩa được NHẤN (từ chức năng đọc nhẹ). Chấm theo quy tắc, không chấm giọng đọc
+  sstress(item, card, done) {
+    const [sentence, strong, vi] = item.d, words = sentence.split(" "), picked = new Set();
+    card.innerHTML = `<p class="sub" style="text-align:center">${t("Nghe câu, chạm các từ mang nghĩa được nhấn mạnh")}</p>
+      <div class="wtaps" id="wt" role="group">${words.map((w, i) => `<button class="wtap" data-i="${i}" aria-pressed="false">${esc(w)}</button>`).join("")}</div>
+      <div class="vi">${esc(gloss(vi))}</div>
+      <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe")}</button><button class="ghost" id="sl">🐢 ${t("Chậm")}</button><button id="ck">${t("Kiểm tra")}</button></div><div class="voice" id="vlab"></div>
+      <div class="heard" id="fb" aria-live="polite"></div>`;
+    card.querySelector("#rp").onclick = () => speakVaried(sentence, { labelEl: card.querySelector("#vlab") });
+    card.querySelector("#sl").onclick = () => speakVaried(sentence, { slow: true, labelEl: card.querySelector("#vlab") });
+    setTimeout(() => speakVaried(sentence, { labelEl: card.querySelector("#vlab") }), 300);
+    const taps = [...card.querySelectorAll(".wtap")];
+    taps.forEach((b) => (b.onclick = () => {
+      const i = +b.dataset.i, on = !picked.has(i);
+      on ? picked.add(i) : picked.delete(i);
+      b.setAttribute("aria-pressed", String(on)); b.classList.toggle("on", on);
+    }));
+    card.querySelector("#ck").onclick = (ev) => {
+      ev.currentTarget.disabled = true;
+      const r = scoreStress(strong, [...picked], words.length);
+      feedback(r.score >= 75);
+      taps.forEach((b) => {
+        const i = +b.dataset.i; b.disabled = true;
+        b.classList.toggle("ok", strong.includes(i) && picked.has(i));
+        b.classList.toggle("bad", r.wrong.includes(i));
+        b.classList.toggle("miss", r.missed.includes(i));
+      });
+      if (r.err) logErr({ key: r.err.key, word: words[r.err.index] });
+      const shown = words.map((w, i) => (strong.includes(i) ? w.toUpperCase() : w)).join(" ");
+      const fb = card.querySelector("#fb");
+      fb.innerHTML = `<div class="score ${r.score >= 75 ? "good" : r.score >= 55 ? "mid" : "low"}">${r.score}/100</div>
+        ${moHTML(moLine(r.score, { errKey: r.err && r.err.key, word: r.err && words[r.err.index], mode: currentMode }))}
+        <div class="ipa">${esc(shown)}</div>
+        <div class="diag">${t("Từ mang nghĩa (danh từ, động từ, tính từ, phủ định) được nhấn; từ nhỏ như the, a, to, can, was đọc lướt.")}</div>`;
+      fb.appendChild(nextBtn(done, r.score));
+    };
   },
   // 🚑 Tai nạn phát âm: nghe một người nói câu bạn muốn nói (có khi đúng, có khi "tai nạn"), đoán người bản xứ hiểu gì
   accident(item, card, done) {

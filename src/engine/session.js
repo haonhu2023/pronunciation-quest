@@ -1,6 +1,6 @@
 // Phiên "Luyện 5 phút", câu Tai nạn phát âm, thử thách líu lưỡi theo tuần. Thuần, test được bằng Node.
 import { ACCIDENTS, TWISTERS } from "../data/worlds.js";
-import { weakItems, need, REAL, WORLDS, stageItems, tierFor, pickByTier } from "./game.js";
+import { weakItems, need, REAL, WORLDS, stageItems, tierFor, pickByTier, firstKind } from "./game.js";
 import { familyOf } from "../data/humor.js";
 import { phonesFromError, FINAL_KEYS, lastPhone, phoneOfLetters } from "./err-phone.js";
 import { dueItems, itemKey } from "./srs.js";
@@ -59,7 +59,7 @@ export const pairsayItem = (w, d) => ({ type: "pairsay", d, cat: w.cat, w: w.id 
 
 // 🩺 Luyện đúng lỗi của tôi: 2 lỗi máy ghi nhiều nhất → thế giới tương ứng → 8 câu (nghe, nói cặp, đọc từ)
 // "omit" (bỏ sót cả một từ) cố ý không có ở đây: nó không phải lỗi âm cuối, và chưa có thế giới luyện riêng.
-export const FAMILY_CAT = { final: "final", ending: "ending", cluster: "cluster", th: "th", sh: "sh", lrn: "lrn", v: "vb", vowel: "vowel", stress: "stress" };
+export const FAMILY_CAT = { final: "final", ending: "ending", cluster: "cluster", th: "th", sh: "sh", lrn: "lrn", v: "vb", vowel: "vowel", stress: "stress", rhythm: "rhythm" };
 export const DRILL_SIZE = 8, DRILL_MIN = 3; // gợi ý trên bản đồ khi một nhóm lỗi đã gặp ≥ DRILL_MIN lần
 // Xếp hạng theo lỗi GẦN NHẤT (errLog), không chỉ theo tổng số lần. Mỗi kết quả có:
 //   total    – tổng lỗi của cả nhóm (xếp hạng khi trùng thời điểm, ngưỡng gợi ý DRILL_MIN)
@@ -135,7 +135,7 @@ export function errDrill(save) {
     if (w.pairs) {
       const ps = shuffle(pickByTier(byPhone(w.pairs, [2, 3], tgt), per, max));
       pairs = ps.map((d, k) => (k === 0 ? { type: "listen", d, cat, w: w.id } : pairsayItem(w, d)));
-    } else pairs = stageItems(w, w.sorts ? "sort" : "stress", max);
+    } else pairs = stageItems(w, firstKind(w), max);
     const words = pickByTier(byPhone(w.words, [1], tgt), per, max).map((d) => ({ type: "word", d, cat, w: w.id }));
     const main = [...pairs.slice(0, nPair), ...words.slice(0, per - nPair)];
     const rest = [...words.slice(per - nPair), ...pairs.slice(nPair)];

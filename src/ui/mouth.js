@@ -65,7 +65,7 @@ export const resolvePhone = (p) => (PHONES[p] ? p : ALIAS[p] && PHONES[ALIAS[p]]
 // Âm trọng tâm hiển thị ở mỗi thế giới
 export const FOCUS = {
   final: ["t", "d", "k", "z"], ending: ["t", "d", "z"], cluster: ["s", "t", "r"], lrn: ["l", "r", "n"],
-  sh: ["s", "ʃ", "z", "dʒ"], vowel: ["iː", "ɪ", "æ", "ʌ"], vb: ["v", "b", "w", "f", "p"], th: ["θ", "ð", "t", "s"], stress: []
+  sh: ["s", "ʃ", "z", "dʒ"], vowel: ["iː", "ɪ", "æ", "ʌ"], vb: ["v", "b", "w", "f", "p"], th: ["θ", "ð", "t", "s"], stress: [], rhythm: []
 };
 
 const FLOW_TEXT = tx({ hiss: "hơi xát liên tục", stop: "chặn rồi bật hơi", nasal: "hơi qua mũi", approx: "lướt, không chặn hơi", vowel: "nguyên âm" });
