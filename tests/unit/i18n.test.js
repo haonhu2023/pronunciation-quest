@@ -11,6 +11,19 @@ test("từ điển tiếng Anh có đủ mọi câu cần dịch", async () => {
   assert.deepEqual(miss, [], `Thiếu ${miss.length} câu: chạy node tools/i18n-keys.mjs en`);
 });
 
+// Chữ trong t("…") không có dấu thì bị coi là không cần dịch: chỉ được là chữ tiếng Anh/kỹ thuật đã biết,
+// còn chữ tiếng Việt không dấu phải nằm trong VI_PLAIN (lỗi cũ: giao diện tiếng Anh hiện "🔊 Nghe", "Tham gia").
+test("không có chữ tiếng Việt không dấu bị lọt khỏi bản dịch", async () => {
+  const { readFileSync, readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith(".js") ? [p] : []; });
+  const ENGLISH_OK = new Set(["Boss", "Key Azure Speech", "URL token server", "thach-dau-liu-luoi.png", "tuan-nay-cua-minh.png"]);
+  const plain = new Set();
+  for (const p of walk("src")) for (const m of readFileSync(p, "utf8").matchAll(/\b(?:t|tr)\(\s*"((?:[^"\\]|\\.)*)"/g)) if (!i18n.hasVi(m[1])) plain.add(m[1]);
+  assert.deepEqual([...plain].filter((s) => !ENGLISH_OK.has(s)), [], "chữ tiếng Việt không dấu: thêm vào VI_PLAIN (src/i18n/index.js) và en.js");
+  for (const w of i18n.VI_PLAIN) assert.ok(w in EN, w);
+});
+
 test("từ điển không còn câu thừa (câu đã bị xóa/sửa trong code)", async () => {
   const all = await collectKeys("xx"); // ngôn ngữ không có từ điển: gom đủ mọi câu
   const stale = Object.keys(EN).filter((k) => !all.has(k));

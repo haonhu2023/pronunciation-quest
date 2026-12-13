@@ -61,3 +61,15 @@ test("errDrill với lỗi diph ra bài luyện của đúng thế giới (cặp
   assert.ok(d.some((i) => i.type === "pairsay") && d.some((i) => i.type === "word"));
   assert.equal(stageItems(diph, "listen").length, 5);
 });
+
+test("analyze: bỏ 'e' câm (bike → bik) là nguyên âm ngắn thay nguyên âm đôi/dài, không phải bỏ âm cuối", () => {
+  for (const [t, h] of [["bike", "bik"], ["cake", "cak"], ["home", "hom"], ["time", "tim"]]) assert.equal(analyze(t, h).key, "Nguyên âm đôi → đơn", t);
+  assert.equal(analyze("cute", "cut").key, "Nguyên âm dài → ngắn");
+  // Máy đã nghe ra phụ âm cuối thì không được kết luận "bỏ âm cuối" phụ âm đó
+  for (const [t, h] of [["nose", "nos"], ["wide", "wid"]]) assert.notEqual(analyze(t, h).key, "Bỏ âm cuối", t);
+  assert.equal(analyze("bike", "buy").key, "Bỏ âm cuối");                  // bỏ âm cuối thật vẫn nhận ra
+  // "or" thường là /ɔː/: chỉ "wor" mới là /ɜː/
+  assert.equal(analyze("work", "walk").key, "/ɜː/ → nguyên âm khác");
+  const f = analyze("for", "fall");
+  assert.ok(!f || f.key !== "/ɜː/ → nguyên âm khác");
+});

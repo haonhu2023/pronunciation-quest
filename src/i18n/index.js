@@ -43,7 +43,9 @@ export const MISSING = new Set();
 export const fmt = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m)) : s);
 // Chữ không có dấu tiếng Việt (TH → T, /θ/, tên riêng…) giữ nguyên ở mọi ngôn ngữ
 const VI_RE = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
-export const hasVi = (s) => VI_RE.test(s);
+// …trừ vài chữ tiếng Việt tình cờ không có dấu: vẫn phải dịch (nếu không giao diện tiếng Anh hiện "🔊 Nghe", "Tham gia")
+export const VI_PLAIN = new Set(["Nghe", "Tham gia", "nhanh", "Sau"]);
+export const hasVi = (s) => VI_RE.test(s) || VI_PLAIN.has(s);
 export function t(s, vars) {
   let r = s;
   if (LANG !== "vi" && hasVi(s)) {

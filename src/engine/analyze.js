@@ -43,7 +43,7 @@ export const SUBS = [
   ["ote", "ot", "Nguyên âm đôi → đơn", "/oʊ/ trượt từ /o/ tròn môi sang /ʊ/, không dừng ở /ɑː/."],
   ["ou", "u", "Nguyên âm đôi → đơn", "/aʊ/ trượt từ /a/ sang /ʊ/, môi tròn dần."],
   ["irl", "ull", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, lưỡi ở giữa miệng, kéo dài; không chu môi."],
-  ["or", "al", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, không chu môi như /ɔː/ (work ≠ walk)."],
+  ["wor", "wal", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, không chu môi như /ɔː/ (work ≠ walk)."],
   ["ir", "u", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, lưỡi ở giữa miệng, kéo dài; không chu môi như /ɔː/."],
   ["ur", "o", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, lưỡi ở giữa miệng, kéo dài."],
   ["ir", "or", "/ɜː/ → nguyên âm khác", "/ɜː/: môi thả lỏng, không chu môi như /ɔː/ (shirt ≠ short)."],
@@ -74,6 +74,11 @@ export function analyze(target, heard) {
   if (!t || !h || t === h) return null;
   // "mouth" → "mout" không phải bỏ âm cuối "h": th/sh/ch là MỘT âm, đây là lỗi thay âm (TH → T) xử lý ở dưới
   const splitsDigraph = t.length === h.length + 1 && t.endsWith("h") && /[tsc]$/.test(h);
+  // Bỏ "e" câm (bike → "bik", home → "hom"): máy nghe ra nguyên âm NGẮN thay cho nguyên âm đôi/dài, không phải bỏ âm cuối
+  if (t === h + "e" && /[aeiou][^aeiouwy]$/.test(h)) {
+    const key = /[aio]/.test(h[h.length - 2]) ? "Nguyên âm đôi → đơn" : "Nguyên âm dài → ngắn";
+    return { key, msg: tr("Lỗi {key}: máy nghe thành “{h}”. {tip}", { key: tr(key), h, tip: tr("Chữ e câm ở cuối làm nguyên âm đọc dài hoặc trượt (bike /aɪ/, home /oʊ/, cake /eɪ/), đừng đọc thành âm ngắn.") }) };
+  }
   // "e" cuối là chữ câm (bite → "bit"), "w/y" sau nguyên âm là một phần nguyên âm đôi (now → "no"): đó không phải bỏ âm cuối, để các luật bên dưới xử lý
   if (t.startsWith(h) && h.length >= 2 && !splitsDigraph && t.slice(h.length) !== "e" && !(/^[wy]$/.test(t.slice(h.length)) && /[aeiou]$/.test(h))) {
     const lost = t.slice(h.length);
@@ -118,7 +123,7 @@ export function analyze(target, heard) {
   const base = t.length > 3 ? t.replace(/e$/, "") : t; // bỏ "e" câm: bike → bik
   const m = base.match(/[^aeiouy]+$/);
   const stem = m ? base.slice(0, -m[0].length) : "";
-  if (m && stem && h.length < t.length && lev(stem, h) <= (h.length >= 3 ? 2 : 1))
+  if (m && stem && h.length < t.length && !h.endsWith(m[0]) && lev(stem, h) <= (h.length >= 3 ? 2 : 1))
     return { key: "Bỏ âm cuối", msg: tr("Có vẻ bạn bỏ mất âm cuối “{lost}” (máy nghe thành “{h}”). Bật nhẹ hoặc giữ âm cuối thật rõ.", { lost: m[0], h }), lost: m[0] };
   if (h.length > t.length && groups(h) > groups(t) && lev(h, t) <= 2) return epen;
   return null;

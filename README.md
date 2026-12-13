@@ -37,12 +37,18 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 **Cuốn hút & hài hước (v3.5)**
 - **▶️ Luyện 5 phút**: một nút to trên bản đồ, ghép 8 câu gồm thẻ đến hạn, câu thuộc điểm yếu và 1 "tai nạn phát âm". Xong phiên có lời mời "⚡ Thêm 60 giây Tốc độ?".
-- **🚑 Tai nạn phát âm** (26 câu): nghe một người nói "I love rice" hay "I love lice", rồi đoán người bản xứ hiểu là "Tôi mê cơm" hay "Tôi mê… chấy 🐛". Khi bạn đọc mà máy nghe ra đúng từ "tai nạn", Mo hiện bong bóng 🚑. Các thẻ đã gặp được gom vào **📒 Sổ tai nạn** trong Hồ sơ.
+- **🚑 Tai nạn phát âm** (33 câu): nghe một người nói "I love rice" hay "I love lice", rồi đoán người bản xứ hiểu là "Tôi mê cơm" hay "Tôi mê… chấy 🐛". Khi bạn đọc mà máy nghe ra đúng từ "tai nạn", Mo hiện bong bóng 🚑. Các thẻ đã gặp được gom vào **📒 Sổ tai nạn** trong Hồ sơ.
 - **🦜 Vẹt Mo hai tính cách**: 😏 **Cà khịa** (mặc định) hoặc 😇 **Hiền**. Câu thoại hợp với từng họ lỗi, ví dụ "Âm cuối đi đâu rồi? Mo báo công an tìm giúp 🚓". Chỉ đùa về âm, về boss và về chính Mo, không bao giờ chê người học.
 - **⚔️ Boss biết nói**: lời thoại đổi theo lượng máu và khi thắng hoặc thua.
 - **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (17 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
+
+**🔧 Rà soát toàn dự án (v3.14.1)**
+- Giao diện tiếng Anh không còn sót vài chữ tiếng Việt không dấu ("🔊 Nghe", "Tham gia", tốc độ giọng "nhanh", "Sau" ở trang giáo viên); có test chặn tái diễn.
+- Chẩn đoán: bỏ "e" câm (bike → "bik", home → "hom") được gọi đúng là nguyên âm ngắn thay nguyên âm đôi/dài, không còn báo nhầm "bỏ âm cuối k"; luật /ɜː/ "or" chỉ áp dụng cho "wor" (work), vì "or" thường đọc /ɔː/.
+- Thử thách lên bậc không thể làm liền hai lần; độ khó thích ứng dời mỗi câu đúng một bậc theo đúng chiều; phím số chọn từ ở màn nhấn câu.
+- Trang hướng dẫn cập nhật số câu kiểm tra đầu vào (22).
 
 **🌊 Thế giới "Nguyên âm đôi & /ɜː/" (v3.14)**
 - Thế giới thứ 11, sau Nhấn câu & nhịp điệu. 24 cặp tối thiểu giữa nguyên âm đôi (/eɪ aɪ oʊ aʊ ɔɪ/) và nguyên âm đơn gần giống (wait/wet, bite/bit, coat/cot, found/fund) cùng /ɜː/ (bird/bud, shirt/short, work/walk), 24 từ, 10 câu, boss 🌪️ Lốc Xoáy Nguyên Âm, 2 thẻ tai nạn (coat → cot, wait → wet).
@@ -59,8 +65,8 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 **🧗 Bậc thạo và thử thách lên bậc (v3.12)**
 - Mỗi nhóm âm có **Bậc thạo 0–3** ("Thạo Bậc 2/3" trên bản đồ và đầu thế giới). Các màn luôn ra câu ở bậc bạn *đang luyện* (= bậc thạo + 1); người chơi cũ chưa có bậc thạo thì giữ nguyên bậc suy từ điểm kỹ năng như trước.
-- Khi điểm kỹ năng của nhóm từ 70, thế giới hiện **🚀 Thử thách lên Bậc N**: 6 câu đúng bậc N (nghe/nói cặp, đọc từ, đọc câu), trung bình từ 80 là lên bậc, mở câu khó hơn cho cả các màn, bài luyện lỗi và Luyện 5 phút. Trượt thì không mất gì và không đổi điểm kỹ năng; XP chỉ tính lần đạt đầu tiên của mỗi bậc. Huy hiệu mới 🧗 *Leo bậc* và 🏆 *Cao thủ*.
-- **Độ khó thích ứng ngay trong màn**: 2 câu đúng liên tiếp (từ 85 điểm) thì các câu còn lại khó lên một bậc, 2 câu kém liên tiếp (dưới 55) thì dễ xuống một bậc, Mo báo bằng một dòng nhỏ. Luôn trong bậc 1–3 và chỉ lệch ±1 so với bậc đang luyện; không có câu thay thế phù hợp thì giữ nguyên.
+- Khi điểm kỹ năng của nhóm từ 70, thế giới hiện **🚀 Thử thách lên Bậc N**: 6 câu đúng bậc N (nghe/nói cặp, đọc từ, đọc câu), trung bình từ 80 là lên bậc, mở câu khó hơn cho cả các màn, bài luyện lỗi và Luyện 5 phút. Trượt thì không mất gì và không đổi điểm kỹ năng; XP chỉ tính lần đạt đầu tiên của mỗi bậc. Vừa lên bậc thì phải luyện ít nhất 2 lượt ở bậc mới mới được thử thách tiếp (không lên liền hai bậc). Huy hiệu mới 🧗 *Leo bậc* và 🏆 *Cao thủ*.
+- **Độ khó thích ứng ngay trong màn**: 2 câu đúng liên tiếp (từ 85 điểm) thì mỗi câu còn lại khó lên một bậc, 2 câu kém liên tiếp (dưới 55) thì mỗi câu dễ xuống một bậc, Mo báo bằng một dòng nhỏ. Luôn trong bậc 1–3 và chỉ lệch ±1 so với bậc đang luyện; không có câu thay thế phù hợp thì giữ nguyên.
 - Hoàn toàn offline; logic ở `src/engine/levels.js` (thuần, có test).
 
 **🩺 Luyện đúng lỗi của tôi thông minh hơn (v3.11)**

@@ -116,3 +116,32 @@ test("adaptTail: không có câu thay thế thì giữ nguyên (không lỗi)", 
   assert.doesNotThrow(() => adaptTail(items, 1, [99, 99], 2));
   assert.equal(items.length, copy.length);
 });
+
+// ---------- v3.14.1: sửa theo bản rà soát ----------
+test("adaptTail: mỗi câu chỉ dời một bậc theo đúng chiều, không bao giờ ngược chiều", () => {
+  const w = world("th");
+  const t1 = w.words.find((d) => tierOf(d) === 1), t2 = w.words.find((d) => tierOf(d) === 2), t3 = w.words.find((d) => tierOf(d) === 3);
+  const mk = (rows) => rows.map((d) => ({ type: "word", d, cat: w.cat, w: w.id }));
+  let items = mk([t2, t2, t1, t2]);
+  items[1] = { ...items[1], d: w.words.filter((d) => tierOf(d) === 2)[1] };
+  items[3] = { ...items[3], d: w.words.filter((d) => tierOf(d) === 2)[2] };
+  assert.equal(adaptTail(items, 1, [95, 95], 2), "up");
+  assert.deepEqual(items.slice(2).map((i) => tierOf(i.d)), [2, 3]);          // 1 → 2 (không nhảy tới 3), 2 → 3
+  items = mk([t3, t3, t1, t3]);
+  items[1] = { ...items[1], d: w.words.filter((d) => tierOf(d) === 3)[1] };
+  items[3] = { ...items[3], d: w.words.filter((d) => tierOf(d) === 3)[2] };
+  assert.equal(adaptTail(items, 1, [10, 10], 3), "down");
+  assert.deepEqual(items.slice(2).map((i) => tierOf(i.d)), [1, 2]);          // bậc 1 KHÔNG bị kéo lên khi hạ độ khó
+});
+
+test("challengeReady: vừa lên bậc thì phải luyện ≥ 2 lượt ở bậc mới mới được thử thách tiếp", async () => {
+  const { recordSkill } = await import("../../src/engine/game.js");
+  store.save.skill = { th: 80 }; store.save.mastery = { th: 1 };
+  assert.equal(challengeReady(store.save, "th"), true);
+  finishChallenge(store.save, "th", 2, 95);
+  assert.equal(store.save.mastery.th, 2);
+  assert.equal(challengeReady(store.save, "th"), false);                     // không lên liền bậc 3
+  recordSkill("th", 90); assert.equal(challengeReady(store.save, "th"), false);
+  recordSkill("th", 90); assert.equal(challengeReady(store.save, "th"), true);
+  assert.deepEqual(normalize({ lvl: { th: 2, vb: -1, sh: "x" } }).lvl, { th: 2 });
+});

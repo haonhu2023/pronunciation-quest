@@ -1008,4 +1008,9 @@ export default {
   "Lingua Franca Core (Jenkins 2000) coi độ dài nguyên âm là cốt lõi nhưng cho phép nhiều biến thể về chất lượng nguyên âm, kể cả nguyên âm đôi, nên với hồ sơ quốc tế nhóm này xếp ưu tiên thấp. Tuy vậy đọc nguyên âm đôi thành nguyên âm đơn vẫn có thể làm người nghe phải đoán nghĩa (wait/wet, pain/pen, coat/cot); /ɜː/ (bird, girl, work) cũng không có ở nhiều ngôn ngữ nên hay bị đọc thành /ʌ/ hoặc /ɔː/. Tài liệu này chưa có nghiên cứu thực nghiệm riêng về nhóm này.": "The Lingua Franca Core (Jenkins 2000) treats vowel length as core but allows many variations in vowel quality, diphthongs included, so in the international profile this group has low priority. Even so, saying a diphthong as a single vowel can make listeners guess the meaning (wait/wet, pain/pen, coat/cot); /ɜː/ (bird, girl, work) is also missing in many languages, so it is often said as /ʌ/ or /ɔː/. This material has no experimental study of this group.",
   "/ɜː/: môi thả lỏng, lưỡi ở giữa miệng, kéo dài; không chu môi.": "/ɜː/: relaxed lips, tongue in the middle of the mouth, held long; don't round your lips.",
   "/ɜː/: môi thả lỏng, không chu môi như /ɔː/ (work ≠ walk).": "/ɜː/: relaxed lips, don't round them like /ɔː/ (work ≠ walk).",
+  "Nghe": "Listen",
+  "Tham gia": "Join",
+  "nhanh": "fast",
+  "Sau": "After",
+  "Chữ e câm ở cuối làm nguyên âm đọc dài hoặc trượt (bike /aɪ/, home /oʊ/, cake /eɪ/), đừng đọc thành âm ngắn.": "A silent final e makes the vowel long or gliding (bike /aɪ/, home /oʊ/, cake /eɪ/), so don't say it as a short vowel.",
 };

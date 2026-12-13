@@ -46,6 +46,7 @@ export function recordSkill(cat, score, now = Date.now()) {
   if (!CAT_NAME[cat]) return;
   const old = S().skill[cat];
   S().skill[cat] = old == null ? score : Math.round(old * 0.85 + score * 0.15);
+  if (S().lvl && cat in S().lvl) S().lvl[cat] += 1; // đếm lượt luyện kể từ lần lên bậc (levels.js chặn thử thách liên tiếp)
   snapshot(now);
 }
 

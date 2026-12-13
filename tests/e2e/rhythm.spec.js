@@ -78,3 +78,16 @@ test.describe("máy tiếng Anh", () => {
     expect(await leftovers(page)).toEqual([]);
   });
 });
+
+test("🥁 Bàn phím: phím số bật/tắt từ, Enter kiểm tra rồi Enter tiếp tục", async ({ page }) => {
+  await page.addInitScript(seed);
+  await openFirstStage(page);
+  const it = await item(page);
+  await page.locator("body").click({ position: { x: 5, y: 5 } });
+  for (const i of it.d[1]) await page.keyboard.press(String(i + 1));
+  await expect(page.locator(`.wtap[data-i="${it.d[1][0]}"]`)).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#fb .score")).toHaveText("100/100");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("p.sub", { hasText: "Câu 2/6" })).toBeVisible();
+});
