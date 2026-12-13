@@ -1,5 +1,5 @@
 // Trình chơi chung và cách hiển thị từng loại câu hỏi.
-import { esc, shuffle } from "../engine/util.js";
+import { esc, shuffle, norm } from "../engine/util.js";
 import { analyze } from "../engine/analyze.js";
 import { scoreWord, scoreSentence, scorePair, scoreStress } from "../engine/scoring.js";
 import { interpret } from "../engine/azure-interpret.js";
@@ -226,7 +226,8 @@ export const RENDER = {
       fb.querySelector("#nx").onclick = () => { release(); done(best); };
       shadow.hidden = false;
     };
-    card.querySelectorAll("[data-self]").forEach((x) => (x.onclick = () => { tries = 2; result(+x.dataset.self, ""); }));
+    const bindSelf = (root) => root.querySelectorAll("[data-self]").forEach((x) => (x.onclick = () => { tries = 2; result(+x.dataset.self, ""); }));
+    bindSelf(card);
     const mic = card.querySelector("#mic");
     if (!mic) return;
     mic.onclick = async () => {
@@ -235,7 +236,7 @@ export const RENDER = {
       mic.classList.add("rec"); fb.textContent = t("Đang nghe...");
       const r = await listen();
       mic.classList.remove("rec");
-      if (r.error === "not-allowed" || r.error === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">${t("Hãy cho phép micro cho trang này rồi thử lại.")}</span>`; return; }
+      if (srFailed(r, fb, bindSelf)) return;
       if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
       tries++;
       const s = scorePair(a, b, r.alts);
@@ -256,7 +257,7 @@ function phChips(w) {
 }
 // Khi đọc mà máy nghe ra đúng "từ tai nạn" của một mục ACCIDENTS (ví dụ rice → lice): hiện bong bóng 🚑
 function accidentBubble(alts, text) {
-  const words = (x) => new Set(x.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean));
+  const words = (x) => new Set(norm(x).split(" ").filter(Boolean));
   const target = words(text), heard = words(alts[0] || "");
   const a = ACCIDENTS.find((x) => target.has(x.pair[0]) && !heard.has(x.pair[0]) && heard.has(x.pair[1]));
   if (!a) return "";
@@ -328,6 +329,20 @@ function chooseScorer(item, force) {
   return pickScorer({ azureOn: azure.enabled(), hasSR: !!SR, mode: currentMode, skill: s.skill[item.cat], force,
     used: azureUsed(s, dayStr(Date.now())), limit: setting(s, "azLimit") });
 }
+// Nhận dạng của trình duyệt báo lỗi: nói rõ nguyên nhân thay vì "không nghe rõ". Chrome gửi giọng lên máy chủ để nhận
+// dạng nên khi mất mạng sẽ báo "network": khi đó mời tự đánh giá (ghi âm vẫn chạy offline). Trả về true nếu đã xử lý.
+function srFailed(r, fb, bindSelf) {
+  const e = r.error;
+  if (e === "not-allowed" || e === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">${t("Hãy cho phép micro cho trang này rồi thử lại.")}</span>`; return true; }
+  if (e === "audio-capture") { fb.innerHTML = `<span class="w-bad">${t("Không tìm thấy micro. Kiểm tra micro hoặc tai nghe rồi thử lại.")}</span>`; return true; }
+  if (e === "network") {
+    fb.innerHTML = `<div class="w-bad">${t("Chấm bằng giọng cần mạng (trình duyệt gửi giọng lên máy chủ để nhận dạng). Đang ngoại tuyến: ghi âm, nghe lại so với mẫu rồi tự đánh giá nhé.")}</div>${selfButtons()}`;
+    bindSelf(fb);
+    const sh = fb.parentElement && fb.parentElement.querySelector("#shadow"); if (sh) sh.hidden = false;
+    return true;
+  }
+  return false;
+}
 const selfRow = () => `<button class="ghost" data-self="40">😬 ${t("Chưa tốt")}</button><button class="ghost" data-self="75">🙂 ${t("Khá")}</button><button class="ghost ok" data-self="100">😎 ${t("Chuẩn")}</button>`;
 const selfButtons = () => `<div class="row">${selfRow()}</div>`;
 function speakItem(item, card, done, isSent) {
@@ -391,7 +406,7 @@ function speakItem(item, card, done, isSent) {
     }
     const r = await listen();
     mic.classList.remove("rec");
-    if (r.error === "not-allowed" || r.error === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">${t("Hãy cho phép micro cho trang này rồi thử lại.")}</span>`; return; }
+    if (srFailed(r, fb, bindSelf)) return;
     if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
     tries++;
     if (isSent) {

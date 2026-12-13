@@ -1,5 +1,26 @@
 // Hàm tiện ích thuần (chạy được cả trong trình duyệt và Node).
-export const norm = (s) => s.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+// Chuẩn hoá chữ để so sánh. Nhận dạng giọng của trình duyệt hay trả số bằng chữ số ("three" → "3", "thirty minutes"
+// → "30 minutes", "sixth" → "6th", "nine" → "9:00"), nên chữ số được đổi ra chữ trước khi bỏ ký tự lạ; nếu không,
+// người học đọc đúng "three" vẫn bị chấm sai.
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+export function numWords(n) {
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
+  if (n < 1000) return ONES[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + numWords(n % 100) : "");
+  if (n < 1e6) return numWords(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + numWords(n % 1000) : "");
+  return String(n);
+}
+const ORD = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" };
+const ordWords = (n) => numWords(n).replace(/(\w+)$/, (w) => ORD[w] || (w.endsWith("y") ? w.slice(0, -1) + "ieth" : w + "th"));
+const spellNums = (s) => s
+  .replace(/(\d),(?=\d{3}\b)/g, "$1")
+  .replace(/\b(\d{1,2}):00\b/g, "$1")
+  .replace(/\b(\d+)(st|nd|rd|th)\b/gi, (_, d) => " " + ordWords(+d) + " ")
+  .replace(/(\d+)%/g, "$1 percent")
+  .replace(/\d+/g, (d) => " " + numWords(+d) + " ");
+export const norm = (s) => spellNums(s.toLowerCase()).replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
 export function lev(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;

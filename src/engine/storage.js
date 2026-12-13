@@ -35,6 +35,10 @@ function cleanErrLog(log) {
     .map((e) => ({ key: e.key, ts: e.ts, word: strOrNull(e.word), lost: strOrNull(e.lost) }))
     .slice(-ERR_LOG_MAX);
 }
+const isObj = (v) => kind(v) === "object";
+const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+// Giữ các mục {k: v} có v hợp lệ (ok), có thể biến đổi v (map)
+const pickVals = (o, ok, map = (v) => v) => Object.fromEntries(Object.entries(o).filter(([, v]) => ok(v)).map(([k, v]) => [k, map(v)]));
 // Chuẩn hóa dữ liệu từ bất kỳ phiên bản nào: chỉ giữ trường đã biết và đúng kiểu.
 export function normalize(raw) {
   const s = defaultSave();
@@ -45,6 +49,20 @@ export function normalize(raw) {
     if (v == null) continue;
     if (kind(v) === kind(s[k])) s[k] = v;
   }
+  // Các trường lồng nhau cũng phải đúng kiểu: một bản sao lưu sửa tay hoặc hỏng (ví dụ srs: {"x": null},
+  // hist: [1]) nếu lọt qua sẽ làm app lỗi ngay khi mở và lỗi mãi vì đã được lưu lại.
+  for (const k of ["t", "xp", "streak", "freeze"]) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = 0;
+  s.skill = pickVals(s.skill, (v) => Number.isFinite(v), (v) => Math.max(0, Math.min(100, Math.round(v))));
+  s.errs = pickVals(s.errs, (v) => Number.isFinite(v) && v > 0);
+  s.srs = pickVals(s.srs, (r) => isObj(r) && Number.isInteger(r.b) && r.b >= 1 && r.b <= 5 && isDay(r.due));
+  s.prog = pickVals(s.prog, isObj, (o) => pickVals(o, (v) => Number.isInteger(v) && v >= 0 && v <= 3));
+  s.ph = pickVals(s.ph, (o) => isObj(o) && Number.isFinite(o.n) && o.n > 0 && Number.isFinite(o.sum));
+  s.hist = s.hist.filter((e) => isObj(e) && isDay(e.d) && isObj(e.skill))
+    .map((e) => ({ d: e.d, skill: pickVals(e.skill, Number.isFinite) }));
+  const n0 = (v) => (Number.isFinite(v) && v > 0 ? v : 0);
+  s.daylog = s.daylog.filter((e) => isObj(e) && isDay(e.d))
+    .map((e) => ({ ...e, secs: n0(e.secs), answers: n0(e.answers), correct: n0(e.correct), modes: isObj(e.modes) ? pickVals(e.modes, Number.isFinite) : {} }));
+  for (const k of ["boss", "badges", "accidents"]) s[k] = pickVals(s[k], (v) => typeof v === "string");
   s.errLog = cleanErrLog(s.errLog);
   s.mastery = Object.fromEntries(Object.entries(s.mastery).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= 3));
   s.lvl = Object.fromEntries(Object.entries(s.lvl).filter(([, v]) => Number.isInteger(v) && v >= 0));

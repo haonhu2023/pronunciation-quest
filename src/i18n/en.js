@@ -49,6 +49,8 @@ export default {
   "Chưa nhập key/region Azure": "Enter your Azure key and region first",
   "Azure từ chối xác thực: kiểm tra key/region hoặc token server.": "Azure rejected the credentials: check the key/region or token server.",
   "Hãy cho phép micro cho trang này rồi thử lại.": "Please allow microphone access for this page and try again.",
+  "Không tìm thấy micro. Kiểm tra micro hoặc tai nghe rồi thử lại.": "No microphone found. Check your microphone or headset and try again.",
+  "Chấm bằng giọng cần mạng (trình duyệt gửi giọng lên máy chủ để nhận dạng). Đang ngoại tuyến: ghi âm, nghe lại so với mẫu rồi tự đánh giá nhé.": "Voice scoring needs the internet (the browser sends your voice to a server to recognise it). You're offline: record yourself, compare with the model and rate yourself.",
   "Không kết nối được tới Azure (mạng hoặc region sai).": "Couldn't reach Azure (network problem or wrong region).",
   "Lỗi Azure: ": "Azure error: ",
   "Đã nhận token (region {r}).": "Token received (region {r}).",

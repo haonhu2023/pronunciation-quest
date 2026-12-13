@@ -58,3 +58,26 @@ test.describe("máy tiếng Anh", () => {
     expect(await leftovers(page)).toEqual([]);
   });
 });
+
+// v3.14.2: nhận dạng của Chrome cần mạng; khi ngoại tuyến nó báo "network". Trước đây app chỉ nói "Không nghe rõ"
+// mãi; giờ nói rõ lý do và mời tự đánh giá, điểm tự đánh giá được dùng để qua câu.
+test("📴 Mất mạng khi chấm giọng: nói rõ lý do, cho tự đánh giá", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => { this.onerror({ error: "network" }); this.onend(); }, 30); } };
+  });
+  await page.addInitScript(seed);
+  await open(page, "Nguyên âm đôi");
+  let got = null;
+  await page.exposeFunction("__done", (s) => { got = s; });
+  await page.evaluate(async () => {
+    const { RENDER } = await import("/src/ui/play.js");
+    document.querySelector("#app").innerHTML = `<div class="card" id="card"></div>`;
+    RENDER.word({ type: "word", d: ["wait", "/weɪt/", "đợi", 1], cat: "diph", w: "diph" }, document.querySelector("#card"), (s) => window.__done(s));
+  });
+  await page.locator("#mic").click();
+  await expect(page.locator("#fb")).toContainText("ngoại tuyến");
+  await expect(page.locator("#shadow")).toBeVisible();
+  await page.locator('#fb [data-self="75"]').click();
+  await page.locator("#nx").click();
+  await expect.poll(() => got).toBe(75);
+});

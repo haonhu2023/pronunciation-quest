@@ -39,3 +39,23 @@ test("normalize: srs (object) và hist (mảng) được giữ, sai kiểu thì 
   assert.deepEqual(bad.srs, {});
   assert.deepEqual(bad.hist, []);
 });
+
+test("normalize làm sạch trường lồng nhau hỏng (bản sao lưu sửa tay không làm treo app)", async () => {
+  const { normalize } = await import("../../src/engine/storage.js");
+  const s = normalize({
+    xp: -5, streak: "x", skill: { th: 70.4, final: "a", vb: 140 }, errs: { "TH → T": 2, bad: null },
+    srs: { ok: { b: 2, due: "2026-01-01", s: 80 }, nul: null, badb: { b: 9, due: "2026-01-01" }, nodue: { b: 1 } },
+    prog: { w1: { listen: 2, words: "3" }, w2: null }, ph: { θ: { n: 2, sum: 150 }, x: { n: 0, sum: 0 }, y: 3 },
+    hist: [1, null, { d: "2026-01-02", skill: { th: 60, x: "y" } }, { d: "bad", skill: {} }],
+    daylog: [null, { d: "2026-01-03", answers: 2 }], boss: { w1: "2026-01-01", w2: 5 }
+  });
+  assert.equal(s.xp, 0); assert.equal(s.streak, 0);
+  assert.deepEqual(s.skill, { th: 70, vb: 100 });
+  assert.deepEqual(s.errs, { "TH → T": 2 });
+  assert.deepEqual(Object.keys(s.srs), ["ok"]);
+  assert.deepEqual(s.prog, { w1: { listen: 2 } });
+  assert.deepEqual(Object.keys(s.ph), ["θ"]);
+  assert.deepEqual(s.hist, [{ d: "2026-01-02", skill: { th: 60 } }]);
+  assert.deepEqual(s.daylog, [{ d: "2026-01-03", secs: 0, answers: 2, correct: 0, modes: {} }]);
+  assert.deepEqual(s.boss, { w1: "2026-01-01" });
+});

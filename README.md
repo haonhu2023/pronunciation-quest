@@ -44,6 +44,15 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
 
+**🔧 Rà soát lần 2 (v3.14.2)**
+- **Số đọc đúng không còn bị chấm sai**: nhận dạng giọng của Chrome hay trả chữ số ("three" → "3", "thirty minutes" →
+  "30 minutes", "sixth" → "6th"), trước đây bị bỏ khi so sánh nên đọc đúng "three" ở thế giới Âm TH vẫn bị 0 điểm. Giờ
+  chữ số được đổi ra chữ trước khi chấm (cả bài thí điểm và bong bóng 🚑).
+- **Mất mạng khi chấm giọng**: nhận dạng của trình duyệt gửi giọng lên máy chủ, nên khi ngoại tuyến trước đây app cứ báo
+  "Không nghe rõ". Giờ app nói rõ lý do, mở phần ghi âm để so với mẫu và cho tự đánh giá; không tìm thấy micro cũng được báo riêng.
+- **File sao lưu hỏng không làm treo app**: nhập một bản sao lưu sửa tay (ví dụ `srs: {"x": null}`) trước đây làm app lỗi
+  ngay khi mở, và lỗi mãi vì bản hỏng đã được lưu. Giờ mọi trường lồng nhau được kiểm kiểu và bỏ mục hỏng.
+
 **🔧 Rà soát toàn dự án (v3.14.1)**
 - Giao diện tiếng Anh không còn sót vài chữ tiếng Việt không dấu ("🔊 Nghe", "Tham gia", tốc độ giọng "nhanh", "Sau" ở trang giáo viên); có test chặn tái diễn.
 - Chẩn đoán: bỏ "e" câm (bike → "bik", home → "hom") được gọi đúng là nguyên âm ngắn thay nguyên âm đôi/dài, không còn báo nhầm "bỏ âm cuối k"; luật /ɜː/ "or" chỉ áp dụng cho "wor" (work), vì "or" thường đọc /ɔː/.
