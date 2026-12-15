@@ -5,11 +5,12 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LISTS, ACCIDENTS, TWISTERS } from "./lists.mjs";
-import { ipaOf, stressInfo, endingOf, sentenceWords, known } from "./cmu-ipa.js";
+import { ipaOf, stressInfo, endingOf, sentenceWords, known, arpa } from "./cmu-ipa.js";
 import { FUNCTION_WORDS, tokensOf, isStrongToken } from "./function-words.mjs";
 
 const META = JSON.parse(fs.readFileSync(new URL("./meta.json", import.meta.url), "utf8"));
 export const OUT = new URL("../src/data/worlds.js", import.meta.url);
+export const OUT_ARPA = new URL("../src/data/arpa.js", import.meta.url);
 // Tên riêng trong câu, không cần có trong từ điển
 const NAMES = new Set(["larry", "jim", "luke", "peter", "piper", "betty", "vincent"]);
 
@@ -112,12 +113,29 @@ export const ACCIDENTS = ${JSON.stringify(accidents, null, 1)};
 // 🌀 Câu líu lưỡi: [câu, nghĩa, nhóm lỗi]
 export const TWISTERS = ${JSON.stringify(twisters, null, 1)};
 `;
-  return { code, problems, worlds };
+  // Phiên âm ARPAbet của mọi từ có trong nội dung: bộ chấm âm vị trên máy (engine/phone-score.js) cần chuỗi âm vị đích.
+  const vocab = new Set();
+  const addText = (s) => sentenceWords(String(s)).forEach((t) => vocab.add(t));
+  for (const w of worlds) {
+    for (const p of w.pairs || []) { addText(p[0]); addText(p[1]); }
+    for (const k of ["words", "sentences", "sorts", "stress", "sstress"]) for (const d of w[k] || []) addText(d[0]);
+  }
+  for (const a of accidents) { addText(a.say); addText(a.wrong); }
+  for (const tw of twisters) addText(tw[0]);
+  const map = {};
+  for (const t of [...vocab].sort()) { const a = arpa(t); if (a) map[t] = a; }
+  const arpaCode = `// TỆP SINH TỰ ĐỘNG – đừng sửa tay. Chạy: npm run build:data
+// Phiên âm CMUdict (ARPAbet, số = trọng âm) của mọi từ trong nội dung, cho bộ chấm âm vị trên máy.
+// Từ không có ở đây (tên riêng) thì câu đó chấm bằng cách khác.
+export const ARPA = ${JSON.stringify(map)};
+`;
+  return { code, problems, worlds, arpaCode };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { code, problems } = build();
+  const { code, problems, arpaCode } = build();
   if (problems.length) { console.error("Có vấn đề trong nội dung:\n- " + problems.join("\n- ")); process.exit(1); }
   fs.writeFileSync(OUT, code);
+  fs.writeFileSync(OUT_ARPA, arpaCode);
   console.log(`Đã ghi ${fileURLToPath(OUT)}`);
 }

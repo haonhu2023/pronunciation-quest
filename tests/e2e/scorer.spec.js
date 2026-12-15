@@ -24,7 +24,7 @@ test("nhóm đã vững: chấm bằng trình duyệt; bấm 'Chấm kỹ' thì 
   await expect(page.locator(".ph").first()).toBeVisible();
   await page.locator("#bk").click(); await page.locator("#bk").click();
   await page.locator('nav button[data-go="set"]').click();
-  await expect(page.locator(".card", { hasText: "Giới hạn lượt" })).toContainText("Hôm nay đã dùng 1 lượt");
+  await expect(page.locator(".card:has(#azl)")).toContainText("Hôm nay đã dùng 1 lượt");
 });
 
 test("nhóm còn yếu: Azure chấm ngay; hết hạn mức thì tự lùi về trình duyệt", async ({ page }) => {

@@ -4,6 +4,7 @@ import { loadSave, flush } from "./engine/storage.js";
 import { analyze } from "./engine/analyze.js";
 import { scoreSentence } from "./engine/scoring.js";
 import { azure } from "./ui/azure-client.js";
+import { local } from "./ui/local-model.js";
 import { synth } from "./ui/audio.js";
 import { $, toast, applyLook, installKeys, header } from "./ui/dom.js";
 import { home, startDiag, profile, research, settings } from "./ui/screens.js";
@@ -33,7 +34,9 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 if (synth) synth.getVoices();
 home();
 azure.autodetect().then((ok) => { if (ok) { toast(t("Đã bật chấm từng âm bằng Azure")); if (document.querySelector(".world")) home(); } });
+// Mô hình chấm trên máy đã tải từ trước? (đọc bộ nhớ đệm, không tải gì)
+local.refresh().then((ok) => { if (ok && local.cfg.on && document.querySelector(".world")) home(); });
 
 setupInstall();
 const swReg = setupUpdates();
-window.__pq = { analyze, scoreSentence, store, checkUpdate: async () => (await swReg)?.update() }; // để kiểm thử
+window.__pq = { analyze, scoreSentence, store, local, checkUpdate: async () => (await swReg)?.update() }; // để kiểm thử

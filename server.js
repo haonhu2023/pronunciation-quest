@@ -28,11 +28,12 @@ const TOKEN_DAILY_LIMIT = +process.env.TOKEN_DAILY_LIMIT || 100;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".webmanifest": "application/manifest+json", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml"
+  ".webmanifest": "application/manifest+json", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml",
+  ".mjs": "text/javascript; charset=utf-8", ".wasm": "application/wasm"
 };
 // Chỉ phục vụ các file này ở gốc, cộng mọi file (đúng đuôi) trong các thư mục dưới
 const ROOT_FILES = new Set(["index.html", "guide.html", "guide-en.html", "pilot.html", "style.css", "sw.js", "manifest.webmanifest"]);
-const DIRS = ["src", "icons"];
+const DIRS = ["src", "icons", "vendor"]; // vendor/ort: thư viện chạy mô hình chấm trên máy
 
 let cache = null; // {token, exp}
 async function issueToken() {
@@ -99,7 +100,10 @@ export const server = http.createServer(async (req, res) => {
   if (!abs) { res.writeHead(404); return res.end("Not found"); }
   fs.readFile(abs, (err, buf) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(abs)], "Cache-Control": "no-cache" });
+    const head = { "Content-Type": TYPES[path.extname(abs)], "Cache-Control": "no-cache" };
+    // Trang "cách ly" để bộ chấm trên máy chạy nhiều luồng (giống header mà sw.js thêm khi chạy trên GitHub Pages)
+    if (abs.endsWith(".html") || abs.includes(`${path.sep}vendor${path.sep}`)) Object.assign(head, { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "credentialless" });
+    res.writeHead(200, head);
     res.end(buf);
   });
 });

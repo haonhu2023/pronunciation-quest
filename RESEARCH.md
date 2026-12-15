@@ -25,6 +25,7 @@ Vì vậy game kết hợp hai thứ: (1) thứ tự ưu tiên rút từ nghiên
 - **Thứ tự cấp độ** theo mức ảnh hưởng tới độ dễ hiểu (Munro & Derwing 2006: tập trung vào lỗi tải cao giúp người nghe hiểu tốt hơn). Vì thế TH bị đẩy xuống sau, dù là lỗi "nổi tiếng" nhất.
 - **Kiểm tra đầu vào** (22 câu, 2 câu cho mỗi nhóm lỗi) đo điểm thực của người chơi, rồi xếp lộ trình theo `(100 − điểm) × trọng số ưu tiên`.
 - **Chẩn đoán lỗi tự động**: so từ máy nghe được với từ đích để gọi tên lỗi (bỏ âm cuối, thêm /s/, chèn nguyên âm, TH→T, SH→S, L→N…), rồi cộng dồn vào "Hồ sơ phát âm".
+- **Chấm từng âm trên máy** (v3.16): ngưỡng báo lỗi cho từng âm được hiệu chỉnh trên SpeechOcean762 (người học Trung Quốc, Zhang và cộng sự 2021) để chỉ báo nhầm khoảng 1% âm đọc đúng; đo trên tập test: báo nhầm 4,5%, bắt 50% âm bị chấm 0 điểm. **Chưa có dữ liệu người Việt có điểm của người chấm để kiểm lại**; nên coi là gợi ý, Azure vẫn là bộ chấm chính xác hơn.
 
 ## Nguồn
 - Pronunciation of consonants /ð/ and /θ/ by adult Vietnamese EFL learners — https://www.researchgate.net/publication/305722396 · https://ejournal.upi.edu/index.php/IJAL/article/download/2744/1877
@@ -41,5 +42,7 @@ Vì vậy game kết hợp hai thứ: (1) thứ tự ưu tiên rút từ nghiên
 - The TEFL Academy: Common mistakes of Vietnamese learners — https://www.theteflacademy.com/blog/common-mistakes-of-vietnamese-learners-of-english/
 - Sewell (2021), Functional load and the teaching-learning relationship in L2 pronunciation — https://www.frontiersin.org/articles/10.3389/fcomm.2021.627378
 - Levis, Pronunciation in Language Teaching — https://iastate.pressbooks.pub/teachingpronunciation/chapter/chapter-2-pronunciation-in-language-teaching/
+- SpeechOcean762: an open-source non-native English speech corpus for pronunciation assessment (Zhang et al. 2021) — https://arxiv.org/abs/2104.01378
+- Simple and Effective Zero-shot Cross-lingual Phoneme Recognition (Xu et al. 2021) — https://arxiv.org/abs/2109.11680
 
 Chưa xác minh được: trang toàn văn của nghiên cứu ĐH Cần Thơ (bị chặn mạng trong phiên này), tỉ lệ lỗi cụ thể của /ʃ ʒ dʒ/, và nghiên cứu về lẫn n/l theo phương ngữ.

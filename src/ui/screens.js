@@ -7,6 +7,7 @@ import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, co
 import { challengeReady, challengeItems, finishChallenge, adaptTail } from "../engine/levels.js";
 import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
+import { local, MODEL_MB } from "./local-model.js";
 import { SR, useAz, canSpeak } from "./audio.js";
 import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
 import { play, RENDER, setMode } from "./play.js";
@@ -334,7 +335,7 @@ export function profile(fromDiag) {
     <div class="tiles">${rows.map(({ w }) => progressTile(CAT_NAME[w.cat], w.icon, progressSince(w.cat), series(w.cat))).join("")}</div>
     <details class="tbl"><summary>${t("Xem bảng số liệu theo ngày")}</summary>${historyTable(store.save.hist, rows.map(({ w }) => w.cat), CAT_NAME)}</details>
     </div>
-    ${phRows.length ? `<div class="card"><h3>🔬 ${t("Âm vị yếu nhất (Azure)")}</h3><p class="sub">${t("Điểm trung bình của từng âm qua các lần đọc. Chỉ tính âm đã đọc ít nhất 3 lần.")}</p>
+    ${phRows.length ? `<div class="card"><h3>🔬 ${t("Âm vị yếu nhất (chấm từng âm)")}</h3><p class="sub">${t("Điểm trung bình của từng âm qua các lần đọc. Chỉ tính âm đã đọc ít nhất 3 lần.")}</p>
       ${phRows.map(([p, v, n]) => `<div class="bar"><span>/${esc(p)}/ <small class="sub">${t("{n} lần", { n })}</small></span><div class="track"><i style="width:${v}%;background:${v >= 80 ? "var(--ok)" : v >= 60 ? "var(--gold)" : "var(--bad)"}"></i></div><b>${v}</b></div>`).join("")}</div>` : ""}
     <div class="card"><h3>🏅 ${t("Huy hiệu")} <small class="sub">${Object.keys(store.save.badges).length}/${BADGES.length}</small></h3>
       <div class="badges">${BADGES.map((b) => { const got = store.save.badges[b.id];
@@ -417,7 +418,7 @@ export function settings(msg) {
     <div class="seg">${[["auto", t("Theo máy")], ["light", t("☀️ Sáng")], ["dark", t("🌙 Tối")]].map(([v, t]) => `<label><input type="radio" name="theme" value="${v}" ${(store.save.settings.theme || "auto") === v ? "checked" : ""}> ${t}</label>`).join("")}</div>
     <div class="seg">${[["normal", t("Chữ thường")], ["large", t("🔎 Chữ lớn")]].map(([v, t]) => `<label><input type="radio" name="text" value="${v}" ${(store.save.settings.text || "normal") === v ? "checked" : ""}> ${t}</label>`).join("")}</div></div>
     <div class="card"><h2>🎙️ ${t("Chấm điểm")}</h2>
-    <p>${t("Đang dùng:")} <b>${useAz() ? t("Azure Pronunciation Assessment (chấm từng âm vị)") : SR ? t("Nhận dạng giọng nói của trình duyệt") : t("Tự đánh giá")}</b></p>
+    <p>${t("Đang dùng:")} <b>${useAz() ? t("Azure Pronunciation Assessment (chấm từng âm vị)") : local.enabled() ? t("Mô hình trên máy (chấm từng âm vị)") : SR ? t("Nhận dạng giọng nói của trình duyệt") : t("Tự đánh giá")}</b></p>
     <label class="chk"><input type="checkbox" id="on" ${c.on ? "checked" : ""}> ${t("Dùng Azure để chấm phát âm")}</label>
     <div class="seg"><label><input type="radio" name="mode" value="token" ${c.mode === "token" ? "checked" : ""}> ${t("Token server (khuyên dùng)")}</label>
       <label><input type="radio" name="mode" value="key" ${c.mode === "key" ? "checked" : ""}> ${t("Nhập key trực tiếp")}</label></div>
@@ -431,6 +432,7 @@ export function settings(msg) {
     <p class="sub">${t("Hôm nay đã dùng {n} lượt. Chấm kết hợp: Azure chỉ dùng cho bài kiểm tra, Boss, nhóm lỗi còn yếu (dưới 60 điểm) và khi bạn bấm “🔬 Chấm kỹ”; còn lại dùng nhận dạng miễn phí của trình duyệt.", { n: azureUsed(store.save, dayStr(Date.now())) })}</p>
     <div class="row" style="justify-content:flex-start"><button id="sv">${t("Lưu")}</button><button class="ghost" id="ts">${t("Kiểm tra kết nối")}</button></div>
     <div class="heard" id="st" style="text-align:left">${msg ? esc(msg) : ""}</div></div>
+    ${localCardHTML()}
     <div class="card"><h3>${t("Lấy key Azure")}</h3><ol class="src"><li>${t("Vào portal.azure.com → tạo tài nguyên <b>Speech</b> (gói Free F0 có hạn mức miễn phí hằng tháng).")}</li>
       <li>${t("Mở tài nguyên → <b>Keys and Endpoint</b> → chép <b>KEY 1</b> và <b>Location/Region</b>.")}</li>
       <li>${t("Chọn region gần bạn (ví dụ southeastasia) để giảm độ trễ.")}</li></ol></div>
@@ -445,6 +447,7 @@ export function settings(msg) {
       <li>${t("<b>Tiến độ</b> (điểm, lịch ôn, huy hiệu) chỉ lưu trên thiết bị này. Không có tài khoản, không gửi lên máy chủ nào.")}</li>
       <li>${t("<b>Giọng đọc khi chấm bằng trình duyệt:</b> Chrome/Edge gửi âm thanh tới dịch vụ nhận dạng của Google/Microsoft để chuyển thành chữ, theo chính sách của trình duyệt.")}</li>
       <li>${t("<b>Giọng đọc khi chấm bằng Azure:</b> gửi tới Azure Speech để chấm rồi trả kết quả về; game không lưu bản ghi.")}</li>
+      <li>${t("<b>Giọng đọc khi chấm trên máy:</b> xử lý ngay trong trình duyệt, không gửi đi đâu. Chỉ tệp mô hình được tải một lần từ Hugging Face.")}</li>
       <li>${t("<b>Ghi âm để so sánh</b> chỉ nằm trong bộ nhớ của trang, không gửi đi đâu, và bị xóa khi sang câu khác.")}</li>
       <li>${t("Bấm <b>🗑️ Xóa dữ liệu</b> ở trên để xóa toàn bộ tiến độ trên máy.")}</li></ul></div>`;
   // Đổi ngôn ngữ / hồ sơ: lưu rồi tải lại trang (mọi chữ được dịch một lần khi tải)
@@ -481,6 +484,7 @@ export function settings(msg) {
     catch (e) { $("#st").innerHTML = `<span class="w-bad">❌ ${esc(e.message)}</span>`; }
   };
   bindPilot(() => settings());
+  bindLocal();
   $("#exp").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([exportText(store.save)], { type: "application/json" }));
@@ -503,5 +507,53 @@ export function settings(msg) {
     if (!confirm(t("Xóa toàn bộ tiến độ trên thiết bị này? Không thể hoàn tác."))) return;
     await wipe(); store.save = defaultSave(); header();
     $("#dst").innerHTML = `<span class="w-ok">${t("Đã xóa dữ liệu.")}</span>`;
+  };
+}
+
+// 🧠 Chấm từng âm ngay trên máy (ui/local-model.js): tải mô hình một lần, bật/tắt, xóa.
+function localCardHTML() {
+  if (!local.supported()) return `<div class="card" id="lcard"><h3>🧠 ${t("Chấm từng âm ngay trên máy")}</h3><p class="sub">${t("Trình duyệt này không chạy được bộ chấm trên máy.")}</p></div>`;
+  const r = local.ready;
+  return `<div class="card" id="lcard"><h3>🧠 ${t("Chấm từng âm ngay trên máy")} <small class="sub">(${t("thử nghiệm")})</small></h3>
+    <p>${t("Tải một lần khoảng {n} MB (nên dùng Wi-Fi). Sau đó máy chấm từng âm, chỉ ra âm nào sai và nghe thành âm gì, không cần mạng, giọng không rời khỏi máy, không giới hạn lượt.", { n: MODEL_MB })}</p>
+    <p class="sub">${t("Đã kiểm trên dữ liệu thật: với giọng người bản xứ chỉ khoảng 2% số từ bị báo nhầm; với người học, máy bắt được khoảng một nửa số âm mà giáo viên chấm là sai. Bắt tốt lỗi bỏ âm cuối, /θ/ thành /s/, /ð/ thành /z/, âm cuối hữu/vô thanh; kém hơn với nguyên âm. Hãy coi là gợi ý, không thay giáo viên.")}</p>
+    ${r ? `<label class="chk"><input type="checkbox" id="lon" ${local.cfg.on ? "checked" : ""}> ${t("Dùng mô hình trên máy để chấm (thay nhận dạng của trình duyệt)")}</label>
+      <p class="sub">${self.crossOriginIsolated ? t("Chế độ nhanh: chạy {n} luồng.", { n: local.threads() }) : t("Đang chạy 1 luồng (chậm hơn). Tải lại trang một lần để bật chế độ nhanh.")}</p>
+      <div class="row" style="justify-content:flex-start"><button class="ghost" id="ltry">⚡ ${t("Nạp thử")}</button><button class="ghost danger" id="ldel">🗑️ ${t("Xóa mô hình ({n} MB)", { n: MODEL_MB })}</button></div>`
+    : `<div class="row" style="justify-content:flex-start"><button id="ldl">⬇️ ${t("Tải mô hình ({n} MB)", { n: MODEL_MB })}</button></div>`}
+    <div class="heard" id="lst" style="text-align:left"></div></div>`;
+}
+function bindLocal() {
+  const st = $("#lst");
+  if (!st) return;
+  const dl = $("#ldl"), on = $("#lon"), del = $("#ldel"), tr = $("#ltry");
+  if (dl) dl.onclick = async () => {
+    const ac = new AbortController();
+    dl.disabled = true;
+    st.innerHTML = `<progress id="lpg" max="100" value="0" style="width:100%"></progress><div id="lpt"></div><button class="ghost" id="lcx">${t("Hủy")}</button>`;
+    $("#lcx").onclick = () => ac.abort();
+    try {
+      await local.download((got, total) => {
+        const pg = $("#lpg"), pt = $("#lpt");
+        if (pg) pg.value = Math.round((100 * got) / total);
+        if (pt) pt.textContent = t("Đã tải {a}/{b} MB", { a: Math.round(got / 1e6), b: Math.round(total / 1e6) });
+      }, ac.signal);
+      toast(t("Đã tải xong mô hình. Từ giờ máy chấm từng âm ngay trên thiết bị."));
+      settings();
+    } catch (e) {
+      dl.disabled = false;
+      st.innerHTML = `<span class="w-bad">❌ ${esc(e.name === "AbortError" ? t("Đã hủy tải.") : e.message || String(e))}</span>`;
+    }
+  };
+  if (on) on.onchange = () => { local.set({ on: on.checked }); toast(on.checked ? t("Đã bật chấm trên máy") : t("Đã tắt chấm trên máy, dùng chấm của trình duyệt")); };
+  if (tr) tr.onclick = async () => {
+    st.textContent = t("Đang nạp mô hình chấm (lần đầu mất vài giây)...");
+    const t0 = performance.now();
+    try { await local.warm(); st.innerHTML = `<span class="w-ok">✅ ${t("Mô hình sẵn sàng ({s} giây).", { s: ((performance.now() - t0) / 1000).toFixed(1) })}</span>`; }
+    catch (e) { st.innerHTML = `<span class="w-bad">❌ ${esc(e.message || String(e))}</span>`; }
+  };
+  if (del) del.onclick = async () => {
+    if (!confirm(t("Xóa mô hình khỏi máy? Muốn dùng lại sẽ phải tải lại {n} MB.", { n: MODEL_MB }))) return;
+    await local.remove(); toast(t("Đã xóa mô hình")); settings();
   };
 }

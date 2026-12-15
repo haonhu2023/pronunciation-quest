@@ -154,8 +154,9 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 Mỗi thế giới có 3 thử thách (nhận biết → đọc từ → đọc câu), chấm 0–3 sao. Có XP, cấp bậc và chuỗi ngày luyện, lưu trong localStorage.
 
 ## Chấm từng âm bằng Azure Pronunciation Assessment
-Có hai bộ chấm:
+Có ba bộ chấm:
 - **Trình duyệt** (mặc định, Chrome/Edge): máy so từ nó nghe được với từ đích rồi suy ra loại lỗi. Bắt tốt lỗi làm đổi từ (seat → see), bỏ sót lỗi tinh tế.
+- **Trên máy** (tùy chọn, tải một lần ~242 MB): chấm từng âm vị ngay trong trình duyệt, không cần máy chủ hay key. Xem mục [Chấm từng âm ngay trên máy](#chấm-từng-âm-ngay-trên-máy).
 - **Azure** (chạy được trên mọi trình duyệt có micro): chấm **từng âm vị** (IPA), cho biết âm bạn thực sự phát ra (ví dụ /θ/ → /t/), âm cuối bị nuốt, từ bị bỏ sót.
   Với câu, Azure chấm thêm Trôi chảy / Đầy đủ / Ngữ điệu, báo lỗi "Đọc đều đều" và "Ngắt hơi sai chỗ". Hồ sơ có thêm mục "Âm vị yếu nhất".
 
@@ -189,6 +190,43 @@ Có hai lớp giới hạn:
 - **Lượt chấm Azure mỗi ngày** (mặc định 40, chỉnh trong Cài đặt): hết lượt thì game tự lùi về chấm bằng trình duyệt, hoặc tự đánh giá.
 - **Phía server**: `TOKEN_DAILY_LIMIT` (mặc định 100 token mỗi IP mỗi ngày).
 
+## Chấm từng âm ngay trên máy
+Bật trong **⚙️ Cài đặt → 🧠 Chấm từng âm ngay trên máy (thử nghiệm)** → **Tải mô hình**. Sau khi tải xong, mỗi lần đọc
+được chấm ngay trong trình duyệt: không cần máy chủ, không cần key Azure, không giới hạn lượt, giọng không rời khỏi máy, chạy được khi mất mạng.
+
+**Cách chấm.** Mô hình nhận dạng âm vị chuyển giọng đọc thành xác suất của từng âm IPA theo từng khung 20 ms. Game biết câu
+đích nên tính, cho mỗi âm: chuỗi đúng khớp với giọng đọc tốt hơn bao nhiêu so với khi thay âm đó bằng âm khác hoặc bỏ hẳn
+(cách tính "độ tốt phát âm" kiểu GOP trên CTC). Nếu một chuỗi sai khớp tốt hơn rõ rệt, âm đó bị đánh dấu sai và game biết âm
+bạn đã đọc thành gì (/θ/ → /s/, bỏ âm cuối /n/…). Kết quả được đưa qua cùng bộ diễn giải của Azure, nên lời khuyên, lời
+Mo, "Sổ lỗi" và "Âm vị yếu nhất" dùng chung. Có cho phép đọc nhẹ chuẩn (to → /tə/, nguyên âm không nhấn thành /ə/) để không bắt lỗi oan.
+
+**Mô hình.** wav2vec2 "lv-60 espeak cv-ft" (Xu và cộng sự 2021, nhận dạng âm vị đa ngôn ngữ), bản ONNX lượng tử hóa 4 bit
+của onnx-community, giấy phép Apache-2.0, ~242 MB, tải từ huggingface.co (phiên bản cố định) và lưu trong bộ nhớ đệm của
+trình duyệt; cập nhật game không bắt tải lại. Thư viện chạy: onnxruntime-web 1.22.0 (MIT, kèm trong `vendor/ort/`, chỉ
+WebAssembly). Xóa mô hình bằng nút trong Cài đặt.
+
+**Độ chính xác (đo thật, nói thẳng):**
+| Bộ dữ liệu | Kết quả |
+|---|---|
+| SpeechOcean762 tập test (1800 câu, ~33 nghìn âm, người học Trung Quốc, có điểm của người chấm) | Báo nhầm **4,5%** số âm người chấm cho là đúng; bắt được **50%** số âm người chấm cho 0 điểm (678 âm); tương quan với điểm người chấm r ≈ 0,40 |
+| Giọng bản ngữ (LibriSpeech, 736 từ) | Báo lỗi 0,51% số âm, 1,9% số từ |
+
+Bắt tốt nhất các lỗi phụ âm: /ð/ → /z/, /θ/ → /s/, âm cuối hữu thanh ↔ vô thanh, bỏ âm cuối, /l/ → /r/. **Yếu với nguyên âm**
+(ngưỡng nguyên âm được đặt chặt để không bắt lỗi oan, nên bỏ sót nhiều). Ngưỡng được hiệu chỉnh trên người học **Trung Quốc**
+(SpeechOcean762 tập train, 1% báo nhầm cho mỗi âm), **chưa** kiểm trên người Việt. Azure vẫn chính xác hơn và có thêm điểm
+trôi chảy/ngữ điệu; khi đã bật Azure, các lượt Azure (bài kiểm tra, Boss, nhóm yếu, Chấm kỹ) vẫn dùng Azure, còn lại dùng bộ chấm trên máy.
+
+**Giới hạn:**
+- Tải lần đầu ~242 MB (nên dùng Wi-Fi), cần trình duyệt có đủ bộ nhớ đệm; máy yếu/điện thoại chấm chậm hơn.
+- Chấm nhanh nhất khi trang được "cô lập" (cross-origin isolated) để chạy nhiều luồng: service worker tự thêm header
+  COOP/COEP nên trên GitHub Pages vẫn chạy nhiều luồng từ lần mở thứ hai. Trong Chromium đo được ~1,2 s cho 3,4 s giọng đọc
+  (4 luồng), ~4,5 s nếu chỉ 1 luồng.
+- Câu có từ không nằm trong từ điển phát âm của game (tên riêng…) thì không chấm trên máy mà lùi về trình duyệt.
+- Chưa chấm trọng âm hay ngữ điệu.
+
+Dữ liệu dùng để hiệu chỉnh và đo (chỉ dùng khi phát triển, không kèm trong game): SpeechOcean762 (CC BY 4.0, Zhang và cộng sự 2021),
+LibriSpeech (CC BY 4.0, Panayotov và cộng sự 2015).
+
 ## Thêm nội dung
 Nội dung được soạn trong `tools/lists.mjs`: từ, nghĩa, câu, bậc khó 1–3. Mô tả mỗi thế giới nằm trong `tools/meta.json`. Sau khi sửa, chạy:
 ```bash
@@ -209,6 +247,7 @@ src/engine/              logic thuần (test được bằng Node)
   analyze.js             suy loại lỗi từ chữ máy nghe được
   scoring.js             chấm điểm từ/câu
   azure-interpret.js     diễn giải kết quả Azure theo âm vị
+  phone-score.js         chấm từng âm trên máy: GOP trên CTC, ngưỡng theo âm, đổi sang dạng kết quả Azure
   game.js                trạng thái, lộ trình, mở khóa, tạo câu hỏi
   storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
   srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
@@ -224,6 +263,7 @@ src/engine/              logic thuần (test được bằng Node)
   session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO, luyện đúng lỗi của tôi
   report.js              báo cáo tuần (📈 Tuần này)
   ics.js                 tạo tệp lịch nhắc luyện (.ics lặp hằng ngày)
+src/data/arpa.js         phát âm ARPAbet của mọi từ trong nội dung (SINH TỰ ĐỘNG từ CMUdict)
 src/data/humor.js        câu thoại Vẹt Mo (Hiền / Cà khịa) theo điểm và theo họ lỗi
 src/data/profiles.js     hồ sơ tiếng mẹ đẻ (vi / quốc tế): mức ưu tiên, cấp độ, bằng chứng
 src/i18n/                index.js (t, tx, chọn ngôn ngữ), en.js (từ điển tiếng Anh)
@@ -231,6 +271,8 @@ src/ui/                  giao diện: màn hình, trình chơi, âm thanh, clien
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
                          share.js (thẻ chia sẻ), onboarding.js, install.js (cài app, bản mới), pilot-ui.js
+src/ui/local-model.js    tải/lưu mô hình, chạy onnxruntime-web, ghi âm → chấm trên máy
+vendor/ort/              onnxruntime-web 1.22.0 (MIT)
 src/pilot/app.js         bảng tổng hợp thí điểm (pilot.html)
 guide.html, pilot.html   trang hướng dẫn, trang tổng hợp cho giáo viên
 tools/                   soạn nội dung + sinh dữ liệu từ CMUdict (chỉ dùng khi phát triển)

@@ -1,13 +1,14 @@
 // Giọng mẫu (speechSynthesis) và nhận dạng giọng nói của trình duyệt.
 import { t } from "../i18n/index.js";
 import { azure } from "./azure-client.js";
+import { local } from "./local-model.js";
 import { toast } from "./dom.js";
 import { pickVariant } from "../engine/voices.js";
 
 export const synth = typeof speechSynthesis !== "undefined" ? speechSynthesis : null;
 export const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const useAz = () => azure.enabled();
-export const canSpeak = () => !!SR || useAz();
+export const canSpeak = () => !!SR || useAz() || local.enabled();
 
 // Đọc mẫu bằng một giọng en-US ổn định (để bắt chước); trả về Promise xong khi đọc hết
 // (có hạn chờ để không treo nếu trình duyệt không báo).

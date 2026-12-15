@@ -37,7 +37,7 @@ jobs:
         if: steps.pages.outputs.enabled == 'true'
         run: |
           mkdir _site
-          cp -r index.html guide.html guide-en.html pilot.html style.css sw.js manifest.webmanifest icons src _site/
+          cp -r index.html guide.html guide-en.html pilot.html style.css sw.js manifest.webmanifest icons src vendor _site/
       - uses: actions/configure-pages@v5
         if: steps.pages.outputs.enabled == 'true'
       - uses: actions/upload-pages-artifact@v3

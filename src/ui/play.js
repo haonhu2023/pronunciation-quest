@@ -7,6 +7,7 @@ import { CAT_NAME, logErr, logErrs, logPhonemes, store } from "../engine/game.js
 import { review } from "../engine/srs.js";
 import { track } from "./rewards.js";
 import { pickScorer, azureUsed, countAzure } from "../engine/scorer.js";
+import { local } from "./local-model.js";
 import { setting } from "../engine/events.js";
 import { persist } from "../engine/storage.js";
 import { dayStr } from "../engine/util.js";
@@ -283,14 +284,15 @@ function bindMouth(root) {
     b.textContent = box.hidden ? "👄 " + t("Xem khẩu hình") : "👄 " + t("Ẩn khẩu hình");
   });
 }
-function azHtml(a, isSent) {
+function azHtml(a, isSent, which = "azure") {
   const s = a.sub, f = (v) => (v == null ? "–" : Math.round(v));
-  const subs = `<div class="subs"><span>${t("Độ chuẩn")} <b>${f(s.acc)}</b></span>${isSent ? `<span>${t("Trôi chảy")} <b>${f(s.flu)}</b></span><span>${t("Đầy đủ")} <b>${f(s.comp)}</b></span>${s.pros != null ? `<span>${t("Ngữ điệu")} <b>${f(s.pros)}</b></span>` : ""}` : ""}</div>`;
+  // Bộ chấm trên máy chỉ chấm độ chuẩn từng âm (không có trôi chảy, đầy đủ, ngữ điệu)
+  const subs = `<div class="subs"><span>${t("Độ chuẩn")} <b>${f(s.acc)}</b></span>${isSent && which === "azure" ? `<span>${t("Trôi chảy")} <b>${f(s.flu)}</b></span><span>${t("Đầy đủ")} <b>${f(s.comp)}</b></span>${s.pros != null ? `<span>${t("Ngữ điệu")} <b>${f(s.pros)}</b></span>` : ""}` : ""}</div>`;
   const words = isSent ? `<div class="sent" style="font-size:20px">${a.words.map((w, k) => `<span class="wd ${w.type === "Omission" ? "low" : scCls(w.acc)}" data-wi="${k}">${esc(w.w)}</span>`).join(" ")}</div>
     <div class="sub" style="font-size:13px">${t("Bấm vào một từ để xem điểm từng âm")}</div>` : "";
   const minPh = (w) => Math.min(w.acc, ...w.phs.map((x) => x.acc));
   const worst = isSent ? a.words.filter((w) => w.type !== "Omission" && w.phs.length).sort((x, y) => minPh(x) - minPh(y))[0] : a.words[0];
-  return `<div class="azbadge">Azure · ${t("chấm từng âm")}</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
+  return `<div class="azbadge">${which === "local" ? "🧠 " + t("Trên máy") : "Azure"} · ${t("chấm từng âm")}</div>${subs}${words}<div id="phbox">${phChips(worst)}</div>` +
     a.errs.map((e) => errHtml(e)).join(""); // không dùng map(errHtml): map truyền chỉ số vào ipa
 }
 // Khối "Ghi để so sánh": ghi giọng mình, xem dạng sóng, nghe xen kẽ với mẫu
@@ -327,7 +329,7 @@ function shadowUI(el, text, isSent) {
 function chooseScorer(item, force) {
   const s = store.save;
   return pickScorer({ azureOn: azure.enabled(), hasSR: !!SR, mode: currentMode, skill: s.skill[item.cat], force,
-    used: azureUsed(s, dayStr(Date.now())), limit: setting(s, "azLimit") });
+    used: azureUsed(s, dayStr(Date.now())), limit: setting(s, "azLimit"), localOn: local.enabled() });
 }
 // Nhận dạng của trình duyệt báo lỗi: nói rõ nguyên nhân thay vì "không nghe rõ". Chrome gửi giọng lên máy chủ để nhận
 // dạng nên khi mất mạng sẽ báo "network": khi đó mời tự đánh giá (ghi âm vẫn chạy offline). Trả về true nếu đã xử lý.
@@ -353,7 +355,7 @@ function speakItem(item, card, done, isSent) {
       : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(gloss(item.d[2]))}</div>`) +
     `<div class="row"><button class="ghost" id="pl">🔊 ${t("Nghe mẫu")}</button><button class="ghost" id="sl">🐢 ${t("Nghe chậm")}</button></div>
      <div class="row">${canSpeak() ? `<button class="mic" id="mic" aria-label="${t("Bấm để đọc (phím Space)")}">🎙️</button>` : selfRow()}</div>
-     <div class="heard" id="fb" aria-live="polite">${canSpeak() ? (planned === "azure" ? t("Bấm micro và đọc to. Azure sẽ chấm từng âm") : t("Bấm micro và đọc to, rõ ràng")) : t("Ghi âm, nghe lại so với mẫu rồi tự đánh giá")}</div>
+     <div class="heard" id="fb" aria-live="polite">${canSpeak() ? (planned === "azure" ? t("Bấm micro và đọc to. Azure sẽ chấm từng âm") : planned === "local" ? t("Bấm micro và đọc to. Máy sẽ chấm từng âm ngay trên thiết bị") : t("Bấm micro và đọc to, rõ ràng")) : t("Ghi âm, nghe lại so với mẫu rồi tự đánh giá")}</div>
      <div class="shadow" id="shadow" ${canSpeak() ? "hidden" : ""}></div>`;
   const fb = card.querySelector("#fb");
   const shadow = card.querySelector("#shadow");
@@ -387,18 +389,22 @@ function speakItem(item, card, done, isSent) {
       bindSelf(fb); shadow.hidden = false; return;
     }
     mic.classList.add("rec"); fb.textContent = t("Đang nghe...");
-    if (which === "azure") {
-      const r = await azure.assess(text, isSent);
+    if (which === "azure" || which === "local") {
+      const onStage = (st) => { fb.textContent = st === "load" ? t("Đang nạp mô hình chấm (lần đầu mất vài giây)...") : st === "score" ? t("Đang chấm từng âm...") : t("Đang nghe..."); };
+      const r = which === "local" ? await local.assess(text, isSent, onStage) : await azure.assess(text, isSent);
       mic.classList.remove("rec");
-      if (!r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); }
+      if (which === "azure" && !r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); }
       if (r.error) { fb.innerHTML = `<span class="w-bad">${esc(r.error)}</span>${SR ? ` <button class="ghost" id="fbk">${t("Dùng chấm của trình duyệt")}</button>` : ""}`;
-        const f = fb.querySelector("#fbk"); if (f) f.onclick = () => { azure.set({ on: false }); toast(t("Đã tắt Azure, dùng chấm của trình duyệt")); fb.textContent = t("Bấm micro và đọc lại"); }; return; }
+        const f = fb.querySelector("#fbk"); if (f) f.onclick = () => {
+          if (which === "local") { local.set({ on: false }); toast(t("Đã tắt chấm trên máy, dùng chấm của trình duyệt")); }
+          else { azure.set({ on: false }); toast(t("Đã tắt Azure, dùng chấm của trình duyệt")); }
+          fb.textContent = t("Bấm micro và đọc lại"); }; return; }
       const a = r.json && interpret(r.json, isSent);
       if (r.nomatch || !a || !a.words.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
       tries++;
       logErrs(a.errs);
       logPhonemes(a.phStats);
-      result(a.score, azHtml(a, isSent), a.errs[0] && a.errs[0].key, a.errs[0] && a.errs[0].word);
+      result(a.score, azHtml(a, isSent, which), a.errs[0] && a.errs[0].key, a.errs[0] && a.errs[0].word);
       fb.querySelectorAll("[data-wi]").forEach((el) => (el.onclick = () => {
         const box = fb.querySelector("#phbox"); box.innerHTML = phChips(a.words[+el.dataset.wi]);
       }));
