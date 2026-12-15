@@ -43,13 +43,17 @@ test("bài kiểm tra đầu vào dùng Azure cho câu đọc", async ({ page })
   await setup(page, { skill: {} });
   await page.locator("#go-diag").click();
   await page.locator("#start").click();
-  for (let k = 0; k < 22; k++) {
+  // Câu hỏi bị xáo trộn: có câu chọn đáp án (.opt), câu "Nhấn câu" (chạm từ rồi #ck) và câu đọc (#mic)
+  const anyQ = page.locator("#mic, .opt, #ck").first();
+  for (let k = 0; k < 30; k++) {
+    await expect(anyQ).toBeVisible();
     if (await page.locator("#mic").count()) {
       await page.locator("#mic").click();
       await expect(page.locator(".azbadge")).toBeVisible();
       return;
     }
-    await page.locator(".opt").first().click();
+    if (await page.locator("#ck").count()) await page.locator("#ck").click();
+    else await page.locator(".opt").first().click();
     await page.locator("#nx").click();
   }
   throw new Error("không gặp câu đọc nào");
