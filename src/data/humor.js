@@ -28,7 +28,8 @@ export const SCORE_LINES = tx({
 export function familyOf(key = "") {
   if (/^Âm cuối (hữu|vô) thanh/.test(key)) return "voice";
   if (/^Bỏ âm cuối/.test(key)) return "final";
-  if (/nhấn nhầm|bỏ nhấn|ngắt hơi/i.test(key)) return "rhythm";
+  if (/ngắt hơi/i.test(key)) return "pause"; // ngừng giữa cụm nghĩa (Azure): lời nhắc riêng, luyện ở thế giới Nhấn câu & nhịp điệu
+  if (/nhấn nhầm|bỏ nhấn/i.test(key)) return "rhythm";
   if (/đuôi|Thêm \/s\/|-ed/.test(key)) return "ending";
   if (/cụm/.test(key)) return "cluster";
   if (/^TH|\/[θð]\//.test(key)) return "th";
@@ -58,6 +59,7 @@ export const ERROR_LINES = tx({
     diph: ["Nguyên âm đôi là một âm TRƯỢT: bắt đầu ở âm đầu rồi trượt sang âm sau, đừng dừng giữa chừng nhé.", "Với /ɜː/ (bird): môi thả lỏng, kéo dài, đừng chu môi."],
     voice: ["Âm cuối /b d g v z/ cần rung nhẹ cổ họng, đặt tay lên cổ thử xem nhé.", "Kéo dài nguyên âm trước âm hữu thanh (baaag) là người nghe phân biệt được ngay."],
     rhythm: ["Từ có nghĩa thì nhấn, từ nhỏ như the, a, to thì đọc lướt nhé.", "Thử nhẩm theo nhịp: chỉ vỗ tay ở từ mang nghĩa."],
+    pause: ["Đọc liền các từ trong cùng một cụm nghĩa, chỉ ngừng ở dấu phẩy hoặc khi hết ý nhé.", "“I want to go” đọc một hơi, đừng ngừng giữa “want” và “to”."],
     omit: ["Có một từ bị sót, đọc lại đủ cả câu nhé."],
     other: ["Bấm 👄 xem khẩu hình rồi thử lại nhé."]
   },
@@ -75,6 +77,7 @@ export const ERROR_LINES = tx({
     diph: ["Wait thành wet rồi: người ta đợi, còn bạn thì… làm ướt chỗ đó 💦", "Coat thành cot: mua áo khoác mà đưa về cái giường xếp 🛏️", "Bird mà đọc thành bud là chú chim biến thành… nụ hoa 🌱"],
     voice: ["Bag thành back: đi mua túi mà mang về… cái lưng 🫠", "Seed thành seat: định gieo hạt, người ta lại kéo ghế mời bạn ngồi 🪑", "Rise thành rice: mặt trời mọc biến thành… nồi cơm 🍚"],
     rhythm: ["“The”, “a”, “to” mà cũng đòi nhấn à? Tụi nó chỉ là nhân viên phụ, cho đọc lướt thôi 🏃", "Từ có nghĩa mà đọc nhẹ tênh thì người nghe chạy mất dép 🩴"],
+    pause: ["Đang đọc mà dừng giữa chừng như xe hết xăng ⛽ Đọc một hơi cả cụm đi!", "Ngắt từng từ thế này người nghe tưởng bạn đang đọc chính tả 📝"],
     omit: ["Có một từ đã bốc hơi khỏi câu 🫥 Gọi nó về đi!"],
     other: ["Âm này hơi lạ, Mo phải tra từ điển cho vẹt 📖 Bấm 👄 xem nhé."]
   }
@@ -96,7 +99,8 @@ export const DRILL_LINES = tx({
     vowel: ["Từ “{word}”: để ý độ dài và độ mở miệng của nguyên âm."],
     diph: ["Từ “{word}”: kéo âm trượt cho trọn, đừng dừng ở nửa đường nhé."],
     voice: ["Từ “{word}”: để ý âm cuối có rung cổ họng hay không, và nguyên âm trước nó dài hay ngắn."],
-    rhythm: ["Từ “{word}”: xem nó là từ mang nghĩa (nhấn) hay từ nhỏ (đọc lướt) nhé."]
+    rhythm: ["Từ “{word}”: xem nó là từ mang nghĩa (nhấn) hay từ nhỏ (đọc lướt) nhé."],
+    pause: ["Chỗ “{word}”: đọc liền một hơi, đừng ngừng giữa cụm nhé."],
   },
   khia: {
     final: ["“{word}” lại bị cắt cụt âm cuối rồi 🕵️"],
@@ -109,7 +113,8 @@ export const DRILL_LINES = tx({
     vowel: ["“{word}”: âm dài đừng cắt ngắn như phim chiếu rạp ✂️"],
     diph: ["“{word}”: nguyên âm đôi là một cú trượt, đừng phanh gấp giữa chừng 🛷"],
     voice: ["“{word}”: âm cuối đang tắt máy rung kìa, bật lại đi 📳"],
-    rhythm: ["“{word}”: nhấn hay lướt cũng phải có lý do, đừng chọn bừa như bốc thăm 🎲"]
+    rhythm: ["“{word}”: nhấn hay lướt cũng phải có lý do, đừng chọn bừa như bốc thăm 🎲"],
+    pause: ["“{word}”: mấy từ này là bạn thân, đừng chia cắt tụi nó 💔"],
   }
 });
 

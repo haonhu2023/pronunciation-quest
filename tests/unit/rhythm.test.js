@@ -106,3 +106,18 @@ test("lỗi nhấn câu: phân loại họ rhythm, không nhầm với trọng �
   assert.ok(d.length >= 4 && d.every((i) => i.cat === "rhythm"));
   assert.ok(d.some((i) => i.type === "sstress"));
 });
+
+test("lỗi Azure 'Ngắt hơi sai chỗ': họ pause có lời Mo nói về ngừng hơi (không dùng lời nhấn từ), luyện ở thế giới nhịp", () => {
+  assert.equal(familyOf("Ngắt hơi sai chỗ"), "pause");
+  assert.equal(familyOf("Đọc đều đều"), "stress");
+  assert.equal(FAMILY_CAT.pause, "rhythm");
+  for (const p of ["hien", "khia"]) {
+    assert.ok(ERROR_LINES[p].pause.length >= 1);
+    assert.ok(DRILL_LINES[p].pause[0].includes("{word}"));
+    assert.ok(ERROR_LINES[p].pause.every((l) => !/the, a, to|“The”/.test(l)), "lời Mo phải nói về ngừng hơi");
+  }
+  store.save.errs = { "Ngắt hơi sai chỗ": 4 };
+  assert.deepEqual(topErrors(store.save).map((e) => e.cat), ["rhythm"]);
+  const d = errDrill(store.save);
+  assert.ok(d.length >= 4 && d.every((i) => i.cat === "rhythm"));
+});

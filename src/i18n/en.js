@@ -1046,4 +1046,10 @@ export default {
   "Tôi cần… một cái lưng. 🫠": "I need… a back. 🫠",
   "Cho tôi xin một hạt giống nhé?": "Could I have a seed?",
   "Cho tôi xin một chỗ ngồi nhé? (người ta mời bạn ngồi 🪑)": "Could I have a seat? (and they offer you a chair 🪑)",
+  "Đọc liền các từ trong cùng một cụm nghĩa, chỉ ngừng ở dấu phẩy hoặc khi hết ý nhé.": "Say the words of one meaning group together; pause only at a comma or the end of an idea.",
+  "“I want to go” đọc một hơi, đừng ngừng giữa “want” và “to”.": "Say “I want to go” in one breath; don't stop between “want” and “to”.",
+  "Đang đọc mà dừng giữa chừng như xe hết xăng ⛽ Đọc một hơi cả cụm đi!": "Stopping mid-phrase like a car out of gas ⛽ Say the whole group in one breath!",
+  "Ngắt từng từ thế này người nghe tưởng bạn đang đọc chính tả 📝": "Chopping every word like this, people will think you're giving a dictation 📝",
+  "Chỗ “{word}”: đọc liền một hơi, đừng ngừng giữa cụm nhé.": "At “{word}”: keep it in one breath, don't pause inside the group.",
+  "“{word}”: mấy từ này là bạn thân, đừng chia cắt tụi nó 💔": "“{word}”: these words are best friends, don't split them up 💔",
 };
