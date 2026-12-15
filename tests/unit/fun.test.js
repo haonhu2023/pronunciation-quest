@@ -15,7 +15,7 @@ import { emit } from "../../src/engine/events.js";
 beforeEach(() => { store.save = defaultSave(); });
 const src = fs.readFileSync(new URL("../../src/engine/analyze.js", import.meta.url), "utf8");
 const ANALYZE_KEYS = [...new Set([...SUBS.map((s) => s[2]), ...[...src.matchAll(/key: "([^"]+)"/g)].map((m) => m[1])])];
-const AZURE_KEYS = ["/θ/ → /t/", "/ð/ → /d/", "/r/ → /l/", "/ʃ/ → /s/", "/v/ → /b/", "/iː/ → /ɪ/", "/æ/ chưa chuẩn", "Bỏ âm cuối /k/", "Bỏ sót từ", "Đọc đều đều", "/ŋ/ chưa chuẩn"];
+const AZURE_KEYS = ["/θ/ → /t/", "/ð/ → /d/", "/r/ → /l/", "/ʃ/ → /s/", "/v/ → /b/", "/iː/ → /ɪ/", "/æ/ chưa chuẩn", "Bỏ âm cuối /k/", "Bỏ sót từ", "Đọc đều đều", "Ngắt hơi sai chỗ", "/ŋ/ chưa chuẩn"];
 
 test("Mo: hai tính cách đủ mọi mức điểm, câu chào, câu đóng băng; không câu rỗng", () => {
   for (const p of Object.keys(PERSONAS)) {

@@ -69,7 +69,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 **🥁 Thế giới "Nhấn câu & nhịp điệu" (v3.13)**
 - Thế giới thứ 10, nằm sau Trọng âm từ. Tiếng Việt đọc theo nhịp âm tiết nên người Việt hay đọc đều từng tiếng; tiếng Anh **nhấn các từ mang nghĩa** (danh từ, động từ chính, tính từ, trạng từ, phủ định) và **đọc lướt từ chức năng** (the, a, to, of, can, was, he…).
 - Màn 1 **👆 Chạm từ được nhấn** (loại câu mới `sstress`): nghe câu rồi chạm các từ được nhấn; chấm theo quy tắc, trừ điểm cho từ nhấn nhầm hoặc bỏ sót, Mo nhắc đúng từ sai. Màn 2 đọc 24 **từ ghép nhấn âm đầu** (BLACKboard khác black BOARD), màn 3 đọc 10 câu; Boss mới ⏱️ Máy Gõ Nhịp; 1 thẻ tai nạn (can / can't).
-- **Giới hạn nói thẳng:** nhận dạng giọng của trình duyệt chỉ trả ra chữ nên **không chấm được nhịp giọng đọc**; màn 1 kiểm quy tắc, không phải kiểm giọng. Hồ sơ quốc tế xếp nhóm này ưu tiên thấp vì Lingua Franca Core (Jenkins 2000) xem nhịp stress-timed và dạng yếu của từ chức năng là không cốt lõi; nó giúp NGHE hiểu người bản xứ. Với người Việt chưa có nghiên cứu riêng trong tài liệu này (xem RESEARCH.md).
+- **Giới hạn nói thẳng:** nhận dạng giọng của trình duyệt chỉ trả ra chữ nên **bộ chấm trình duyệt không chấm được nhịp giọng đọc**; màn 1 kiểm quy tắc, không phải kiểm giọng. Khi câu được chấm bằng **Azure**, máy có chấm ngữ điệu: điểm Ngữ điệu, lỗi "Đọc đều đều" (lên xuống giọng quá ít) và "Ngắt hơi sai chỗ" (ngừng giữa một cụm nghĩa, từ v3.14.3). Azure vẫn không cho biết từ nào được nhấn, nên chưa chấm được đúng/sai từng từ nhấn khi đọc. Hồ sơ quốc tế xếp nhóm này ưu tiên thấp vì Lingua Franca Core (Jenkins 2000) xem nhịp stress-timed và dạng yếu của từ chức năng là không cốt lõi; nó giúp NGHE hiểu người bản xứ. Với người Việt chưa có nghiên cứu riêng trong tài liệu này (xem RESEARCH.md).
 - Câu "nhấn câu" viết ở `tools/lists.mjs` với từ nhấn viết HOA; `npm run build:data` **từ chối** câu mơ hồ (từ HOA là từ chức năng, hoặc từ thường không phải từ chức năng, xem `tools/function-words.mjs`). Bài kiểm tra đầu vào giờ 20 câu (2 × 10 nhóm); bài đọc thí điểm giữ 10 câu cũ.
 
 **🧗 Bậc thạo và thử thách lên bậc (v3.12)**
@@ -147,7 +147,7 @@ Mỗi thế giới có 3 thử thách (nhận biết → đọc từ → đọc 
 Có hai bộ chấm:
 - **Trình duyệt** (mặc định, Chrome/Edge): máy so từ nó nghe được với từ đích rồi suy ra loại lỗi. Bắt tốt lỗi làm đổi từ (seat → see), bỏ sót lỗi tinh tế.
 - **Azure** (chạy được trên mọi trình duyệt có micro): chấm **từng âm vị** (IPA), cho biết âm bạn thực sự phát ra (ví dụ /θ/ → /t/), âm cuối bị nuốt, từ bị bỏ sót.
-  Với câu, Azure chấm thêm Trôi chảy / Đầy đủ / Ngữ điệu. Hồ sơ có thêm mục "Âm vị yếu nhất".
+  Với câu, Azure chấm thêm Trôi chảy / Đầy đủ / Ngữ điệu, báo lỗi "Đọc đều đều" và "Ngắt hơi sai chỗ". Hồ sơ có thêm mục "Âm vị yếu nhất".
 
 ### Cách 1 – Token server (khuyên dùng, key không lộ ra trình duyệt)
 1. Tạo tài nguyên **Speech** trên portal.azure.com, rồi lấy **KEY 1** và **Region** ở mục *Keys and Endpoint*.
@@ -242,7 +242,7 @@ npm run test:e2e       # E2E: micro/Azure giả lập, ôn tập (tua đồng h�
 GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
 
 ## Triển khai
-- **Game (tĩnh)**: `.github/workflows/pages.yml` đưa game lên GitHub Pages khi push vào `main`. Bật một lần ở Settings → Pages → Source: **GitHub Actions**.
+- **Game (tĩnh)**: `.github/workflows/pages.yml` đưa game lên GitHub Pages khi push vào `main`. Bật một lần ở Settings → Pages → Source: **GitHub Actions** (việc này cần quyền quản trị repo, workflow không tự bật được). Chưa bật thì bước deploy chỉ ghi cảnh báo và bỏ qua, không làm đỏ CI; bật xong, lần push sau (hoặc Actions → Deploy Pages → Run workflow) sẽ đưa game lên.
 - **Token server cho Azure** (GitHub Pages không chạy được server): chạy `server.js` ở dịch vụ có Node, ví dụ Render, Railway hoặc Azure App Service. Đặt các biến:
   - `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`
   - `HOST=0.0.0.0`

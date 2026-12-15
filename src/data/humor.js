@@ -27,7 +27,7 @@ export const SCORE_LINES = tx({
 // Họ lỗi: suy ra từ khóa lỗi do analyze()/interpret() sinh ra
 export function familyOf(key = "") {
   if (/^Bỏ âm cuối/.test(key)) return "final";
-  if (/nhấn nhầm|bỏ nhấn/i.test(key)) return "rhythm";
+  if (/nhấn nhầm|bỏ nhấn|ngắt hơi/i.test(key)) return "rhythm";
   if (/đuôi|Thêm \/s\/|-ed/.test(key)) return "ending";
   if (/cụm/.test(key)) return "cluster";
   if (/^TH|\/[θð]\//.test(key)) return "th";

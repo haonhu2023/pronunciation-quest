@@ -57,6 +57,11 @@ export function interpret(json, isSent) {
   }
   if (isSent && json.NBest[0].Words?.some((w) => (w.PronunciationAssessment?.Feedback?.Prosody?.Intonation?.ErrorTypes || []).includes("Monotone")))
     add({ key: "Đọc đều đều", msg: t("Câu đọc đều đều, thiếu lên xuống giọng. Nhấn mạnh từ quan trọng, đừng đọc đều từng tiếng."), word: "" });
+  // Azure (chấm ngữ điệu) báo ngừng hơi ở chỗ không nên ngừng: thường là đọc rời từng từ thay vì cả cụm nghĩa
+  if (isSent) for (const w of nb.Words || []) {
+    if ((w.PronunciationAssessment?.Feedback?.Prosody?.Break?.ErrorTypes || []).includes("UnexpectedBreak"))
+      add({ key: "Ngắt hơi sai chỗ", msg: t("Bạn ngừng hơi giữa câu ở chỗ “{w}”. Đọc liền các từ trong cùng một cụm nghĩa.", { w: w.Word }), word: w.Word });
+  }
   const score = Math.round(isSent ? (sub.pron ?? sub.acc ?? 0) : (sub.acc ?? 0));
   return { score, sub, words, errs: errs.slice(0, 4), phStats };
 }

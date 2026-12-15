@@ -33,3 +33,13 @@ test("âm /ɹ/ của Azure được hiển thị là /r/", () => {
 test("kết quả rỗng trả về null", () => {
   assert.equal(interpret({ NBest: [] }, false), null);
 });
+test("câu: Azure báo ngừng hơi sai chỗ và đọc đều đều (chấm ngữ điệu)", () => {
+  const brk = (Word, types, intonation = []) => ({ ...W(Word, 90, [P("ə", 90)]),
+    PronunciationAssessment: { AccuracyScore: 90, ErrorType: "None", Feedback: { Prosody: { Break: { ErrorTypes: types }, Intonation: { ErrorTypes: intonation } } } } });
+  const a = interpret(res([brk("I", []), brk("want", ["UnexpectedBreak"], ["Monotone"]), brk("to", ["UnexpectedBreak"]), brk("go", [])], { ProsodyScore: 55 }), true);
+  assert.equal(a.sub.pros, 55);
+  assert.ok(a.errs.some((e) => e.key === "Đọc đều đều"));
+  assert.equal(a.errs.find((e) => e.key === "Ngắt hơi sai chỗ").word, "want, to");
+  // chỉ áp dụng cho câu; từ đơn không có chấm ngữ điệu
+  assert.ok(!interpret(res([brk("want", ["UnexpectedBreak"])]), false).errs.some((e) => e.key === "Ngắt hơi sai chỗ"));
+});
