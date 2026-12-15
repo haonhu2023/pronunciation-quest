@@ -4,7 +4,7 @@
 // sorts: [từ, đáp án, "ed"|"s", bậc] · stress: [từ, "âm|tiết", vị trí trọng âm (0-based), nghĩa, bậc]
 
 // Trọng số ưu tiên: mức ảnh hưởng tới độ dễ hiểu (tải chức năng + mức bằng chứng)
-export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6,"vb":0.55,"rhythm":0.7,"diph":0.65};
+export const PRIORITY = {"final":1,"ending":0.95,"cluster":0.85,"lrn":0.8,"stress":0.8,"sh":0.75,"vowel":0.75,"th":0.6,"vb":0.55,"rhythm":0.7,"diph":0.65,"voice":0.7};
 
 export const WORLDS = [
  {
@@ -198,6 +198,34 @@ export const WORLDS = [
     "/biːn/",
     "/biː/",
     3
+   ],
+   [
+    "dice",
+    "die",
+    "/daɪs/",
+    "/daɪ/",
+    1
+   ],
+   [
+    "base",
+    "bay",
+    "/beɪs/",
+    "/beɪ/",
+    2
+   ],
+   [
+    "page",
+    "pay",
+    "/peɪdʒ/",
+    "/peɪ/",
+    2
+   ],
+   [
+    "weed",
+    "we",
+    "/wiːd/",
+    "/wiː/",
+    3
    ]
   ],
   "words": [
@@ -344,6 +372,42 @@ export const WORLDS = [
     "/ˈɔːnˌlaɪn/",
     "trực tuyến",
     3
+   ],
+   [
+    "cake",
+    "/keɪk/",
+    "bánh ngọt",
+    1
+   ],
+   [
+    "shop",
+    "/ʃɑːp/",
+    "cửa hàng",
+    1
+   ],
+   [
+    "message",
+    "/ˈmesədʒ/",
+    "tin nhắn",
+    2
+   ],
+   [
+    "picnic",
+    "/ˈpɪkˌnɪk/",
+    "buổi dã ngoại",
+    2
+   ],
+   [
+    "basketball",
+    "/ˈbæskətˌbɔːl/",
+    "bóng rổ",
+    3
+   ],
+   [
+    "difficult",
+    "/ˈdɪfəkəlt/",
+    "khó",
+    3
    ]
   ],
   "sentences": [
@@ -395,6 +459,31 @@ export const WORLDS = [
    [
     "Could you speak a bit more slowly, please?",
     "Bạn có thể nói chậm hơn một chút được không?",
+    3
+   ],
+   [
+    "I like rice and fish.",
+    "Tôi thích cơm và cá.",
+    1
+   ],
+   [
+    "Keep your desk neat.",
+    "Giữ bàn học gọn gàng nhé.",
+    1
+   ],
+   [
+    "Write your name at the top of the page.",
+    "Viết tên bạn ở đầu trang.",
+    2
+   ],
+   [
+    "The bike shop is next to the park.",
+    "Cửa hàng xe đạp ở cạnh công viên.",
+    2
+   ],
+   [
+    "We had a picnic in the park last weekend.",
+    "Cuối tuần trước chúng tôi đi dã ngoại ở công viên.",
     3
    ]
   ]
@@ -600,6 +689,30 @@ export const WORLDS = [
     "/ɪz/",
     "s",
     3
+   ],
+   [
+    "jumped",
+    "/t/",
+    "ed",
+    1
+   ],
+   [
+    "painted",
+    "/ɪd/",
+    "ed",
+    2
+   ],
+   [
+    "kisses",
+    "/ɪz/",
+    "s",
+    2
+   ],
+   [
+    "laughs",
+    "/s/",
+    "s",
+    3
    ]
   ],
   "words": [
@@ -746,6 +859,42 @@ export const WORLDS = [
     "/ˈwɑːʃɪz/",
     "rửa (ngôi thứ ba)",
     3
+   ],
+   [
+    "jumped",
+    "/dʒʌmpt/",
+    "đã nhảy",
+    1
+   ],
+   [
+    "opened",
+    "/ˈoʊpənd/",
+    "đã mở",
+    1
+   ],
+   [
+    "painted",
+    "/ˈpeɪntɪd/",
+    "đã sơn, vẽ",
+    2
+   ],
+   [
+    "invited",
+    "/ˌɪnˈvaɪtəd/",
+    "đã mời",
+    2
+   ],
+   [
+    "brushes",
+    "/ˈbrʌʃɪz/",
+    "bàn chải (số nhiều)",
+    3
+   ],
+   [
+    "recommended",
+    "/ˌrekəˈmendɪd/",
+    "đã gợi ý",
+    3
    ]
   ],
   "sentences": [
@@ -797,6 +946,31 @@ export const WORLDS = [
    [
     "The teacher checked our answers and smiled.",
     "Cô giáo kiểm tra câu trả lời của chúng mình rồi mỉm cười.",
+    3
+   ],
+   [
+    "I opened the box and smiled.",
+    "Tôi mở hộp và mỉm cười.",
+    1
+   ],
+   [
+    "She jumped and laughed.",
+    "Cô ấy nhảy lên và cười.",
+    1
+   ],
+   [
+    "They painted the walls and fixed the doors.",
+    "Họ sơn tường và sửa cửa.",
+    2
+   ],
+   [
+    "He invited his friends to his party.",
+    "Anh ấy mời bạn bè đến bữa tiệc của mình.",
+    2
+   ],
+   [
+    "The teachers recommended two books and three videos.",
+    "Các thầy cô gợi ý hai cuốn sách và ba video.",
     3
    ]
   ]
@@ -992,6 +1166,34 @@ export const WORLDS = [
     "/bɪld/",
     "/bɪl/",
     3
+   ],
+   [
+    "slow",
+    "low",
+    "/sloʊ/",
+    "/loʊ/",
+    1
+   ],
+   [
+    "black",
+    "back",
+    "/blæk/",
+    "/bæk/",
+    2
+   ],
+   [
+    "clean",
+    "keen",
+    "/kliːn/",
+    "/kiːn/",
+    2
+   ],
+   [
+    "spend",
+    "send",
+    "/spend/",
+    "/send/",
+    3
    ]
   ],
   "words": [
@@ -1138,6 +1340,42 @@ export const WORLDS = [
     "/twelfθ/",
     "thứ mười hai",
     3
+   ],
+   [
+    "blue",
+    "/bluː/",
+    "màu xanh dương",
+    1
+   ],
+   [
+    "sleep",
+    "/sliːp/",
+    "ngủ",
+    1
+   ],
+   [
+    "plastic",
+    "/ˈplæstɪk/",
+    "nhựa",
+    2
+   ],
+   [
+    "grandmother",
+    "/ˈɡrændˌmʌðər/",
+    "bà",
+    2
+   ],
+   [
+    "tasks",
+    "/tæsks/",
+    "nhiệm vụ",
+    3
+   ],
+   [
+    "exactly",
+    "/ɪɡˈzæktli/",
+    "chính xác",
+    3
    ]
   ],
   "sentences": [
@@ -1189,6 +1427,31 @@ export const WORLDS = [
    [
     "We tested the script and fixed the bugs.",
     "Chúng mình chạy thử kịch bản và sửa lỗi.",
+    3
+   ],
+   [
+    "The black cat sleeps.",
+    "Con mèo đen đang ngủ.",
+    1
+   ],
+   [
+    "Drink a glass of milk.",
+    "Uống một ly sữa nhé.",
+    1
+   ],
+   [
+    "My grandmother grows plants in the garden.",
+    "Bà tôi trồng cây trong vườn.",
+    2
+   ],
+   [
+    "Please close the door and switch off the light.",
+    "Làm ơn đóng cửa và tắt đèn.",
+    2
+   ],
+   [
+    "She asks three questions in every class.",
+    "Cô ấy hỏi ba câu trong mỗi buổi học.",
     3
    ]
   ]
@@ -1370,6 +1633,34 @@ export const WORLDS = [
     "/loʊ/",
     "/roʊ/",
     3
+   ],
+   [
+    "lake",
+    "rake",
+    "/leɪk/",
+    "/reɪk/",
+    1
+   ],
+   [
+    "liver",
+    "river",
+    "/ˈlɪvər/",
+    "/ˈrɪvər/",
+    2
+   ],
+   [
+    "need",
+    "lead",
+    "/niːd/",
+    "/liːd/",
+    2
+   ],
+   [
+    "clown",
+    "crown",
+    "/klaʊn/",
+    "/kraʊn/",
+    3
    ]
   ],
   "words": [
@@ -1516,6 +1807,42 @@ export const WORLDS = [
     "/ˈlɪtərəli/",
     "theo nghĩa đen",
     3
+   ],
+   [
+    "rain",
+    "/reɪn/",
+    "mưa",
+    1
+   ],
+   [
+    "lemon",
+    "/ˈlemən/",
+    "quả chanh",
+    1
+   ],
+   [
+    "yellow",
+    "/ˈjeloʊ/",
+    "màu vàng",
+    2
+   ],
+   [
+    "rabbit",
+    "/ˈræbət/",
+    "con thỏ",
+    2
+   ],
+   [
+    "laboratory",
+    "/ˈlæbrəˌtɔːri/",
+    "phòng thí nghiệm",
+    3
+   ],
+   [
+    "responsible",
+    "/riˈspɑːnsəbəl/",
+    "có trách nhiệm",
+    3
    ]
   ],
   "sentences": [
@@ -1567,6 +1894,31 @@ export const WORLDS = [
    [
     "Really, I would rather relax in the living room.",
     "Thật ra mình muốn thư giãn ở phòng khách hơn.",
+    3
+   ],
+   [
+    "Look at the red rose.",
+    "Nhìn bông hồng đỏ kìa.",
+    1
+   ],
+   [
+    "Lily needs a new rug.",
+    "Lily cần một tấm thảm mới.",
+    1
+   ],
+   [
+    "The rain fell all night long.",
+    "Mưa rơi suốt đêm.",
+    2
+   ],
+   [
+    "Please lend me your ruler.",
+    "Cho tôi mượn cây thước nhé.",
+    2
+   ],
+   [
+    "Our neighbor really loves yellow lilies.",
+    "Hàng xóm của chúng tôi rất thích hoa ly vàng.",
     3
    ]
   ]
@@ -1741,6 +2093,34 @@ export const WORLDS = [
     "/sɪŋk/",
     "/zɪŋk/",
     3
+   ],
+   [
+    "chip",
+    "ship",
+    "/tʃɪp/",
+    "/ʃɪp/",
+    1
+   ],
+   [
+    "shine",
+    "sign",
+    "/ʃaɪn/",
+    "/saɪn/",
+    2
+   ],
+   [
+    "shore",
+    "sore",
+    "/ʃɔːr/",
+    "/sɔːr/",
+    2
+   ],
+   [
+    "sue",
+    "zoo",
+    "/suː/",
+    "/zuː/",
+    3
    ]
   ],
   "words": [
@@ -1887,6 +2267,42 @@ export const WORLDS = [
     "/ˈteləˌvɪʒən/",
     "ti vi",
     3
+   ],
+   [
+    "shoe",
+    "/ʃuː/",
+    "chiếc giày",
+    1
+   ],
+   [
+    "juice",
+    "/dʒuːs/",
+    "nước ép",
+    1
+   ],
+   [
+    "chocolate",
+    "/ˈtʃɔːklət/",
+    "sô-cô-la",
+    2
+   ],
+   [
+    "fashion",
+    "/ˈfæʃən/",
+    "thời trang",
+    2
+   ],
+   [
+    "decision",
+    "/dɪˈsɪʒən/",
+    "quyết định",
+    3
+   ],
+   [
+    "occasion",
+    "/əˈkeɪʒən/",
+    "dịp",
+    3
    ]
   ],
   "sentences": [
@@ -1938,6 +2354,31 @@ export const WORLDS = [
    [
     "Her special project is about ocean pollution.",
     "Dự án đặc biệt của cô ấy nói về ô nhiễm đại dương.",
+    3
+   ],
+   [
+    "She has a new shirt.",
+    "Cô ấy có một chiếc áo sơ mi mới.",
+    1
+   ],
+   [
+    "Shut the door, please.",
+    "Làm ơn đóng cửa lại.",
+    1
+   ],
+   [
+    "Which shoes should I wear?",
+    "Tôi nên đi đôi giày nào?",
+    2
+   ],
+   [
+    "The children enjoy chocolate and cheese.",
+    "Bọn trẻ thích sô-cô-la và phô mai.",
+    2
+   ],
+   [
+    "It was a difficult decision for the whole class.",
+    "Đó là một quyết định khó với cả lớp.",
     3
    ]
   ]
@@ -2112,6 +2553,34 @@ export const WORLDS = [
     "/dɑːk/",
     "/dʌk/",
     3
+   ],
+   [
+    "sleep",
+    "slip",
+    "/sliːp/",
+    "/slɪp/",
+    1
+   ],
+   [
+    "pack",
+    "peck",
+    "/pæk/",
+    "/pek/",
+    2
+   ],
+   [
+    "luck",
+    "lack",
+    "/lʌk/",
+    "/læk/",
+    2
+   ],
+   [
+    "read",
+    "rid",
+    "/riːd/",
+    "/rɪd/",
+    3
    ]
   ],
   "words": [
@@ -2258,6 +2727,42 @@ export const WORLDS = [
     "/ˈkɑːliɡ/",
     "đồng nghiệp",
     3
+   ],
+   [
+    "tea",
+    "/tiː/",
+    "trà",
+    1
+   ],
+   [
+    "book",
+    "/bʊk/",
+    "quyển sách",
+    1
+   ],
+   [
+    "apple",
+    "/ˈæpəl/",
+    "quả táo",
+    2
+   ],
+   [
+    "bucket",
+    "/ˈbʌkət/",
+    "cái xô",
+    2
+   ],
+   [
+    "vegetable",
+    "/ˈvedʒtəbəl/",
+    "rau",
+    3
+   ],
+   [
+    "umbrella",
+    "/əmˈbrelə/",
+    "cái ô",
+    3
    ]
   ],
   "sentences": [
@@ -2309,6 +2814,31 @@ export const WORLDS = [
    [
     "Look at the full moon, Luke.",
     "Nhìn trăng tròn kìa, Luke.",
+    3
+   ],
+   [
+    "The cat sat on a mat.",
+    "Con mèo ngồi trên tấm thảm.",
+    1
+   ],
+   [
+    "I need a cup of tea.",
+    "Tôi cần một tách trà.",
+    1
+   ],
+   [
+    "Please read this book with me.",
+    "Đọc cuốn sách này cùng tôi nhé.",
+    2
+   ],
+   [
+    "He ran fast to catch the bus.",
+    "Anh ấy chạy nhanh để bắt xe buýt.",
+    2
+   ],
+   [
+    "Luckily, we had an umbrella in the rain.",
+    "May mà chúng tôi có ô khi trời mưa.",
     3
    ]
   ]
@@ -2511,6 +3041,34 @@ export const WORLDS = [
     "/ˈmɑːrvəl/",
     "/ˈmɑːrbəl/",
     3
+   ],
+   [
+    "vet",
+    "wet",
+    "/vet/",
+    "/wet/",
+    1
+   ],
+   [
+    "pet",
+    "bet",
+    "/pet/",
+    "/bet/",
+    1
+   ],
+   [
+    "fine",
+    "vine",
+    "/faɪn/",
+    "/vaɪn/",
+    2
+   ],
+   [
+    "veil",
+    "wail",
+    "/veɪl/",
+    "/weɪl/",
+    3
    ]
   ],
   "words": [
@@ -2657,6 +3215,42 @@ export const WORLDS = [
     "/ˈprɑːvərb/",
     "tục ngữ",
     3
+   ],
+   [
+    "seven",
+    "/ˈsevən/",
+    "bảy",
+    1
+   ],
+   [
+    "wet",
+    "/wet/",
+    "ướt",
+    1
+   ],
+   [
+    "vacation",
+    "/veɪˈkeɪʃən/",
+    "kỳ nghỉ",
+    2
+   ],
+   [
+    "whisper",
+    "/ˈwɪspər/",
+    "thì thầm",
+    2
+   ],
+   [
+    "vulnerable",
+    "/ˈvʌlnərəbəl/",
+    "dễ bị tổn thương",
+    3
+   ],
+   [
+    "available",
+    "/əˈveɪləbəl/",
+    "có sẵn",
+    3
    ]
   ],
   "sentences": [
@@ -2708,6 +3302,31 @@ export const WORLDS = [
    [
     "Every weekend we review our vocabulary.",
     "Cuối tuần nào chúng mình cũng ôn từ vựng.",
+    3
+   ],
+   [
+    "We have seven blue pens.",
+    "Chúng tôi có bảy cây bút xanh.",
+    1
+   ],
+   [
+    "Wear warm clothes in winter.",
+    "Mặc đồ ấm vào mùa đông.",
+    1
+   ],
+   [
+    "Our vacation was very peaceful.",
+    "Kỳ nghỉ của chúng tôi rất yên bình.",
+    2
+   ],
+   [
+    "Victor bought a big brown bag.",
+    "Victor mua một cái túi to màu nâu.",
+    2
+   ],
+   [
+    "Is a private room available for five people?",
+    "Có phòng riêng cho năm người không?",
     3
    ]
   ]
@@ -2875,6 +3494,34 @@ export const WORLDS = [
     "/fɔːrθ/",
     "/fɔːrt/",
     3
+   ],
+   [
+    "thing",
+    "sing",
+    "/θɪŋ/",
+    "/sɪŋ/",
+    1
+   ],
+   [
+    "thigh",
+    "tie",
+    "/θaɪ/",
+    "/taɪ/",
+    2
+   ],
+   [
+    "their",
+    "dare",
+    "/ðer/",
+    "/der/",
+    2
+   ],
+   [
+    "oath",
+    "oat",
+    "/oʊθ/",
+    "/oʊt/",
+    3
    ]
   ],
   "words": [
@@ -3021,6 +3668,42 @@ export const WORLDS = [
     "/ˈðerˌfɔːr/",
     "vì vậy",
     3
+   ],
+   [
+    "thing",
+    "/θɪŋ/",
+    "đồ vật",
+    1
+   ],
+   [
+    "father",
+    "/ˈfɑːðər/",
+    "bố",
+    1
+   ],
+   [
+    "health",
+    "/helθ/",
+    "sức khỏe",
+    2
+   ],
+   [
+    "without",
+    "/wɪˈθaʊt/",
+    "không có",
+    2
+   ],
+   [
+    "theory",
+    "/ˈθɪri/",
+    "lý thuyết",
+    3
+   ],
+   [
+    "enthusiastic",
+    "/ɪnˌθuːziˈæstɪk/",
+    "nhiệt tình",
+    3
    ]
   ],
   "sentences": [
@@ -3072,6 +3755,31 @@ export const WORLDS = [
    [
     "Thursday is the thirteenth, I think.",
     "Mình nghĩ thứ Năm là ngày mười ba.",
+    3
+   ],
+   [
+    "This is my father.",
+    "Đây là bố tôi.",
+    1
+   ],
+   [
+    "Thanks for the bath towel.",
+    "Cảm ơn vì chiếc khăn tắm.",
+    1
+   ],
+   [
+    "Their teeth are healthy.",
+    "Răng của họ khỏe mạnh.",
+    2
+   ],
+   [
+    "We walked home without them.",
+    "Chúng tôi đi bộ về nhà mà không có họ.",
+    2
+   ],
+   [
+    "The theory is worth thinking about.",
+    "Lý thuyết này đáng để suy nghĩ.",
     3
    ]
   ]
@@ -3267,6 +3975,34 @@ export const WORLDS = [
     1,
     "giao tiếp",
     3
+   ],
+   [
+    "water",
+    "wa|ter",
+    0,
+    "nước",
+    1
+   ],
+   [
+    "holiday",
+    "hol|i|day",
+    0,
+    "kỳ nghỉ",
+    2
+   ],
+   [
+    "umbrella",
+    "um|brel|la",
+    1,
+    "cái ô",
+    2
+   ],
+   [
+    "necessary",
+    "nec|es|sar|y",
+    0,
+    "cần thiết",
+    3
    ]
   ],
   "words": [
@@ -3413,6 +4149,42 @@ export const WORLDS = [
     "/kəˈmjuːnəˌkeɪt/",
     "giao tiếp",
     3
+   ],
+   [
+    "water",
+    "/ˈwɔːtər/",
+    "nước",
+    1
+   ],
+   [
+    "doctor",
+    "/ˈdɑːktər/",
+    "bác sĩ",
+    1
+   ],
+   [
+    "holiday",
+    "/ˈhɑːləˌdeɪ/",
+    "kỳ nghỉ",
+    2
+   ],
+   [
+    "umbrella",
+    "/əmˈbrelə/",
+    "cái ô",
+    2
+   ],
+   [
+    "necessary",
+    "/ˈnesəˌseri/",
+    "cần thiết",
+    3
+   ],
+   [
+    "environment",
+    "/ɪnˈvaɪrənmənt/",
+    "môi trường",
+    3
    ]
   ],
   "sentences": [
@@ -3464,6 +4236,31 @@ export const WORLDS = [
    [
     "Good pronunciation helps you communicate.",
     "Phát âm tốt giúp bạn giao tiếp.",
+    3
+   ],
+   [
+    "The doctor is busy today.",
+    "Hôm nay bác sĩ bận.",
+    1
+   ],
+   [
+    "Please give me some water.",
+    "Làm ơn cho tôi ít nước.",
+    1
+   ],
+   [
+    "We had a holiday in December.",
+    "Chúng tôi có kỳ nghỉ vào tháng Mười Hai.",
+    2
+   ],
+   [
+    "Take your umbrella with you.",
+    "Mang theo ô nhé.",
+    2
+   ],
+   [
+    "Protecting the environment is necessary for everyone.",
+    "Bảo vệ môi trường là việc cần thiết với mọi người.",
     3
    ]
   ]
@@ -3694,6 +4491,44 @@ export const WORLDS = [
     ],
     "Tôi sẽ gọi cho bạn sau cuộc họp",
     3
+   ],
+   [
+    "The sun is hot",
+    [
+     1,
+     3
+    ],
+    "Mặt trời nóng",
+    1
+   ],
+   [
+    "Dogs can swim",
+    [
+     0,
+     2
+    ],
+    "Chó biết bơi",
+    1
+   ],
+   [
+    "We are going to the park",
+    [
+     2,
+     5
+    ],
+    "Chúng tôi đang đi công viên",
+    2
+   ],
+   [
+    "She hasn't finished her homework yet",
+    [
+     1,
+     2,
+     4,
+     5
+    ],
+    "Cô ấy vẫn chưa làm xong bài tập",
+    3
    ]
   ],
   "words": [
@@ -3840,6 +4675,42 @@ export const WORLDS = [
     "/ˈfaɪərˌpleɪs/",
     "lò sưởi",
     3
+   ],
+   [
+    "bathroom",
+    "/ˈbæˌθruːm/",
+    "phòng tắm",
+    1
+   ],
+   [
+    "sunshine",
+    "/ˈsʌnˌʃaɪn/",
+    "ánh nắng",
+    1
+   ],
+   [
+    "haircut",
+    "/ˈherˌkʌt/",
+    "kiểu tóc, lần cắt tóc",
+    2
+   ],
+   [
+    "bookcase",
+    "/ˈbʊkˌkeɪs/",
+    "tủ sách",
+    2
+   ],
+   [
+    "lighthouse",
+    "/ˈlaɪtˌhaʊs/",
+    "ngọn hải đăng",
+    3
+   ],
+   [
+    "skateboard",
+    "/ˈskeɪtˌbɔːrd/",
+    "ván trượt",
+    3
    ]
   ],
   "sentences": [
@@ -3891,6 +4762,31 @@ export const WORLDS = [
    [
     "The best way to learn is to practice every day",
     "Cách học tốt nhất là luyện tập mỗi ngày",
+    3
+   ],
+   [
+    "Dogs like bones",
+    "Chó thích xương",
+    1
+   ],
+   [
+    "I need a pen",
+    "Tôi cần một cây bút",
+    1
+   ],
+   [
+    "We went to the beach on Sunday",
+    "Chúng tôi đi biển vào Chủ nhật",
+    2
+   ],
+   [
+    "She is reading a book in the garden",
+    "Cô ấy đang đọc sách trong vườn",
+    2
+   ],
+   [
+    "If it rains tomorrow we will stay at home",
+    "Nếu mai trời mưa, chúng tôi sẽ ở nhà",
     3
    ]
   ]
@@ -4072,6 +4968,34 @@ export const WORLDS = [
     "/hɜːrt/",
     "/hɑːrt/",
     3
+   ],
+   [
+    "mate",
+    "met",
+    "/meɪt/",
+    "/met/",
+    1
+   ],
+   [
+    "fight",
+    "fit",
+    "/faɪt/",
+    "/fɪt/",
+    2
+   ],
+   [
+    "boil",
+    "ball",
+    "/bɔɪl/",
+    "/bɔːl/",
+    3
+   ],
+   [
+    "word",
+    "ward",
+    "/wɜːrd/",
+    "/wɔːrd/",
+    3
    ]
   ],
   "words": [
@@ -4218,6 +5142,42 @@ export const WORLDS = [
     "/nɜːrs/",
     "y tá",
     3
+   ],
+   [
+    "say",
+    "/seɪ/",
+    "nói",
+    1
+   ],
+   [
+    "eight",
+    "/eɪt/",
+    "tám",
+    1
+   ],
+   [
+    "noise",
+    "/nɔɪz/",
+    "tiếng ồn",
+    2
+   ],
+   [
+    "cloud",
+    "/klaʊd/",
+    "đám mây",
+    2
+   ],
+   [
+    "purple",
+    "/ˈpɜːrpəl/",
+    "màu tím",
+    3
+   ],
+   [
+    "journey",
+    "/ˈdʒɜːrni/",
+    "chuyến đi",
+    3
    ]
   ],
   "sentences": [
@@ -4269,6 +5229,498 @@ export const WORLDS = [
    [
     "Turn right at the third house",
     "Rẽ phải ở ngôi nhà thứ ba",
+    3
+   ],
+   [
+    "Say it again",
+    "Nói lại lần nữa đi",
+    1
+   ],
+   [
+    "My bike is white",
+    "Xe đạp của tôi màu trắng",
+    1
+   ],
+   [
+    "The noise woke the baby",
+    "Tiếng ồn làm em bé thức giấc",
+    2
+   ],
+   [
+    "Nine kites flew in the sky",
+    "Chín con diều bay trên trời",
+    2
+   ],
+   [
+    "Our journey home took eight hours",
+    "Chuyến về nhà của chúng tôi mất tám tiếng",
+    3
+   ]
+  ]
+ },
+ {
+  "id": "voice",
+  "cat": "voice",
+  "icon": "🔔",
+  "title": "Âm cuối hữu thanh – vô thanh",
+  "sounds": "/p–b/ /t–d/ /k–g/ /f–v/ /s–z/ /tʃ–dʒ/ ở cuối từ",
+  "level": "Cấp 2",
+  "evidence": "Âm cuối tiếng Việt chỉ có /p t k m n ŋ/ (cộng bán âm) và /p t k/ không bật hơi; các âm rung cổ họng /b d g v z dʒ/ không bao giờ đứng cuối âm tiết. Vì vậy người Việt hay đọc bag thành back, seed thành seat, rise thành rice: người nghe nhận ra một từ khác. Nghiên cứu về âm cuối của người Việt (mục 1 trong RESEARCH.md) ghi nhận /z/ cuối chỉ đúng khoảng 25% khi đọc danh sách từ; tài liệu này chưa có nghiên cứu riêng về cặp hữu thanh – vô thanh cuối từ. Theo Lingua Franca Core (Jenkins 2000), phụ âm (trừ TH) và việc nguyên âm ngắn lại trước phụ âm vô thanh (seat ngắn hơn seed) là phần cốt lõi để người nghe quốc tế hiểu bạn.",
+  "tip": "Đặt tay lên cổ: /b d g v z/ cuối từ vẫn RUNG nhẹ, /p t k f s/ thì không. Mẹo dễ hơn: kéo dài nguyên âm trước âm hữu thanh (baaag, seeed) và đọc ngắn, gọn trước âm vô thanh (back, seat). Đừng nuốt mất âm cuối: giữ /d/ trong seed nhẹ chứ không bỏ.",
+  "pairs": [
+   [
+    "back",
+    "bag",
+    "/bæk/",
+    "/bæɡ/",
+    1
+   ],
+   [
+    "bet",
+    "bed",
+    "/bet/",
+    "/bed/",
+    1
+   ],
+   [
+    "seat",
+    "seed",
+    "/siːt/",
+    "/siːd/",
+    1
+   ],
+   [
+    "white",
+    "wide",
+    "/waɪt/",
+    "/waɪd/",
+    1
+   ],
+   [
+    "half",
+    "have",
+    "/hæf/",
+    "/hæv/",
+    1
+   ],
+   [
+    "hat",
+    "had",
+    "/hæt/",
+    "/hæd/",
+    1
+   ],
+   [
+    "pick",
+    "pig",
+    "/pɪk/",
+    "/pɪɡ/",
+    1
+   ],
+   [
+    "lap",
+    "lab",
+    "/læp/",
+    "/læb/",
+    1
+   ],
+   [
+    "mat",
+    "mad",
+    "/mæt/",
+    "/mæd/",
+    1
+   ],
+   [
+    "cart",
+    "card",
+    "/kɑːrt/",
+    "/kɑːrd/",
+    1
+   ],
+   [
+    "rope",
+    "robe",
+    "/roʊp/",
+    "/roʊb/",
+    2
+   ],
+   [
+    "coat",
+    "code",
+    "/koʊt/",
+    "/koʊd/",
+    2
+   ],
+   [
+    "race",
+    "raise",
+    "/reɪs/",
+    "/reɪz/",
+    2
+   ],
+   [
+    "proof",
+    "prove",
+    "/pruːf/",
+    "/pruːv/",
+    2
+   ],
+   [
+    "write",
+    "ride",
+    "/raɪt/",
+    "/raɪd/",
+    2
+   ],
+   [
+    "tap",
+    "tab",
+    "/tæp/",
+    "/tæb/",
+    2
+   ],
+   [
+    "duck",
+    "dug",
+    "/dʌk/",
+    "/dʌɡ/",
+    2
+   ],
+   [
+    "beat",
+    "bead",
+    "/biːt/",
+    "/biːd/",
+    2
+   ],
+   [
+    "sent",
+    "send",
+    "/sent/",
+    "/send/",
+    2
+   ],
+   [
+    "bent",
+    "bend",
+    "/bent/",
+    "/bend/",
+    2
+   ],
+   [
+    "batch",
+    "badge",
+    "/bætʃ/",
+    "/bædʒ/",
+    3
+   ],
+   [
+    "rich",
+    "ridge",
+    "/rɪtʃ/",
+    "/rɪdʒ/",
+    3
+   ],
+   [
+    "loose",
+    "lose",
+    "/luːs/",
+    "/luːz/",
+    3
+   ],
+   [
+    "peace",
+    "peas",
+    "/piːs/",
+    "/piːz/",
+    3
+   ],
+   [
+    "belief",
+    "believe",
+    "/bɪˈliːf/",
+    "/bɪˈliːv/",
+    3
+   ],
+   [
+    "advice",
+    "advise",
+    "/ædˈvaɪs/",
+    "/ædˈvaɪz/",
+    3
+   ],
+   [
+    "grief",
+    "grieve",
+    "/ɡriːf/",
+    "/ɡriːv/",
+    3
+   ],
+   [
+    "cease",
+    "seize",
+    "/siːs/",
+    "/siːz/",
+    3
+   ]
+  ],
+  "words": [
+   [
+    "bag",
+    "/bæɡ/",
+    "cái túi",
+    1
+   ],
+   [
+    "bed",
+    "/bed/",
+    "cái giường",
+    1
+   ],
+   [
+    "dog",
+    "/dɔːɡ/",
+    "con chó",
+    1
+   ],
+   [
+    "egg",
+    "/eɡ/",
+    "quả trứng",
+    1
+   ],
+   [
+    "kid",
+    "/kɪd/",
+    "đứa trẻ",
+    1
+   ],
+   [
+    "cab",
+    "/kæb/",
+    "xe taxi",
+    1
+   ],
+   [
+    "rob",
+    "/rɑːb/",
+    "cướp",
+    1
+   ],
+   [
+    "mud",
+    "/mʌd/",
+    "bùn",
+    1
+   ],
+   [
+    "leg",
+    "/leɡ/",
+    "cái chân",
+    1
+   ],
+   [
+    "pig",
+    "/pɪɡ/",
+    "con lợn",
+    1
+   ],
+   [
+    "rose",
+    "/roʊz/",
+    "hoa hồng",
+    2
+   ],
+   [
+    "nose",
+    "/noʊz/",
+    "cái mũi",
+    2
+   ],
+   [
+    "love",
+    "/lʌv/",
+    "yêu",
+    2
+   ],
+   [
+    "give",
+    "/ɡɪv/",
+    "cho, tặng",
+    2
+   ],
+   [
+    "please",
+    "/pliːz/",
+    "làm ơn",
+    2
+   ],
+   [
+    "because",
+    "/bɪˈkɔːz/",
+    "bởi vì",
+    2
+   ],
+   [
+    "drive",
+    "/draɪv/",
+    "lái xe",
+    2
+   ],
+   [
+    "grab",
+    "/ɡræb/",
+    "chộp lấy",
+    2
+   ],
+   [
+    "slide",
+    "/slaɪd/",
+    "cầu trượt, trang chiếu",
+    2
+   ],
+   [
+    "size",
+    "/saɪz/",
+    "kích cỡ",
+    2
+   ],
+   [
+    "bridge",
+    "/brɪdʒ/",
+    "cây cầu",
+    3
+   ],
+   [
+    "judge",
+    "/dʒʌdʒ/",
+    "thẩm phán",
+    3
+   ],
+   [
+    "large",
+    "/lɑːrdʒ/",
+    "lớn",
+    3
+   ],
+   [
+    "village",
+    "/ˈvɪlədʒ/",
+    "ngôi làng",
+    3
+   ],
+   [
+    "language",
+    "/ˈlæŋɡwədʒ/",
+    "ngôn ngữ",
+    3
+   ],
+   [
+    "advise",
+    "/ædˈvaɪz/",
+    "khuyên",
+    3
+   ],
+   [
+    "believe",
+    "/bɪˈliːv/",
+    "tin",
+    3
+   ],
+   [
+    "surprise",
+    "/sərˈpraɪz/",
+    "bất ngờ",
+    3
+   ],
+   [
+    "exercise",
+    "/ˈeksərˌsaɪz/",
+    "bài tập, tập thể dục",
+    3
+   ],
+   [
+    "cabbage",
+    "/ˈkæbədʒ/",
+    "bắp cải",
+    3
+   ]
+  ],
+  "sentences": [
+   [
+    "Put the bag on the bed.",
+    "Để cái túi lên giường.",
+    1
+   ],
+   [
+    "The dog is in the cab.",
+    "Con chó ở trong xe taxi.",
+    1
+   ],
+   [
+    "I need a big red bag.",
+    "Tôi cần một cái túi to màu đỏ.",
+    1
+   ],
+   [
+    "Give the kid some food.",
+    "Cho đứa trẻ ít đồ ăn.",
+    1
+   ],
+   [
+    "The pig rolled in the mud.",
+    "Con lợn lăn trong bùn.",
+    1
+   ],
+   [
+    "He loves to drive his old car.",
+    "Anh ấy thích lái chiếc xe cũ của mình.",
+    2
+   ],
+   [
+    "My nose is red because of the cold.",
+    "Mũi tôi đỏ vì lạnh.",
+    2
+   ],
+   [
+    "Please grab a seat and wait.",
+    "Mời ngồi và chờ một chút.",
+    2
+   ],
+   [
+    "The boys had a good time at the zoo.",
+    "Bọn con trai đã vui vẻ ở sở thú.",
+    2
+   ],
+   [
+    "Did you read the news?",
+    "Bạn đọc tin tức chưa?",
+    2
+   ],
+   [
+    "The judge believed the kids were telling the truth.",
+    "Thẩm phán tin rằng bọn trẻ nói thật.",
+    3
+   ],
+   [
+    "We drove across the large bridge to the village.",
+    "Chúng tôi lái xe qua cây cầu lớn để tới làng.",
+    3
+   ],
+   [
+    "She was surprised by the size of the village.",
+    "Cô ấy ngạc nhiên vì ngôi làng rộng như vậy.",
+    3
+   ],
+   [
+    "I'd advise you to exercise five days a week.",
+    "Tôi khuyên bạn tập thể dục năm ngày mỗi tuần.",
+    3
+   ],
+   [
+    "Please don't lose the keys to the garage.",
+    "Làm ơn đừng làm mất chìa khóa nhà để xe.",
     3
    ]
   ]
@@ -5034,6 +6486,40 @@ export const ACCIDENTS = [
   "ipa": [
    "/weɪt/",
    "/wet/"
+  ]
+ },
+ {
+  "id": "voice-bag-back",
+  "cat": "voice",
+  "say": "I need a bag.",
+  "wrong": "I need a back.",
+  "okVi": "Tôi cần một cái túi.",
+  "badVi": "Tôi cần… một cái lưng. 🫠",
+  "emoji": "🎒",
+  "pair": [
+   "bag",
+   "back"
+  ],
+  "ipa": [
+   "/bæɡ/",
+   "/bæk/"
+  ]
+ },
+ {
+  "id": "voice-seed-seat",
+  "cat": "voice",
+  "say": "Can I have a seed?",
+  "wrong": "Can I have a seat?",
+  "okVi": "Cho tôi xin một hạt giống nhé?",
+  "badVi": "Cho tôi xin một chỗ ngồi nhé? (người ta mời bạn ngồi 🪑)",
+  "emoji": "🌱",
+  "pair": [
+   "seed",
+   "seat"
+  ],
+  "ipa": [
+   "/siːd/",
+   "/siːt/"
   ]
  }
 ];

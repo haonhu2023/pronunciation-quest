@@ -59,7 +59,7 @@ export const SUBS = [
 ].map(([a, b, k, tip]) => [a, b, k, tr(tip)]);
 // Các khóa lỗi cố định (lưu trong dữ liệu, dịch khi hiển thị)
 export const ERR_KEYS = ["Bỏ âm cuối", "Bỏ đuôi -ed", "Bỏ đuôi -s", "Thêm /s/ thừa", "-ed đọc thành /ɪd/", "Chèn nguyên âm vào cụm",
-  "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều", "Ngắt hơi sai chỗ", "Nhấn nhầm từ chức năng", "Bỏ nhấn từ nội dung", "Nguyên âm đôi → đơn", "/ɜː/ → nguyên âm khác"];
+  "Bỏ phụ âm trong cụm", "Sai trọng âm", "Bỏ sót từ", "Đọc đều đều", "Ngắt hơi sai chỗ", "Nhấn nhầm từ chức năng", "Bỏ nhấn từ nội dung", "Nguyên âm đôi → đơn", "/ɜː/ → nguyên âm khác", "Âm cuối hữu thanh → vô thanh", "Âm cuối vô thanh → hữu thanh"];
 // Tên lỗi để hiển thị (khóa lỗi lưu trong dữ liệu luôn là tiếng Việt)
 export function errName(key = "") {
   let m = key.match(/^Bỏ âm cuối (\/.+\/)$/);
@@ -69,6 +69,22 @@ export function errName(key = "") {
   return tr(key);
 }
 const VOW = "aeiou";
+// Âm cuối hữu thanh ↔ vô thanh theo chính tả: [đuôi hữu thanh, đuôi vô thanh] (bag → "back", seed → "seat", rise → "rice", ride → "right")
+const VOICE_ENDS = [["b", "p"], ["be", "pe"], ["d", "t"], ["de", "te"], ["de", "ght"], ["d", "ght"], ["g", "ck"], ["g", "k"], ["ve", "f"], ["ve", "fe"],
+  ["ze", "ce"], ["se", "ce"], ["s", "ce"], ["zz", "s"], ["z", "s"], ["dge", "tch"], ["ge", "ch"]];
+// "dev": đích hữu thanh, máy nghe vô thanh; "voi": ngược lại. Cho lệch 1 chữ ở phần trước (wide → "white") nhưng đuôi phải khớp
+// Cặp chỉ khác cách viết nguyên âm hoặc cả từ, không suy ra được từ đuôi chữ: [hữu thanh, vô thanh]
+const VOICE_WORDS = [["lose", "loose"], ["eyes", "ice"], ["peas", "piece"], ["prize", "price"], ["plays", "place"], ["his", "hiss"], ["code", "coat"], ["seize", "cease"], ["rode", "wrote"], ["knees", "niece"]];
+export function finalVoicing(t, h) {
+  for (const [v, u] of VOICE_WORDS) { if (t === v && h === u) return "dev"; if (t === u && h === v) return "voi"; }
+  const near = (c, end) => c === h || (c.length >= 3 && h.endsWith(end) && lev(c, h) <= 1);
+  for (const [v, u] of VOICE_ENDS) {
+    if (/^[gk]/.test(v + u) && /n[gk]$/.test(t)) continue; // "ng", "nk" là âm mũi /ŋ/ (thing, think), không phải /g/ cuối
+    if (t.endsWith(v) && t.length > v.length && near(t.slice(0, -v.length) + u, u)) return "dev";
+    if (t.endsWith(u) && t.length > u.length && near(t.slice(0, -u.length) + v, v)) return "voi";
+  }
+  return null;
+}
 export function analyze(target, heard) {
   const t = norm(target), h = norm(heard);
   if (!t || !h || t === h) return null;
@@ -89,6 +105,11 @@ export function analyze(target, heard) {
   if (h === t + "s" || h === t + "es") return { key: "Thêm /s/ thừa", msg: tr("Bạn thêm âm /s/ thừa ở cuối từ.") };
   if (/ed$/.test(t) && (h === t.slice(0, -2) + "id" || h === t.slice(0, -1) + "id" || h === t.slice(0, -2) + "ead"))
     return { key: "-ed đọc thành /ɪd/", msg: tr("Đuôi -ed ở đây không đọc /ɪd/. Chỉ đọc /ɪd/ sau t, d.") };
+  const fv = finalVoicing(t, h);
+  if (fv === "dev") return { key: "Âm cuối hữu thanh → vô thanh", msg: tr("Lỗi {key}: máy nghe thành “{h}”. {tip}", { key: tr("Âm cuối hữu thanh → vô thanh"), h,
+    tip: tr("Âm cuối /b d g v z/ vẫn rung nhẹ cổ họng; kéo dài nguyên âm phía trước (bag dài hơn back).") }) };
+  if (fv === "voi") return { key: "Âm cuối vô thanh → hữu thanh", msg: tr("Lỗi {key}: máy nghe thành “{h}”. {tip}", { key: tr("Âm cuối vô thanh → hữu thanh"), h,
+    tip: tr("Âm cuối /p t k f s/ không rung; đọc nguyên âm phía trước ngắn, gọn (seat ngắn hơn seed).") }) };
   // Thử thay thế âm: lần 1 khớp chính xác, lần 2 cho lệch 1 ký tự (vì máy ghi chính tả: she → "see", very → "berry")
   const subs = (tol) => {
     for (const [a, b, key, tip] of SUBS) {

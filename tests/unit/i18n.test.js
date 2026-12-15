@@ -60,8 +60,8 @@ test("tiếng Anh + hồ sơ quốc tế: thế giới, ưu tiên, Mo, boss, l�
   const { BOSSES, bossLine } = await import("../../src/engine/modes.js" + q);
   const { analyze, errName } = await import("../../src/engine/analyze.js" + q);
   const { CAT_NAME } = await import("../../src/engine/game.js" + q);
-  // Ưu tiên theo Lingua Franca Core: TH thấp nhất, đủ 11 nhóm
-  assert.equal(Object.keys(PRIORITY).length, 11);
+  // Ưu tiên theo Lingua Franca Core: TH thấp nhất, đủ 12 nhóm
+  assert.equal(Object.keys(PRIORITY).length, 12);
   assert.equal(Math.min(...Object.values(PRIORITY)), PRIORITY.th);
   assert.equal(PROFILE.name, "Người học quốc tế (mọi tiếng mẹ đẻ)");
   const all = [];

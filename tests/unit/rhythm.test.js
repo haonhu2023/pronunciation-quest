@@ -61,7 +61,7 @@ test("thế giới rhythm: có sau Trọng âm từ, trước Boss; mở khi qua
   assert.equal(firstKind(rhythm), "sstress");
   assert.deepEqual(stagesOf(rhythm), ["sstress", "words", "sent"]);
   assert.ok(CAT_NAME.rhythm && BOSSES.rhythm && BOSSES.rhythm.lines.win);
-  assert.equal(rhythm.words.length, 24); assert.equal(rhythm.sentences.length, 10);
+  assert.equal(rhythm.words.length, 30); assert.equal(rhythm.sentences.length, 15);
 });
 
 test("stageItems/challengeItems/adaptTail chạy với sstress, đủ số câu, đúng loại", () => {

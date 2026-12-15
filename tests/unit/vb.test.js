@@ -11,7 +11,7 @@ import { FOCUS } from "../../src/ui/mouth.js";
 
 test("nhận ra lỗi V/W/B/P/F kể cả khi máy ghi chính tả khác", () => {
   const cases = { "very>berry": "V → B", "vote>boat": "V → B", "vest>west": "V → W", "west>vest": "W → V", "coffee>copy": "F → P",
-    "fan>pan": "F → P", "park>bark": "P → B", "pen>ben": "P → B", "bear>pear": "B → P", "leave>leaf": "V → F" };
+    "fan>pan": "F → P", "park>bark": "P → B", "pen>ben": "P → B", "bear>pear": "B → P" };
   for (const [k, want] of Object.entries(cases)) {
     const [a, b] = k.split(">"), e = analyze(a, b);
     assert.equal(e && e.key, want, k);
@@ -19,6 +19,9 @@ test("nhận ra lỗi V/W/B/P/F kể cả khi máy ghi chính tả khác", () =>
     const ph = phonesFromError(e.key, "", e.lost);
     assert.ok(ph && ph.target && ph.produced, `khẩu hình cho ${k}`);
   }
+  // Từ v3.15: /v/ ở CUỐI từ thành /f/ (leave → leaf) là lỗi âm cuối hữu thanh → vô thanh, thuộc thế giới 🔔
+  assert.equal(analyze("leave", "leaf").key, "Âm cuối hữu thanh → vô thanh");
+  assert.equal(familyOf(analyze("leave", "leaf").key), "voice");
   // Không đoán bừa: các lỗi cũ vẫn như trước
   assert.equal(analyze("seat", "see").key, "Bỏ âm cuối");
   assert.equal(analyze("think", "tink").key, "TH → T");

@@ -71,6 +71,9 @@ export const BOSSES = tx({
   diph: { icon: "🌪️", name: "Lốc Xoáy Nguyên Âm", taunt: "Nguyên âm của ngươi sẽ bị ta ép thành một đường thẳng!", lines: {
     half: "Ơ, âm trượt của ngươi mượt thật… lốc xoáy của ta hụt hơi rồi! 🌀", low: "Ta… quay… chậm… dần… 😵‍💫",
     win: "Wait… à không, WAIT chứ không phải wet. Ta xin thua! 🌪️", lose: "Coat thành cot – cảm ơn ngươi đã tặng ta một cái giường xếp 🛏️" } },
+  voice: { icon: "🔕", name: "Kẻ Tắt Rung", taunt: "Ta sẽ tắt hết tiếng rung ở cuối từ của ngươi: bag thành back hết!", lines: {
+    half: "Ơ, âm cuối của ngươi vẫn còn rung… máy tắt rung của ta hỏng rồi! 📳", low: "Bzzz… ta… hết… pin… 🪫",
+    win: "Seed, bag, rise, đủ cả. Ta xin thua! 🔔", lose: "Ngươi xin hạt giống mà lại được mời ngồi ghế. Ha ha 🪑" } },
   rhythm: { icon: "⏱️", name: "Máy Gõ Nhịp", taunt: "Mỗi từ một nhịp, đều tăm tắp! Ngươi dám đọc lướt từ nhỏ sao?", lines: {
     half: "Ơ, sao ngươi đọc “the”, “a” nhẹ tênh thế? Nhịp của ta lệch hết rồi! ⏱️", low: "Tích… tắc… tích… ta chạy chậm lại rồi… 🔋",
     win: "Ngươi nhấn đúng chỗ, lướt đúng chỗ. Ta xin tắt máy 🎼", lose: "Tích tắc tích tắc… đều như máy, và ngươi cũng thế 🤖" } },

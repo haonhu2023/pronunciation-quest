@@ -18,6 +18,8 @@ export const TIPS = tx({
   "t": "Bật nhẹ hơi ở cuối, đừng nuốt.", "d": "Giữ và bật nhẹ /d/.", "k": "Bật nhẹ /k/ ở cuối.", "p": "Bật môi nhẹ ở cuối."
 });
 const ph = (p) => `/${p}/`;
+// Cặp hữu thanh → vô thanh, để nhận ra lỗi ở âm CUỐI từ (bag /bæɡ/ đọc thành /bæk/)
+const DEVOICE = { b: "p", d: "t", "ɡ": "k", g: "k", v: "f", z: "s", "dʒ": "tʃ", "ʒ": "ʃ" };
 
 // Trả về {score, sub:{acc,flu,comp,pros,pron}, words:[{w,acc,type,phs:[{p,acc,got}]}], errs:[{key,msg,word}], phStats:[[p,acc]]}
 export function interpret(json, isSent) {
@@ -50,7 +52,11 @@ export function interpret(json, isSent) {
       phStats.push([x.p, x.acc]);
       if (x.acc >= 60) continue;
       const tip = TIPS[x.p] ? " " + TIPS[x.p] : "";
-      if (x.got) add({ key: `${ph(x.p)} → ${ph(x.got)}`, msg: t("{p} nghe giống {g} (điểm {n}).", { p: ph(x.p), g: ph(x.got), n: x.acc }) + tip, word: w.Word });
+      if (x.got && x.last && DEVOICE[x.p] === x.got)
+        add({ key: "Âm cuối hữu thanh → vô thanh", msg: t("{p} cuối từ nghe giống {g} (điểm {n}). Âm cuối hữu thanh vẫn rung nhẹ cổ họng, nguyên âm phía trước dài hơn.", { p: ph(x.p), g: ph(x.got), n: x.acc }), word: w.Word });
+      else if (x.got && x.last && DEVOICE[x.got] === x.p)
+        add({ key: "Âm cuối vô thanh → hữu thanh", msg: t("{p} cuối từ nghe giống {g} (điểm {n}). Âm cuối vô thanh không rung, nguyên âm phía trước ngắn, gọn.", { p: ph(x.p), g: ph(x.got), n: x.acc }), word: w.Word });
+      else if (x.got) add({ key: `${ph(x.p)} → ${ph(x.got)}`, msg: t("{p} nghe giống {g} (điểm {n}).", { p: ph(x.p), g: ph(x.got), n: x.acc }) + tip, word: w.Word });
       else if (x.last && !isVowel(x.p)) add({ key: `Bỏ âm cuối ${ph(x.p)}`, msg: t("Âm cuối {p} bị nuốt hoặc quá yếu (điểm {n}).", { p: ph(x.p), n: x.acc }) + tip, word: w.Word });
       else add({ key: `${ph(x.p)} chưa chuẩn`, msg: t("{p} chưa chuẩn (điểm {n}).", { p: ph(x.p), n: x.acc }) + tip, word: w.Word });
     }

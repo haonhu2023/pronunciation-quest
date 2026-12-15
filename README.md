@@ -19,7 +19,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 ## Cách hoạt động
 **Học hiệu quả**
-1. **Kiểm tra đầu vào** (22 câu, khoảng 5 phút): đo điểm của bạn ở 11 nhóm lỗi hay gặp. Sau 14 ngày, game nhắc kiểm tra lại.
+1. **Kiểm tra đầu vào** (24 câu, khoảng 5 phút): đo điểm của bạn ở 12 nhóm lỗi hay gặp. Sau 14 ngày, game nhắc kiểm tra lại.
 2. **Lộ trình cá nhân**: 3 thế giới ưu tiên được tính bằng (100 − điểm) × mức ảnh hưởng tới độ dễ hiểu, và được mở khóa ngay.
 3. **Luyện theo bậc khó**: mỗi thế giới có 3 bậc; câu hỏi được chọn theo kỹ năng của bạn.
 4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng và tốc độ mỗi lần phát (high variability phonetic training).
@@ -37,12 +37,22 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 **Cuốn hút & hài hước (v3.5)**
 - **▶️ Luyện 5 phút**: một nút to trên bản đồ, ghép 8 câu gồm thẻ đến hạn, câu thuộc điểm yếu và 1 "tai nạn phát âm". Xong phiên có lời mời "⚡ Thêm 60 giây Tốc độ?".
-- **🚑 Tai nạn phát âm** (33 câu): nghe một người nói "I love rice" hay "I love lice", rồi đoán người bản xứ hiểu là "Tôi mê cơm" hay "Tôi mê… chấy 🐛". Khi bạn đọc mà máy nghe ra đúng từ "tai nạn", Mo hiện bong bóng 🚑. Các thẻ đã gặp được gom vào **📒 Sổ tai nạn** trong Hồ sơ.
+- **🚑 Tai nạn phát âm** (35 câu): nghe một người nói "I love rice" hay "I love lice", rồi đoán người bản xứ hiểu là "Tôi mê cơm" hay "Tôi mê… chấy 🐛". Khi bạn đọc mà máy nghe ra đúng từ "tai nạn", Mo hiện bong bóng 🚑. Các thẻ đã gặp được gom vào **📒 Sổ tai nạn** trong Hồ sơ.
 - **🦜 Vẹt Mo hai tính cách**: 😏 **Cà khịa** (mặc định) hoặc 😇 **Hiền**. Câu thoại hợp với từng họ lỗi, ví dụ "Âm cuối đi đâu rồi? Mo báo công an tìm giúp 🚓". Chỉ đùa về âm, về boss và về chính Mo, không bao giờ chê người học.
 - **⚔️ Boss biết nói**: lời thoại đổi theo lượng máu và khi thắng hoặc thua.
 - **🌀 Líu lưỡi tuần này**: mỗi tuần một câu (17 câu, đổi theo tuần ISO), lưu kỷ lục, kèm **ảnh thách đấu** gửi bạn bè.
 - **⏰ Nhắc luyện**: Cài đặt → tải tệp `.ics` lặp hằng ngày theo giờ bạn chọn, mở bằng app Lịch. Không cần máy chủ.
 - **🎮 Chơi thử 1 phút** ngay ở hướng dẫn lần đầu (3 câu tai nạn) trước khi làm bài kiểm tra.
+
+**🔔 Thế giới "Âm cuối hữu thanh – vô thanh" (v3.15)**
+- Thế giới thứ 12, sau Nguyên âm đôi. 28 cặp tối thiểu chỉ khác ở phụ âm cuối rung/không rung: /p–b/ /t–d/ /k–g/ /f–v/ /s–z/ /tʃ–dʒ/ (back/bag, seat/seed, rice/rise, half/have, batch/badge, loose/lose, advice/advise), 30 từ, 15 câu, boss 🔕 Kẻ Tắt Rung, 2 thẻ tai nạn (bag → back, seed → seat).
+- Máy gọi tên hai lỗi mới: **Âm cuối hữu thanh → vô thanh** (bag → "back") và **Âm cuối vô thanh → hữu thanh** (seat → "seed"), có họ lỗi riêng nên "Luyện đúng lỗi của tôi" ra bài của thế giới này. Khi chấm bằng Azure, lỗi ở âm vị cuối từ (/ɡ/ nghe như /k/…) cũng được gọi đúng tên này; lỗi ở đầu từ vẫn giữ tên cũ (/b/ → /p/).
+- Thay đổi hành vi: trước đây leave → "leaf" được báo là "V → F"; nay báo là "Âm cuối hữu thanh → vô thanh" vì đúng bản chất lỗi hơn. V → F ở đầu từ (very → "fery") không đổi.
+- **Giới hạn nói thẳng:** bộ chấm trình duyệt chỉ thấy chữ, nên chỉ bắt được lỗi khi máy nghe ra hẳn một từ khác (bag → back). Nếu bạn đọc /g/ chưa đủ rung nhưng máy vẫn đoán đúng "bag" thì máy không biết. Tài liệu này chưa có nghiên cứu riêng về cặp hữu thanh – vô thanh cuối từ của người Việt (xem RESEARCH.md mục 11).
+
+**📚 Mở rộng nội dung (v3.15)**
+- Mọi thế giới (trừ Boss) giờ có **30 từ và 15 câu** (trước là 24 từ, 10 câu), mỗi thế giới thêm 4 mục ở màn nhận biết (ví dụ dice/die, sleep/slip, thing/sing, water, "The SUN is HOT"). Từ và cặp từ mới đều được `npm run build:data` kiểm bằng CMUdict như cũ.
+- Bài kiểm tra đầu vào giờ 24 câu (2 × 12 nhóm); bài đọc thí điểm giữ 10 câu cũ để so sánh trước/sau được.
 
 **🔧 Rà soát lần 2 (v3.14.2)**
 - **Số đọc đúng không còn bị chấm sai**: nhận dạng giọng của Chrome hay trả chữ số ("three" → "3", "thirty minutes" →
@@ -136,7 +146,7 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 | Cấp | Thế giới | Thử thách 1 |
 |---|---|---|
 | 1 | Âm cuối bị nuốt · Đuôi -s/-ed | Nghe phân biệt · Phân loại đuôi /t d ɪd/, /s z ɪz/ |
-| 2 | Cụm phụ âm · L–R–N | Nghe phân biệt |
+| 2 | Cụm phụ âm · L–R–N · Âm cuối hữu thanh – vô thanh | Nghe phân biệt |
 | 3 | S–SH–Z–J · Nguyên âm dài/ngắn · V–W–B–P–F | Nghe phân biệt |
 | 4 | Âm TH · Trọng âm từ · Nhấn câu & nhịp điệu · Nguyên âm đôi & /ɜː/ | Nghe phân biệt · Tìm âm tiết nhấn · Chạm từ được nhấn |
 | 5 | Đấu trường Boss | Tổng hợp |
@@ -194,7 +204,7 @@ Khi thêm hoặc đổi tên file trong `src/` hay `icons/`, cập nhật `PRECA
 ```
 index.html, style.css, manifest.webmanifest, sw.js, icons/
 src/main.js              khởi động, điều hướng, đăng ký service worker
-src/data/worlds.js       nội dung 12 thế giới (11 nhóm lỗi + Boss) (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
+src/data/worlds.js       nội dung 13 thế giới (12 nhóm lỗi + Boss) (SINH TỰ ĐỘNG từ tools/, đừng sửa tay)
 src/engine/              logic thuần (test được bằng Node)
   analyze.js             suy loại lỗi từ chữ máy nghe được
   scoring.js             chấm điểm từ/câu

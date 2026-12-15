@@ -10,7 +10,8 @@
     "th": 0.6,
     "vb": 0.55,
     "rhythm": 0.7,
-    "diph": 0.65
+    "diph": 0.65,
+    "voice": 0.7
   },
   "worlds": [
     {
@@ -122,6 +123,16 @@
       "level": "Cấp 3",
       "evidence": "Nguyên âm đôi tiếng Anh (/eɪ/ trong day, /aɪ/ trong time, /oʊ/ trong go, /aʊ/ trong now, /ɔɪ/ trong boy) là âm trượt từ vị trí này sang vị trí khác; người học thường đọc thành nguyên âm đơn (wait → wet, coat → cot). /ɜː/ (bird, girl, work) không có trong tiếng Việt nên hay bị đọc thành /ʌ/ hoặc /ɔː/ (bird → bud, shirt → short). Tài liệu này chưa có nghiên cứu thực nghiệm riêng về nhóm này; đây là mô tả âm vị chuẩn và quan sát giảng dạy. Theo Gao & Weinberger (2018) lỗi nguyên âm bị người nghe đánh giá là 'nặng giọng' hơn lỗi phụ âm.",
       "tip": "Nguyên âm đôi là MỘT âm trượt, không phải hai âm rời: day = /d/ + /e/ trượt lên /ɪ/, đừng dừng ở /e/ (wait ≠ wet). Với /ɜː/ (bird): môi thả lỏng, lưỡi ở giữa miệng, kéo dài và không chu môi (khác /ɔː/ trong short, khác /ʌ/ trong bud)."
+    },
+    {
+      "id": "voice",
+      "cat": "voice",
+      "icon": "🔔",
+      "title": "Âm cuối hữu thanh – vô thanh",
+      "sounds": "/p–b/ /t–d/ /k–g/ /f–v/ /s–z/ /tʃ–dʒ/ ở cuối từ",
+      "level": "Cấp 2",
+      "evidence": "Âm cuối tiếng Việt chỉ có /p t k m n ŋ/ (cộng bán âm) và /p t k/ không bật hơi; các âm rung cổ họng /b d g v z dʒ/ không bao giờ đứng cuối âm tiết. Vì vậy người Việt hay đọc bag thành back, seed thành seat, rise thành rice: người nghe nhận ra một từ khác. Nghiên cứu về âm cuối của người Việt (mục 1 trong RESEARCH.md) ghi nhận /z/ cuối chỉ đúng khoảng 25% khi đọc danh sách từ; tài liệu này chưa có nghiên cứu riêng về cặp hữu thanh – vô thanh cuối từ. Theo Lingua Franca Core (Jenkins 2000), phụ âm (trừ TH) và việc nguyên âm ngắn lại trước phụ âm vô thanh (seat ngắn hơn seed) là phần cốt lõi để người nghe quốc tế hiểu bạn.",
+      "tip": "Đặt tay lên cổ: /b d g v z/ cuối từ vẫn RUNG nhẹ, /p t k f s/ thì không. Mẹo dễ hơn: kéo dài nguyên âm trước âm hữu thanh (baaag, seeed) và đọc ngắn, gọn trước âm vô thanh (back, seat). Đừng nuốt mất âm cuối: giữ /d/ trong seed nhẹ chứ không bỏ."
     },
     {
       "id": "boss",

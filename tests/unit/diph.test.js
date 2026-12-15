@@ -15,7 +15,7 @@ const diph = WORLDS.find((w) => w.cat === "diph");
 test("thế giới diph: đủ nội dung, 3 bậc, hai từ của mỗi cặp đọc khác nhau, có boss và thẻ tai nạn", () => {
   assert.ok(diph && CAT_NAME.diph && BOSSES.diph);
   assert.equal(firstKind(diph), "listen");
-  assert.ok(diph.pairs.length >= 20); assert.equal(diph.words.length, 24); assert.equal(diph.sentences.length, 10);
+  assert.ok(diph.pairs.length >= 20); assert.equal(diph.words.length, 30); assert.equal(diph.sentences.length, 15);
   for (const arr of [diph.pairs, diph.words, diph.sentences]) for (const t of [1, 2, 3]) assert.ok(arr.some((d) => tierOf(d) === t), `thiếu bậc ${t}`);
   for (const [a, b, ia, ib] of diph.pairs) assert.notEqual(ia, ib, `${a}/${b} đọc giống nhau`);
   assert.ok(ACCIDENTS.filter((a) => a.cat === "diph").length >= 1);
