@@ -1,0 +1,15 @@
+{
+  "model": "opusplan",
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./vendor/**)",
+      "Read(./test-results/**)",
+      "Read(./playwright-report/**)",
+      "Read(./package-lock.json)",
+      "Read(./**/*.min.js)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

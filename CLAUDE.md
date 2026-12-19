@@ -1,0 +1,68 @@
+# Pronunciation Quest
+
+Game/PWA luyện phát âm tiếng Anh cho người Việt (có hồ sơ quốc tế). Chạy tĩnh trên GitHub Pages,
+offline nhờ service worker. Chấm điểm: nhận dạng của trình duyệt, Azure (tùy chọn, tốn tiền) hoặc mô hình
+âm vị chạy ngay trên máy (onnxruntime-web, tải ~242 MB).
+
+## Tech stack
+- JavaScript ES module thuần, không framework, không bước build cho game. Node ≥ 18 (CI dùng 22).
+- `server.js`: phục vụ file tĩnh + `/api/speech-token` (Azure). Không có dependency lúc chạy.
+- Dev: `@playwright/test` (e2e), `cmu-pronouncing-dictionary` (sinh dữ liệu IPA).
+- Test unit: `node --test`. Không có linter/formatter trong dự án.
+
+## Thư mục chính
+- `src/engine/` logic thuần, test được bằng Node (chấm điểm, lộ trình, SRS, lưu trữ, `phone-score.js`…).
+- `src/ui/` giao diện DOM (`play.js` màn chơi, `screens.js` các màn khác, `local-model.js` bộ chấm trên máy).
+- `src/data/` dữ liệu; `worlds.js` và `arpa.js` là **file sinh**, đừng sửa tay.
+- `src/i18n/en.js` từ điển tiếng Anh (khóa = chuỗi tiếng Việt).
+- `tools/` soạn nội dung (`lists.mjs`, `meta.json`) và script sinh dữ liệu/kiểm i18n.
+- `tests/unit/*.test.js`, `tests/e2e/*.spec.js` (micro/Azure giả lập trong `tests/e2e/mocks.js`).
+- `vendor/ort/` onnxruntime-web 1.22.0 vendored (MIT). `sw.js` service worker.
+- Sơ đồ module đầy đủ: README.md mục "Cấu trúc" (đọc khi cần tìm file theo chức năng).
+
+## Lệnh
+```bash
+npm install                        # lần đầu
+npm start                          # node server.js → http://localhost:8000
+npm test                           # unit test (Node)
+npx playwright test --trace off    # e2e (tự chạy server cổng 8130); một file: thêm đường dẫn spec
+npm run test:all                   # cả hai
+npm run build:data                 # sau khi sửa tools/lists.mjs hoặc tools/meta.json
+node tools/i18n-keys.mjs en        # kiểm chuỗi giao diện thiếu bản tiếng Anh (phải "thiếu 0")
+```
+Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`.
+
+## Quy ước
+- Giao diện, chú thích code, commit message, README viết bằng **tiếng Việt**; báo cáo cho người dùng bằng tiếng Việt.
+- Mọi chuỗi hiển thị đi qua `t("…")` (khóa tiếng Việt) và phải có bản dịch trong `src/i18n/en.js`.
+- Logic mới đặt ở `src/engine/` (thuần, có unit test); `src/ui/` chỉ nối DOM.
+- Nội dung sửa ở `tools/`, rồi `npm run build:data`; không sửa `src/data/worlds.js`, `src/data/arpa.js`.
+- Phiên bản: tăng `version` trong `package.json` và `VERSION` trong `sw.js` cùng lúc.
+- Phiên bản thư viện ghim chính xác; không nâng cấp dependency khi chưa được đồng ý.
+- Tài liệu phải nói thật giới hạn (độ chính xác, dữ liệu chưa kiểm trên người Việt…).
+
+## Lưu ý dễ sai
+- Thêm/đổi tên file trong `src/` hoặc `icons/` → cập nhật `PRECACHE` và `VERSION` trong `sw.js` (có test bắt).
+- Thêm thư mục cấp gốc cần lên web → thêm vào lệnh `cp` trong `.github/workflows/pages.yml`.
+- Thêm thế giới/loại câu hỏi mới phải sửa nhiều bảng chuyển loại và các test đếm cứng (số thế giới, số câu kiểm tra đầu vào).
+- Test e2e chạy locale `vi-VN`; locator theo chữ dễ trùng (Playwright `hasText` không phân biệt hoa thường) → ưu tiên id/`data-*`.
+- Test e2e cần chờ `window.__pq` sẵn sàng trước khi `page.evaluate` vào nó.
+- Trang dùng COOP/COEP (do `sw.js`/`server.js` thêm) để chạy nhiều luồng; tài nguyên worker cũng phải có COEP.
+- Azure có thể tốn tiền: không bật/gọi thật khi chưa được đồng ý; test dùng bản giả lập.
+- Chi tiết và lỗi đã gặp (deploy Pages chập chờn, bộ chấm trên máy, cache): `docs/gotchas.md` — đọc khi sửa
+  `sw.js`, `src/ui/local-model.js`, `src/engine/phone-score.js`, workflow, hoặc khi deploy lỗi.
+- Cơ sở nghiên cứu cho thứ tự cấp độ: `RESEARCH.md` — đọc khi thêm/sắp xếp thế giới hoặc viết phần "bằng chứng".
+
+## Git
+- Làm và push thẳng lên `main` (repo `haonhu2023/pronunciation-quest`) khi được yêu cầu; không tạo PR nếu không được yêu cầu.
+- Không commit thư mục thử nghiệm ngoài repo (ví dụ `../pqlab`), `test-results/`, `.env`.
+
+## Cách làm việc
+- Trả lời ngắn gọn, đi thẳng vào việc.
+- Chỉ đọc file liên quan tới việc đang làm; dùng Grep/Glob (hoặc agent `searcher`) để định vị trước khi mở file.
+- Sửa xong phải chạy test liên quan (`npm test`, spec e2e liên quan, `node tools/i18n-keys.mjs en` nếu đổi chuỗi)
+  và báo đúng kết quả, kể cả khi lỗi.
+- Yêu cầu chưa rõ thì hỏi lại trước khi làm.
+- Việc lớn (nhiều file, đổi kiến trúc, thêm thế giới/bộ chấm) phải đưa kế hoạch và chờ duyệt.
+- Khi cấu trúc thư mục, lệnh hoặc quy ước thay đổi thì cập nhật CLAUDE.md này.
+- Review thay đổi: skill `review` (chỉ báo cáo, không tự sửa).
