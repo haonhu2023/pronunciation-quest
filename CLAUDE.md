@@ -11,8 +11,8 @@ offline nhờ service worker. Chấm điểm: nhận dạng của trình duyệt
 - Test unit: `node --test`. Không có linter/formatter trong dự án.
 
 ## Thư mục chính
-- `src/engine/` logic thuần, test được bằng Node (chấm điểm, lộ trình, SRS, lưu trữ, `phone-score.js`…).
-- `src/ui/` giao diện DOM (`play.js` màn chơi, `screens.js` các màn khác, `local-model.js` bộ chấm trên máy).
+- `src/engine/` logic thuần, test được bằng Node (chấm điểm, lộ trình, SRS, lưu trữ, `phone-score.js`, `path.js` Đường chinh phục…).
+- `src/ui/` giao diện DOM (`play.js` màn chơi, `screens.js` các màn khác, `path.js` Đường chinh phục, `local-model.js` bộ chấm trên máy).
 - `src/data/` dữ liệu; `worlds.js` và `arpa.js` là **file sinh**, đừng sửa tay.
 - `src/i18n/en.js` từ điển tiếng Anh (khóa = chuỗi tiếng Việt).
 - `tools/` soạn nội dung (`lists.mjs`, `meta.json`) và script sinh dữ liệu/kiểm i18n.
@@ -46,6 +46,9 @@ Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`
 - Thêm thư mục cấp gốc cần lên web → thêm vào lệnh `cp` trong `.github/workflows/pages.yml`.
 - Thêm thế giới/loại câu hỏi mới phải sửa nhiều bảng chuyển loại và các test đếm cứng (số thế giới, số câu kiểm tra đầu vào).
 - Test e2e chạy locale `vi-VN`; locator theo chữ dễ trùng (Playwright `hasText` không phân biệt hoa thường) → ưu tiên id/`data-*`.
+- Thêm trường mới vào dữ liệu lưu: sửa cả `defaultSave()` và `normalize()` trong `storage.js` (test xuất/nhập so sánh hai bên).
+- Chữ tiếng Việt không dấu trong `t("…")` (ví dụ "{n}/3 sao") phải thêm vào `VI_PLAIN` (`src/i18n/index.js`), nếu không sẽ không được dịch.
+- Hiệu ứng lặp trên nút (phóng to/thu nhỏ) làm Playwright không bấm được; dùng hiệu ứng không đổi kích thước (box-shadow).
 - Test e2e cần chờ `window.__pq` sẵn sàng trước khi `page.evaluate` vào nó.
 - Trang dùng COOP/COEP (do `sw.js`/`server.js` thêm) để chạy nhiều luồng; tài nguyên worker cũng phải có COEP.
 - Azure có thể tốn tiền: không bật/gọi thật khi chưa được đồng ý; test dùng bản giả lập.

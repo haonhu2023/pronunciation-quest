@@ -23,7 +23,8 @@ export function defaultSave() {
     pilot: {},      // thí điểm: {code, consent, audio, joined}
     daylog: [],     // nhật ký theo ngày cho thí điểm
     accidents: {},  // Sổ tai nạn: {id: ngày gặp lần đầu}
-    twist: {}       // thử thách líu lưỡi: {week, best}
+    twist: {},      // thử thách líu lưỡi: {week, best}
+    path: { stars: {}, chests: {}, skip: {} } // 🧗 Đường chinh phục: {order: [worldId], stars: {level: 1..3}, chests: {level: ngày}, skip: {worldId: ngày}}
   };
 }
 const kind = (v) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);
@@ -65,6 +66,13 @@ export function normalize(raw) {
   for (const k of ["boss", "badges", "accidents"]) s[k] = pickVals(s[k], (v) => typeof v === "string");
   s.errLog = cleanErrLog(s.errLog);
   s.mastery = Object.fromEntries(Object.entries(s.mastery).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= 3));
+  const P = s.path;
+  s.path = {
+    ...(Array.isArray(P.order) && P.order.every((x) => typeof x === "string") ? { order: P.order } : {}),
+    stars: isObj(P.stars) ? pickVals(P.stars, (v) => Number.isInteger(v) && v >= 1 && v <= 3) : {},
+    chests: isObj(P.chests) ? pickVals(P.chests, (v) => typeof v === "string") : {},
+    skip: isObj(P.skip) ? pickVals(P.skip, (v) => typeof v === "string") : {}
+  };
   s.lvl = Object.fromEntries(Object.entries(s.lvl).filter(([, v]) => Number.isInteger(v) && v >= 0));
   return s;
 }

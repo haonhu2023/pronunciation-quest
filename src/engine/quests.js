@@ -13,6 +13,7 @@ export const TEMPLATES = [
   { id: "survival", metric: "survive8", goal: 1, text: () => t("Trụ qua 8 câu ở chế độ ❤️ Sinh tồn") },
   { id: "record", metric: "record", goal: 3, text: () => t("Ghi âm so sánh với mẫu 3 lần") },
   { id: "stage", metric: "stage", goal: 1, text: () => t("Qua 1 màn bất kỳ (≥ 1 sao)") },
+  { id: "level", metric: "level", goal: 2, text: () => t("Qua 2 level trên 🧗 Đường chinh phục") },
   { id: "sentence", metric: "goodSentence", goal: 2, text: () => t("Đọc 2 câu đạt từ 80 điểm") }
 ];
 
@@ -53,6 +54,7 @@ export function metricsOf(type, data = {}) {
   if (type === "survival" && data.streak >= 8) add("survive8");
   if (type === "record") add("record");
   if (type === "stage" && data.stars >= 1) add("stage");
+  if (type === "level" && data.stars >= 1) add("level");
   return m;
 }
 // Cập nhật tiến độ; trả về {done: [nhiệm vụ vừa xong], bonus: true nếu vừa xong cả 3}

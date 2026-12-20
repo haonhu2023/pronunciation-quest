@@ -236,3 +236,31 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .wtap{font-size:20px;padding:10px 14px;background:var(--card2,rgba(0,0,0,.06));border:2px solid transparent;color:inherit}
 .wtap.on{border-color:var(--accent,#0275b5);background:rgba(2,117,181,.14);font-weight:700}
 .wtap.ok{border-color:var(--ok)}.wtap.bad{border-color:var(--bad);color:var(--bad)}.wtap.miss{border:2px dashed var(--bad)}
+/* 🧗 Đường chinh phục */
+.pathcard{border:2px solid var(--gold)}
+.pathcard .pc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pathcard .big{display:block;width:100%;font-size:20px;padding:16px;border-radius:14px}
+.pbar{height:8px;border-radius:6px;background:var(--track);margin-top:10px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--gold)}
+.pchap.curch{border:2px solid var(--pri)}
+.pchap.locked{color:var(--mut)}
+.pch-h{display:flex;gap:12px;align-items:center}
+.pch-h .ico{font-size:30px}
+.skipbox{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--card2);font-size:14px}
+.ptrack{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.prow{display:flex;align-items:center;gap:8px;transform:translateX(calc(var(--off) * 34px))}
+.pnode{width:56px;height:56px;border-radius:50%;padding:0;font-size:18px;font-weight:700;display:grid;place-items:center;
+  background:var(--card2);color:var(--text);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.pnode.done{background:var(--ok);color:var(--on-pri);border-color:var(--ok)}
+.pnode.cur{background:var(--pri);color:var(--on-pri);border-color:var(--gold);animation:glow 1.6s ease-in-out infinite}
+.pnode.locked{opacity:.55;cursor:not-allowed}
+.pnode.boss{width:68px;height:68px;font-size:30px}
+.pnode.chest:not(.done){border-style:dashed}
+.pst{color:var(--gold);font-size:14px;letter-spacing:1px}
+.pst i{font-style:normal;color:var(--mut)}
+.pchest{font-size:18px}
+@keyframes glow{0%,100%{box-shadow:0 4px 0 var(--line),0 0 0 0 var(--gold)}50%{box-shadow:0 4px 0 var(--line),0 0 0 8px transparent}}
+.bigstars{font-size:52px;letter-spacing:6px;color:var(--line)}
+.bigstars span.on{color:var(--gold);display:inline-block;animation:starpop .45s ease-out both;animation-delay:calc(var(--d) * .25s)}
+@keyframes starpop{0%{transform:scale(0) rotate(-30deg);opacity:0}70%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
+@media (max-width:380px){.prow{transform:translateX(calc(var(--off) * 24px))}}

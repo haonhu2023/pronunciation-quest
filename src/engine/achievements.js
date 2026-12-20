@@ -1,6 +1,7 @@
 // Huy hiệu: mỗi cái là điều kiện thuần trên dữ liệu lưu. Mở khóa một lần, ghi ngày.
 import { REAL, complete, progressSince } from "./game.js";
 import { t } from "../i18n/index.js";
+import { clearedCount, threeStarCount, totalLevels } from "./path.js";
 
 export const BADGE_XP = 30;
 const st = (s, k) => (s.stats && s.stats[k]) || 0;
@@ -32,6 +33,10 @@ export const BADGES = [
   { id: "accident1", icon: "🚑", name: "Tai nạn đầu tiên", desc: "Mở thẻ Tai nạn phát âm đầu tiên", test: (s) => Object.keys(s.accidents || {}).length >= 1 },
   { id: "accident10", icon: "📒", name: "Nhà sưu tầm tai nạn", desc: "Mở 10 thẻ trong Sổ tai nạn", test: (s) => Object.keys(s.accidents || {}).length >= 10 },
   { id: "levelup1", icon: "🧗", name: "Leo bậc", desc: "Qua thử thách lên bậc đầu tiên", test: (s) => st(s, "levelups") >= 1 },
+  { id: "path10", icon: "🧗", name: "Leo núi", desc: "Qua 10 level trên Đường chinh phục", test: (s) => clearedCount(s) >= 10 },
+  { id: "path50", icon: "⛰️", name: "Nửa chặng đường", desc: "Qua 50 level trên Đường chinh phục", test: (s) => clearedCount(s) >= 50 },
+  { id: "path_all", icon: "🏔️", name: "Chinh phục đỉnh", desc: "Qua mọi level trên Đường chinh phục", test: (s) => clearedCount(s) >= totalLevels(s) },
+  { id: "path3x30", icon: "🌟", name: "Sao sáng", desc: "Đạt 3 sao ở 30 level", test: (s) => threeStarCount(s) >= 30 },
   { id: "mastery3", icon: "🏆", name: "Cao thủ", desc: "Thạo cả 3 bậc của một nhóm âm", test: (s) => Object.values(s.mastery || {}).some((m) => m >= 3) }
 ];
 for (const b of BADGES) { b.name = t(b.name); b.desc = t(b.desc); }

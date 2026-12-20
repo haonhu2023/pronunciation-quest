@@ -112,7 +112,8 @@ export function survivalMode(onExit) {
 
 // ---------- ⚔️ Boss ----------
 // Đọc câu để gây sát thương; dưới 60 điểm mất 1 khiên. Trận boss dùng Azure để chấm nếu có (xem bộ chấm kết hợp).
-export function bossBattle(w, onExit) {
+// opts.onEnd(won, shields): do Đường chinh phục gọi; khi có thì Đường chinh phục tự tính XP và màn kết quả
+export function bossBattle(w, onExit, opts = {}) {
   nav("home");
   setMode("boss");
   const B = BOSSES[w.cat];
@@ -143,6 +144,11 @@ export function bossBattle(w, onExit) {
   };
   show();
   function finish(won) {
+    if (opts.onEnd) {
+      streak(); track("boss", { w: w.id, won });
+      if (won) celebrate();
+      return opts.onEnd(won, state.shields);
+    }
     const first = won && !store.save.boss[w.id], xp = won ? (first ? 100 : 30) : 10;
     store.save.xp += xp; streak(); persist(store.save);
     track("boss", { w: w.id, won });
@@ -153,6 +159,6 @@ export function bossBattle(w, onExit) {
       <p>${won ? (first ? t("Lần đầu đánh bại boss này!") : t("Bạn lại thắng!")) : t("Đọc chậm, rõ từng âm rồi thử lại nhé. Xem mẹo phát âm ở màn thế giới.")}</p>
       <p class="sub">+${xp} XP</p>
       <div class="row"><button class="ghost" id="again">${won ? "⚔️ " + t("Đánh lại") : "🔁 " + t("Thử lại")}</button><button id="back">${t("Về thế giới")}</button></div></div>`;
-    $("#again").onclick = () => bossBattle(w, onExit); $("#back").onclick = onExit;
+    $("#again").onclick = () => bossBattle(w, onExit, opts); $("#back").onclick = onExit;
   }
 }

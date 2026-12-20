@@ -44,7 +44,7 @@ export const fmt = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[
 // Chữ không có dấu tiếng Việt (TH → T, /θ/, tên riêng…) giữ nguyên ở mọi ngôn ngữ
 const VI_RE = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
 // …trừ vài chữ tiếng Việt tình cờ không có dấu: vẫn phải dịch (nếu không giao diện tiếng Anh hiện "🔊 Nghe", "Tham gia")
-export const VI_PLAIN = new Set(["Nghe", "Tham gia", "nhanh", "Sau"]);
+export const VI_PLAIN = new Set(["Nghe", "Tham gia", "nhanh", "Sau", "{n}/3 sao", "{a}/{n} level · {s}★", "Qua level {n}!"]);
 export const hasVi = (s) => VI_RE.test(s) || VI_PLAIN.has(s);
 export function t(s, vars) {
   let r = s;

@@ -33,7 +33,21 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **Chuỗi ngày** có đóng băng: cứ 7 ngày liên tiếp được 1 lượt (giữ tối đa 2), lỡ 1 ngày không mất chuỗi.
 - **⚡ Tốc độ**: 60 giây nghe-chọn, combo nhân điểm tới ×4. **❤️ Sinh tồn**: 3 mạng, khó dần mỗi 5 câu.
 - **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
-- **27 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+- **31 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+
+**🧗 Đường chinh phục (v3.17)**
+- Một con đường **120 level** (12 chương × 10 level, mỗi chương là một nhóm lỗi), mỗi level 5 câu, khoảng 1 phút. Thẻ lớn
+  "▶️ Level N" trên trang chính (sau bài kiểm tra đầu vào); bấm "Xem đường đi" để thấy các nút level xếp zíc-zắc.
+- Level 1–3 bậc dễ, 4–6 bậc vừa, 7–9 bậc khó, **level 10 là Boss** của chương (dùng lại Boss có sẵn, sao theo số khiên còn lại).
+- **Sao**: trung bình từ 60 được 1★ và mở level kế tiếp, từ 75 được 2★, từ 90 được 3★. Chơi lại không mất sao đã có.
+- **Rương 🎁** ở level 5 và 10 (nhận một lần): +40 XP; rương Boss +80 XP và 1 lượt đóng băng chuỗi (giữ tối đa 2).
+- **Thông minh**:
+  - thứ tự chương theo bài kiểm tra đầu vào (nhóm "cần nhất" = (100 − điểm) × mức ưu tiên đi trước), chốt lần đầu để kiểm tra lại không xáo trộn đường đã đi;
+  - mỗi level có 1 câu là **thẻ ôn đến hạn**, không có thì là câu nhắm đúng **lỗi gần nhất** của bạn;
+  - độ khó tự chỉnh ngay trong level;
+  - **⏩ Nhảy cóc**: kỹ năng nhóm từ 80 và chương chưa có sao thì được làm 5 câu khó; trung bình từ 80 là cả chương tính là qua (vẫn quay lại lấy sao được).
+- Thêm 4 huy hiệu (qua 10 / 50 / mọi level, 3 sao ở 30 level) và nhiệm vụ ngày "Qua 2 level".
+- Bản đồ thế giới, các màn, thử thách lên bậc vẫn giữ nguyên; Đường chinh phục là cách chơi thêm, dùng chung nội dung.
 
 **Cuốn hút & hài hước (v3.5)**
 - **▶️ Luyện 5 phút**: một nút to trên bản đồ, ghép 8 câu gồm thẻ đến hạn, câu thuộc điểm yếu và 1 "tai nạn phát âm". Xong phiên có lời mời "⚡ Thêm 60 giây Tốc độ?".
@@ -254,12 +268,13 @@ src/engine/              logic thuần (test được bằng Node)
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc
   voices.js              chọn giọng vùng, tốc độ (nghe nhiều giọng)
   events.js              một cửa cho mọi hành động: thống kê, kỷ lục, thời gian, nhiệm vụ, huy hiệu
-  quests.js, achievements.js   nhiệm vụ hằng ngày, 27 huy hiệu
+  quests.js, achievements.js   nhiệm vụ hằng ngày, 31 huy hiệu
   modes.js               luật Tốc độ, Sinh tồn, Boss
   scorer.js              chọn bộ chấm (trình duyệt / Azure / tự đánh giá), hạn mức
   pilot.js, cohort.js    nhật ký/báo cáo thí điểm, tổng hợp nhóm và độ khớp máy–người nghe
   zip.js                 ghi/đọc ZIP (store + CRC32) cho bài đọc thí điểm
   levels.js              bậc thạo, thử thách lên bậc, độ khó thích ứng trong màn
+  path.js                🧗 Đường chinh phục: thứ tự chương, câu của từng level, sao, rương, nhảy cóc
   session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO, luyện đúng lỗi của tôi
   report.js              báo cáo tuần (📈 Tuần này)
   ics.js                 tạo tệp lịch nhắc luyện (.ics lặp hằng ngày)
@@ -271,6 +286,7 @@ src/ui/                  giao diện: màn hình, trình chơi, âm thanh, clien
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
                          share.js (thẻ chia sẻ), onboarding.js, install.js (cài app, bản mới), pilot-ui.js
+src/ui/path.js           thẻ Đường chinh phục, màn đường đi, chơi level, màn kết quả
 src/ui/local-model.js    tải/lưu mô hình, chạy onnxruntime-web, ghi âm → chấm trên máy
 vendor/ort/              onnxruntime-web 1.22.0 (MIT)
 src/pilot/app.js         bảng tổng hợp thí điểm (pilot.html)

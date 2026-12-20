@@ -81,7 +81,7 @@ test("chuỗi ngày: lỡ 1 ngày dùng đóng băng; mỗi 7 ngày được th�
 });
 test("mọi mẫu nhiệm vụ đều có cách hoàn thành từ một sự kiện", async () => {
   const { metricsOf } = await import("../../src/engine/quests.js");
-  const events = [["answer", { score: 90, cat: "th", type: "sent" }], ["review"], ["speed", { score: 20 }], ["survival", { streak: 9 }], ["record"], ["stage", { stars: 1 }]];
+  const events = [["answer", { score: 90, cat: "th", type: "sent" }], ["review"], ["speed", { score: 20 }], ["survival", { streak: 9 }], ["record"], ["stage", { stars: 1 }], ["level", { stars: 1 }]];
   const produced = new Set(events.flatMap(([t, d]) => Object.keys(metricsOf(t, d)).map((k) => k.split(":")[0])));
   for (const t of TEMPLATES) assert.ok(produced.has(t.metric), t.id);
 });
