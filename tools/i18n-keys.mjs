@@ -18,7 +18,7 @@ export async function collectKeys(lang = "en") {
   for (const l1 of ["vi", "intl"]) {
     i18n.setLang(lang, l1);
     const q = `?l1=${l1}&lang=${lang}`;
-    for (const m of ["src/data/worlds.js", "src/data/profiles.js", "src/data/humor.js", "src/engine/game.js", "src/engine/modes.js", "src/engine/achievements.js",
+    for (const m of ["src/data/worlds.js", "src/data/profiles.js", "src/data/humor.js", "src/engine/game.js", "src/engine/modes.js", "src/engine/achievements.js", "src/engine/shop.js",
       "src/engine/analyze.js", "src/engine/azure-interpret.js", "src/engine/voices.js", "src/ui/onboarding.js", "src/ui/mouth.js"]) {
       try { await import(pathToFileURL(join(ROOT, m)) + q); } catch (e) { if (!/document|window|navigator|localStorage/.test(e.message)) throw e; }
     }

@@ -5,7 +5,8 @@ import { SPEED_SECS, comboMult, speedPool, SURVIVAL_LIVES, survivalTier, surviva
   BOSSES, BOSS_HP, BOSS_SHIELDS, SHIELD_BREAK, bossHit, bossSentences, bossTurn, bossLine } from "../engine/modes.js";
 import { persist } from "../engine/storage.js";
 import { speakVaried, synth } from "./audio.js";
-import { $, app, nav, focusCard } from "./dom.js";
+import { $, app, nav, focusCard, toast } from "./dom.js";
+import { useShield } from "../engine/shop.js";
 import { RENDER, recordAnswer, setMode } from "./play.js";
 import { track, streak } from "./rewards.js";
 import { feedback, sfx, buzz, celebrate } from "./fx.js";
@@ -118,7 +119,11 @@ export function bossBattle(w, onExit, opts = {}) {
   setMode("boss");
   const B = BOSSES[w.cat];
   const list = bossSentences(w);
-  let k = 0, state = { hp: BOSS_HP, shields: BOSS_SHIELDS }, shownAt = 0, lastHit = null;
+  // 🛡️ Khiên Boss mua ở cửa hàng: tự dùng 1 cái khi vào trận
+  const extra = useShield(store.save);
+  if (extra) { persist(store.save); toast(t("🛡️ Dùng 1 khiên Boss: trận này có thêm 1 khiên")); }
+  const maxSh = BOSS_SHIELDS + extra;
+  let k = 0, state = { hp: BOSS_HP, shields: maxSh }, shownAt = 0, lastHit = null;
   const show = () => {
     const item = list[k++ % list.length];
     const pct = (state.hp / BOSS_HP) * 100;
@@ -128,7 +133,7 @@ export function bossBattle(w, onExit, opts = {}) {
         <div class="hp"><i style="width:${pct}%"></i></div>
         <div class="bossay" aria-live="polite">💬 “${esc(bossLine(w.cat, { hp: state.hp }))}”</div>
         <div class="srow"><small class="sub">${lastHit != null ? `💥 ${t("Gây {n} sát thương!", { n: lastHit })}` : t("Đọc câu để tấn công!")}</small>
-          <span class="shields" title="${t("Khiên")}">${"🛡️".repeat(state.shields)}${"▫️".repeat(BOSS_SHIELDS - state.shields)}</span></div></div>
+          <span class="shields" title="${t("Khiên")}">${"🛡️".repeat(state.shields)}${"▫️".repeat(Math.max(0, maxSh - state.shields))}</span></div></div>
       <p class="sub" style="text-align:center">${t("Đọc câu thật chuẩn để tấn công! Dưới {n} điểm sẽ mất 1 khiên.", { n: SHIELD_BREAK })}</p>
       <div class="card" id="card"></div>`;
     $("#bk").onclick = onExit;

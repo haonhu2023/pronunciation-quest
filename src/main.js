@@ -1,12 +1,15 @@
 // Điểm khởi động: nạp tiến độ, nối điều hướng, đăng ký service worker (PWA).
 import { store } from "./engine/game.js";
-import { loadSave, flush } from "./engine/storage.js";
+import { loadSave, flush, persist } from "./engine/storage.js";
+import { welcome } from "./engine/shop.js";
 import { analyze } from "./engine/analyze.js";
 import { scoreSentence } from "./engine/scoring.js";
 import { azure } from "./ui/azure-client.js";
 import { local } from "./ui/local-model.js";
 import { synth } from "./ui/audio.js";
-import { $, toast, applyLook, installKeys, header } from "./ui/dom.js";
+import { $, toast, applyLook, installKeys, header, onCoinsClick } from "./ui/dom.js";
+import { shopScreen, setShopBack } from "./ui/shop.js";
+import { announce } from "./ui/rewards.js";
 import { home, startDiag, profile, research, settings } from "./ui/screens.js";
 import { setupInstall, setupUpdates } from "./ui/install.js";
 import { t, LANG } from "./i18n/index.js";
@@ -24,6 +27,10 @@ applyLook(store.save.settings);
 installKeys();
 header();
 
+// 🪙 Quà chào mừng của cửa hàng (một lần; người chơi cũ được thêm theo số sao đã có)
+const gift = welcome(store.save);
+if (gift) { persist(store.save); header(); }
+onCoinsClick(() => { setShopBack(home); shopScreen(); });
 const routes = { home, diag: startDiag, prof: () => profile(), res: research, set: () => settings() };
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => routes[b.dataset.go]()));
 $("#logo").onclick = home;
@@ -33,6 +40,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 if (synth) synth.getVoices();
 home();
+if (gift && !document.querySelector(".onboard")) announce(t("🪙 Cửa hàng mới mở! Mo tặng bạn {n} xu", { n: gift }), "gold");
 azure.autodetect().then((ok) => { if (ok) { toast(t("Đã bật chấm từng âm bằng Azure")); if (document.querySelector(".world")) home(); } });
 // Mô hình chấm trên máy đã tải từ trước? (đọc bộ nhớ đệm, không tải gì)
 local.refresh().then((ok) => { if (ok && local.cfg.on && document.querySelector(".world")) home(); });

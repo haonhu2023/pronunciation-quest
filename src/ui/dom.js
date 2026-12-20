@@ -1,5 +1,7 @@
 // Tiện ích DOM dùng chung.
 import { store, rankOf } from "../engine/game.js";
+import { coinsOf } from "../engine/shop.js";
+import { t } from "../i18n/index.js";
 
 export const $ = (s) => document.querySelector(s);
 export const app = () => $("#app");
@@ -12,7 +14,18 @@ export function header() {
   $("#st-streak").textContent = s.streak;
   $("#st-xp").textContent = s.xp;
   $("#st-rank").textContent = rankOf(s.xp);
+  // 🪙 Số xu: nút mở cửa hàng (tạo lần đầu)
+  let c = $("#st-coins");
+  if (!c && $(".stats")) {
+    c = document.createElement("button");
+    c.id = "st-coins"; c.className = "coinchip"; c.type = "button";
+    c.onclick = () => coinHandler();
+    $(".stats").insertBefore(c, $("#st-rank"));
+  }
+  if (c) { c.innerHTML = `🪙 <b>${coinsOf(s)}</b>`; c.title = t("{n} xu · mở cửa hàng", { n: coinsOf(s) }); c.setAttribute("aria-label", c.title); }
 }
+let coinHandler = () => {};
+export const onCoinsClick = (fn) => (coinHandler = fn);
 export function nav(active) {
   header();
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === active));

@@ -5,6 +5,7 @@ import { REAL, need } from "./game.js";
 import { ensureQuests, progressQuests, QUEST_XP, ALL_BONUS_XP } from "./quests.js";
 import { checkBadges, BADGE_XP } from "./achievements.js";
 import { logDay } from "./pilot.js";
+import { earn, COINS } from "./shop.js";
 
 export const DEFAULT_SETTINGS = { goal: 5, sfx: true, vib: true, azLimit: 40, mo: "khia", remind: "20:00" };
 export const setting = (save, k) => (save.settings && save.settings[k] != null ? save.settings[k] : DEFAULT_SETTINGS[k]);
@@ -21,7 +22,7 @@ export function dayProgress(save, now = Date.now()) {
 //       record | boss {w, won} | time {secs} | levelup {cat, tier}
 //       level {n, stars, first} (🧗 Đường chinh phục)
 export function emit(save, type, data = {}, now = Date.now()) {
-  const d = dayStr(now), out = { xp: 0, quests: [], bonus: false, badges: [], goal: false };
+  const d = dayStr(now), out = { xp: 0, coins: 0, quests: [], bonus: false, badges: [], goal: false };
   logDay(save, type, data, now);
   const inc = (k, n = 1) => (save.stats[k] = (save.stats[k] || 0) + n);
   const best = (k, v) => { if (v > (save.best[k] || 0)) save.best[k] = v; };
@@ -48,14 +49,16 @@ export function emit(save, type, data = {}, now = Date.now()) {
   if (type === "time") {
     if (!save.day || save.day.d !== d) save.day = { d, secs: 0, goalHit: false };
     save.day.secs += Math.max(0, Math.min(120, data.secs || 0)); // một câu tính tối đa 2 phút
-    if (!save.day.goalHit && dayProgress(save, now).hit) { save.day.goalHit = true; out.goal = true; out.xp += 25; }
+    if (!save.day.goalHit && dayProgress(save, now).hit) { save.day.goalHit = true; out.goal = true; out.xp += 25; out.coins += COINS.goal; }
   }
   // Nhiệm vụ
   const q = ensureQuests(save, d, weakest());
   const r = progressQuests(q, type, data);
   out.quests = r.done; out.xp += r.done.length * QUEST_XP;
-  if (r.bonus) { out.bonus = true; out.xp += ALL_BONUS_XP; inc("questDays"); }
+  out.coins += r.done.length * COINS.quest;
+  if (r.bonus) { out.bonus = true; out.xp += ALL_BONUS_XP; out.coins += COINS.allQuests; inc("questDays"); }
   save.xp += out.xp;
+  earn(save, out.coins);
   // Huy hiệu (sau khi đã cộng XP và thống kê)
   out.badges = checkBadges(save, d);
   if (out.badges.length) { const x = out.badges.length * BADGE_XP; save.xp += x; out.xp += x; }

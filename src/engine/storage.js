@@ -24,6 +24,7 @@ export function defaultSave() {
     daylog: [],     // nhật ký theo ngày cho thí điểm
     accidents: {},  // Sổ tai nạn: {id: ngày gặp lần đầu}
     twist: {},      // thử thách líu lưỡi: {week, best}
+    shop: { coins: 0, earned: 0, owned: {}, equip: {}, shield: 0 }, // 🪙 xu, đồ đã mua {id: ngày}, đang đeo {outfit, theme}, khiên Boss, init (ngày nhận quà chào mừng)
     path: { stars: {}, chests: {}, skip: {} } // 🧗 Đường chinh phục: {order: [worldId], stars: {level: 1..3}, chests: {level: ngày}, skip: {worldId: ngày}}
   };
 }
@@ -72,6 +73,13 @@ export function normalize(raw) {
     stars: isObj(P.stars) ? pickVals(P.stars, (v) => Number.isInteger(v) && v >= 1 && v <= 3) : {},
     chests: isObj(P.chests) ? pickVals(P.chests, (v) => typeof v === "string") : {},
     skip: isObj(P.skip) ? pickVals(P.skip, (v) => typeof v === "string") : {}
+  };
+  const S0 = s.shop, cnt = (v) => (Number.isInteger(v) && v >= 0 ? v : 0);
+  s.shop = {
+    coins: cnt(S0.coins), earned: cnt(S0.earned), shield: Math.min(3, cnt(S0.shield)),
+    owned: isObj(S0.owned) ? pickVals(S0.owned, (v) => typeof v === "string") : {},
+    equip: isObj(S0.equip) ? pickVals(S0.equip, (v) => typeof v === "string") : {},
+    ...(isDay(S0.init) ? { init: S0.init } : {})
   };
   s.lvl = Object.fromEntries(Object.entries(s.lvl).filter(([, v]) => Number.isInteger(v) && v >= 0));
   return s;

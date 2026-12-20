@@ -264,3 +264,25 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .bigstars span.on{color:var(--gold);display:inline-block;animation:starpop .45s ease-out both;animation-delay:calc(var(--d) * .25s)}
 @keyframes starpop{0%{transform:scale(0) rotate(-30deg);opacity:0}70%{transform:scale(1.3)}100%{transform:scale(1);opacity:1}}
 @media (max-width:380px){.prow{transform:translateX(calc(var(--off) * 24px))}}
+/* 🪙 Xu và cửa hàng */
+.coinchip{background:none;border:1px solid var(--line);color:var(--text);padding:2px 10px;border-radius:999px;font:inherit;cursor:pointer;min-height:0}
+.coinchip b{color:var(--gold-ink,var(--gold))}
+.shopcard{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coinbal .big-coins{font-size:28px;margin-bottom:6px}
+.sitem{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--card2)}
+.sitem .sico{font-size:30px;width:40px;text-align:center}
+.sitem .sname{flex:1;min-width:0}
+.sitem .sact{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.sitem .need{color:var(--bad)}
+.moface{position:relative}
+.moface .outfit{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-size:18px;line-height:1}
+/* Giao diện Đường chinh phục mua ở cửa hàng */
+.pwrap[data-pt="forest"] .pchap{background:linear-gradient(180deg,#14532d22,transparent 60%),var(--card)}
+.pwrap[data-pt="forest"] .pnode.done{background:#15803d;border-color:#166534;color:#fff}
+.pwrap[data-pt="forest"] .pnode.cur{background:#a16207;color:#fff}
+.pwrap[data-pt="sea"] .pchap{background:linear-gradient(180deg,#0e749022,transparent 60%),var(--card)}
+.pwrap[data-pt="sea"] .pnode.done{background:#0e7490;border-color:#155e75;color:#fff}
+.pwrap[data-pt="sea"] .pnode.cur{background:#1d4ed8;color:#fff}
+.pwrap[data-pt="space"] .pchap{background:linear-gradient(180deg,#4c1d9533,transparent 60%),var(--card)}
+.pwrap[data-pt="space"] .pnode.done{background:#6d28d9;border-color:#4c1d95;color:#fff}
+.pwrap[data-pt="space"] .pnode.cur{background:#be185d;color:#fff}

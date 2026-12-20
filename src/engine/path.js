@@ -4,6 +4,7 @@ import { REAL, WORLDS, PRIORITY, firstKind, tierOf } from "./game.js";
 import { dueItems, itemKey } from "./srs.js";
 import { errDrill } from "./session.js";
 import { shuffle, dayStr } from "./util.js";
+import { earn, levelCoins } from "./shop.js";
 
 export const CH_LEN = 10, LEVEL_SIZE = 5, CHEST_EVERY = 5;
 export const SKIP_SKILL = 80, SKIP_PASS = 80;        // nhảy cóc: kỹ năng nhóm ≥ 80 mới được thử, trung bình ≥ 80 mới qua
@@ -97,7 +98,7 @@ export function finishSkip(save, ch, avg, now = Date.now()) {
   return { passed, xp: passed ? 60 : 10 };
 }
 
-// Ghi kết quả level n. Trả về {stars, prev, first (lần đầu qua), xp, chest: {xp, freeze} | null}
+// Ghi kết quả level n. Trả về {stars, prev, first (lần đầu qua), xp, coins, chest: {xp, freeze} | null}
 export function finishLevel(save, n, { avg = 0, won, shields } = {}, now = Date.now()) {
   const p = ensurePath(save), info = levelInfo(save, n);
   const st = info.boss ? bossStars(won, shields) : levelStars(avg), prev = p.stars[n] || 0;
@@ -113,5 +114,6 @@ export function finishLevel(save, n, { avg = 0, won, shields } = {}, now = Date.
     xp += chest.xp;
   }
   save.xp = (save.xp || 0) + xp;
-  return { stars: st, prev, first, xp, chest };
+  const coins = earn(save, levelCoins({ first, stars: st, prev, chest: !!chest, boss: info.boss }));
+  return { stars: st, prev, first, xp, coins, chest };
 }

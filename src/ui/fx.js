@@ -1,5 +1,6 @@
 // Phản hồi cảm giác: âm thanh (tổng hợp bằng WebAudio, không cần file → chạy offline), rung, và Vẹt Mo.
 import { store, errCountToday } from "../engine/game.js";
+import { outfitIcon } from "../engine/shop.js";
 import { setting } from "../engine/events.js";
 import { onReward } from "./rewards.js";
 import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, DRILL_LINES, GREETINGS, FREEZE_LINES, familyOf, greetStreak } from "../data/humor.js";
@@ -72,7 +73,8 @@ export function moLine(score, { errKey, word, mode } = {}) {
   return pickLine(score >= 90 ? L.great : score >= 75 ? L.good : score >= 55 ? L.mid : L.low);
 }
 export function moHTML(text, mood = "") {
-  return `<div class="mo ${mood}"><span class="moface" aria-hidden="true">🦜</span><span class="bubble">${text}</span></div>`;
+  const o = store.save ? outfitIcon(store.save) : "";
+  return `<div class="mo ${mood}"><span class="moface" aria-hidden="true">🦜${o ? `<span class="outfit">${o}</span>` : ""}</span><span class="bubble">${text}</span></div>`;
 }
 // Lời chào trên bản đồ theo giờ và chuỗi ngày
 export function moGreeting(now = new Date()) {

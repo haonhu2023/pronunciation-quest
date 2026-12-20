@@ -13,6 +13,8 @@ import { BOSSES } from "../engine/modes.js";
 import { track, streak, announce } from "./rewards.js";
 import { celebrate, moHTML, moLine } from "./fx.js";
 import { t } from "../i18n/index.js";
+import { pathTheme } from "../engine/shop.js";
+import { shopScreen, setShopBack } from "./shop.js";
 
 let goHome = () => {};
 export const setPathHome = (fn) => (goHome = fn);
@@ -50,7 +52,8 @@ export function pathScreen() {
   nav("home");
   const s = store.save, cur = currentLevel(s), N = totalLevels(s), order = chapterOrder(s), curCh = Math.floor((Math.min(cur, N) - 1) / CH_LEN);
   let html = `<button class="back" id="bk">← ${t("Bản đồ")}</button><h2>🧗 ${t("Đường chinh phục")}</h2>
-    <p class="sub">${t("{a}/{n} level · {s}★ · 12 chương, mỗi chương 10 level, level 10 là Boss. Thứ tự chương theo điểm yếu của bạn.", { a: clearedCount(s), n: N, s: totalStars(s) })}</p>`;
+    <p class="sub">${t("{a}/{n} level · {s}★ · 12 chương, mỗi chương 10 level, level 10 là Boss. Thứ tự chương theo điểm yếu của bạn.", { a: clearedCount(s), n: N, s: totalStars(s) })}
+    <button class="ghost small" id="p-shop">🪙 ${t("Cửa hàng")}</button></p><div class="pwrap" data-pt="${pathTheme(s)}">`;
   order.forEach((wid, ch) => {
     const info = levelInfo(s, ch * CH_LEN + 1), w = info.w, skipped = !!ensurePath(s).skip[wid];
     if (ch > curCh + 1) return;
@@ -60,8 +63,9 @@ export function pathScreen() {
       <div class="ptrack">${Array.from({ length: CH_LEN }, (_, k) => nodeHTML(s, ch * CH_LEN + k + 1, cur)).join("")}</div></div>`;
   });
   if (curCh + 2 < order.length) html += `<div class="card pchap locked"><b>🔒 ${t("Chương {a}–{b}", { a: curCh + 3, b: order.length })}</b><br><small class="sub">${t("Mở dần khi bạn đi tiếp.")}</small></div>`;
-  app().innerHTML = html;
+  app().innerHTML = html + "</div>";
   $("#bk").onclick = goHome;
+  $("#p-shop").onclick = () => { setShopBack(pathScreen); shopScreen(); };
   app().querySelectorAll(".pnode").forEach((b) => (b.onclick = () => {
     const n = +b.dataset.n;
     playable(s, n) ? startLevel(n) : toast(t("Qua level trước để mở khóa"));
@@ -102,7 +106,7 @@ function levelDone(n, res) {
     <div class="bigstars" aria-label="${t("{n}/3 sao", { n: r.stars })}">${[1, 2, 3].map((k) => `<span class="${k <= r.stars ? "on" : ""}" style="--d:${k}">★</span>`).join("")}</div>
     ${info.boss ? "" : `<div class="score ${r.stars >= 2 ? "good" : r.stars ? "mid" : "low"}">${res.avg}/100</div>`}
     ${moHTML(info.boss ? (r.stars ? moLine(95) : moLine(40)) : moLine(res.avg))}
-    <p class="sub">+${r.xp} XP${r.chest ? ` · 🎁 ${t("rương +{x} XP", { x: r.chest.xp })}` : ""}${r.stars > r.prev && r.prev ? ` · ${t("kỷ lục mới!")}` : ""}</p>
+    <p class="sub">+${r.xp} XP${r.coins ? ` · +${r.coins} 🪙` : ""}${r.chest ? ` · 🎁 ${t("rương +{x} XP", { x: r.chest.xp })}` : ""}${r.stars > r.prev && r.prev ? ` · ${t("kỷ lục mới!")}` : ""}</p>
     ${r.stars ? "" : `<p class="sub">${info.boss ? t("Đọc chậm, rõ từng âm rồi thử lại nhé.") : t("Cần trung bình từ {p} điểm để qua level.", { p: PASS })}</p>`}
     <div class="row">${r.stars && next <= N ? `<button id="pnext">${`Level ${next}`} →</button>` : ""}<button class="ghost" id="pagain">🔁 ${t("Chơi lại")}</button><button class="ghost" id="pmap">🗺️ ${t("Đường đi")}</button></div></div>`;
   if ($("#pnext")) $("#pnext").onclick = () => startLevel(next);

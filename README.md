@@ -35,6 +35,19 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
 - **31 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
 
+**🪙 Xu và cửa hàng (v3.18)**
+- **Kiếm xu bằng luyện tập**:
+  - qua level lần đầu +5, mỗi sao mới +2 (chơi lại chỉ được xu phần sao tăng thêm);
+  - rương +20, rương Boss +40;
+  - mỗi nhiệm vụ ngày +5, xong cả 3 +15, đạt mục tiêu phút +10.
+  Người chơi cũ được quà chào mừng một lần: 50 xu + 2 xu mỗi sao đã có trên Đường chinh phục (tối đa 300).
+- **Cửa hàng** (nút 🪙 trên đầu trang, thẻ trên trang chính, nút trong màn Đường chinh phục):
+  - 6 trang phục cho Vẹt Mo (60–300 xu), hiện trên Mo ở mọi lời thoại;
+  - 3 giao diện Đường chinh phục: Rừng, Biển, Vũ trụ (150–250 xu);
+  - ❄️ vé đóng băng chuỗi (100 xu, giữ tối đa 2 như trước);
+  - 🛡️ khiên Boss (80 xu, giữ tối đa 3): tự dùng 1 cái khi vào trận Boss, trận đó có 4 khiên.
+- Không có tiền thật, không quảng cáo, không hộp ngẫu nhiên, không mua được sao hay level. Xu và đồ đã mua lưu trên máy, có trong bản sao lưu.
+
 **🧗 Đường chinh phục (v3.17)**
 - Một con đường **120 level** (12 chương × 10 level, mỗi chương là một nhóm lỗi), mỗi level 5 câu, khoảng 1 phút. Thẻ lớn
   "▶️ Level N" trên trang chính (sau bài kiểm tra đầu vào); bấm "Xem đường đi" để thấy các nút level xếp zíc-zắc.
@@ -274,6 +287,7 @@ src/engine/              logic thuần (test được bằng Node)
   pilot.js, cohort.js    nhật ký/báo cáo thí điểm, tổng hợp nhóm và độ khớp máy–người nghe
   zip.js                 ghi/đọc ZIP (store + CRC32) cho bài đọc thí điểm
   levels.js              bậc thạo, thử thách lên bậc, độ khó thích ứng trong màn
+  shop.js                🪙 xu, danh mục cửa hàng, mua/đeo, khiên Boss, quà chào mừng
   path.js                🧗 Đường chinh phục: thứ tự chương, câu của từng level, sao, rương, nhảy cóc
   session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO, luyện đúng lỗi của tôi
   report.js              báo cáo tuần (📈 Tuần này)
@@ -286,6 +300,7 @@ src/ui/                  giao diện: màn hình, trình chơi, âm thanh, clien
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
                          share.js (thẻ chia sẻ), onboarding.js, install.js (cài app, bản mới), pilot-ui.js
+src/ui/shop.js           màn cửa hàng, thẻ cửa hàng trên trang chính
 src/ui/path.js           thẻ Đường chinh phục, màn đường đi, chơi level, màn kết quả
 src/ui/local-model.js    tải/lưu mô hình, chạy onnxruntime-web, ghi âm → chấm trên máy
 vendor/ort/              onnxruntime-web 1.22.0 (MIT)
