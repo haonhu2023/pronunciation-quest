@@ -22,6 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
       - name: Giải khóa ký từ secret
         env:
           PQ_UPLOAD_KEY: ${{ secrets.PQ_UPLOAD_KEY }}
@@ -40,7 +41,8 @@ jobs:
           PQ_VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease assembleRelease
+          # Maven Central đôi khi trả 429 (quá tải): thử lại tối đa 3 lần
+          for i in 1 2 3; do ./gradlew --no-daemon bundleRelease assembleRelease && break; [ $i = 3 ] && exit 1; sleep $((30 * i)); done
           ls -la app/build/outputs/bundle/release app/build/outputs/apk/release
       - name: Vân tay SHA-256 của khóa tải lên (dán vào assetlinks.json)
         if: env.PQ_KEYSTORE_FILE != ''
