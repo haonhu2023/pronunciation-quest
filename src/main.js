@@ -2,6 +2,7 @@
 import { store } from "./engine/game.js";
 import { loadSave, flush, persist } from "./engine/storage.js";
 import { welcome } from "./engine/shop.js";
+import { rollover } from "./engine/league.js";
 import { analyze } from "./engine/analyze.js";
 import { scoreSentence } from "./engine/scoring.js";
 import { azure } from "./ui/azure-client.js";
@@ -30,6 +31,8 @@ header();
 // 🪙 Quà chào mừng của cửa hàng (một lần; người chơi cũ được thêm theo số sao đã có)
 const gift = welcome(store.save);
 if (gift) { persist(store.save); header(); }
+// 🏆 Giải đấu tuần: sang tuần mới thì tổng kết tuần cũ (thẻ kết quả hiện ở màn chính tới khi bấm "Đã xem")
+if (rollover(store.save)) { persist(store.save); header(); }
 onCoinsClick(() => { setShopBack(home); shopScreen(); });
 const routes = { home, diag: startDiag, prof: () => profile(), res: research, set: () => settings() };
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => routes[b.dataset.go]()));

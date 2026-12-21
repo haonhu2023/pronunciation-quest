@@ -25,6 +25,7 @@ export function defaultSave() {
     accidents: {},  // Sổ tai nạn: {id: ngày gặp lần đầu}
     twist: {},      // thử thách líu lưỡi: {week, best}
     shop: { coins: 0, earned: 0, owned: {}, equip: {}, shield: 0 }, // 🪙 xu, đồ đã mua {id: ngày}, đang đeo {outfit, theme}, khiên Boss, init (ngày nhận quà chào mừng)
+    league: {},     // 🏆 Giải đấu tuần: {week, tier 0..4, base (XP đầu tuần), seed, best, wins, last: kết quả tuần trước}
     path: { stars: {}, chests: {}, skip: {} } // 🧗 Đường chinh phục: {order: [worldId], stars: {level: 1..3}, chests: {level: ngày}, skip: {worldId: ngày}}
   };
 }
@@ -80,6 +81,16 @@ export function normalize(raw) {
     owned: isObj(S0.owned) ? pickVals(S0.owned, (v) => typeof v === "string") : {},
     equip: isObj(S0.equip) ? pickVals(S0.equip, (v) => typeof v === "string") : {},
     ...(isDay(S0.init) ? { init: S0.init } : {})
+  };
+  const L0 = s.league, int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const La = L0.last;
+  s.league = {
+    ...(typeof L0.week === "string" ? { week: L0.week } : {}),
+    ...(int(L0.tier, 0, 4) ? { tier: L0.tier } : {}), ...(int(L0.best, 0, 4) ? { best: L0.best } : {}),
+    ...(Number.isFinite(L0.base) && L0.base >= 0 ? { base: L0.base } : {}), ...(Number.isInteger(L0.seed) ? { seed: L0.seed } : {}),
+    ...(int(L0.wins, 0, 1e6) ? { wins: L0.wins } : {}),
+    ...(isObj(La) && typeof La.week === "string" && int(La.rank, 1, 20) && int(La.from, 0, 4) && int(La.to, 0, 4)
+      ? { last: { week: La.week, rank: La.rank, xp: cnt(La.xp), from: La.from, to: La.to, coins: cnt(La.coins), seen: La.seen === true } } : {})
   };
   s.lvl = Object.fromEntries(Object.entries(s.lvl).filter(([, v]) => Number.isInteger(v) && v >= 0));
   return s;

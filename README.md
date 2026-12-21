@@ -33,7 +33,16 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - **Chuỗi ngày** có đóng băng: cứ 7 ngày liên tiếp được 1 lượt (giữ tối đa 2), lỡ 1 ngày không mất chuỗi.
 - **⚡ Tốc độ**: 60 giây nghe-chọn, combo nhân điểm tới ×4. **❤️ Sinh tồn**: 3 mạng, khó dần mỗi 5 câu.
 - **⚔️ Boss** riêng cho mỗi thế giới (Quái Nuốt Âm, Rắn Mất Đuôi…): đọc câu để gây sát thương, mở khi qua cả 3 màn.
-- **31 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+- **34 huy hiệu**, **Vẹt Mo** đồng hành, âm thanh và rung (tắt được trong Cài đặt), **thẻ chia sẻ thành tích** (ảnh PNG).
+
+**🏆 Giải đấu tuần (v3.19)**
+- Mỗi tuần (thứ Hai → hết Chủ nhật, giờ máy) thi **XP kiếm được trong tuần** với 19 đối thủ trong bảng 20 người.
+- 5 giải: 🥉 Đồng → 🥈 Bạc → 🥇 Vàng → 💠 Bạch kim → 💎 Kim cương. Hết tuần: top 5 lên giải, 5 người cuối xuống giải.
+- Thưởng xu: hạng 1 +50, hạng 2–3 +30, hạng 4–10 +10 (chỉ khi tuần đó có luyện). Lần mở app đầu tuần mới hiện thẻ tổng kết một lần.
+- 3 huy hiệu: lên Giải Vàng, lên Giải Kim cương, vô địch tuần.
+- **Giới hạn nói thật**: app chạy offline, không có máy chủ nên **đối thủ là người chơi ảo 🤖 do máy mô phỏng** (cố định
+  theo tuần, giải và máy; XP tăng dần trong tuần, giải càng cao càng nhiều XP). Không phải người thật, giao diện ghi rõ.
+  Nghỉ nhiều tuần chỉ tổng kết tuần cuối cùng đã chơi.
 
 **🪙 Xu và cửa hàng (v3.18)**
 - **Kiếm xu bằng luyện tập**:
@@ -288,6 +297,7 @@ src/engine/              logic thuần (test được bằng Node)
   zip.js                 ghi/đọc ZIP (store + CRC32) cho bài đọc thí điểm
   levels.js              bậc thạo, thử thách lên bậc, độ khó thích ứng trong màn
   shop.js                🪙 xu, danh mục cửa hàng, mua/đeo, khiên Boss, quà chào mừng
+  league.js              🏆 giải đấu tuần: đối thủ ảo, xếp hạng, lên/xuống giải, thưởng xu
   path.js                🧗 Đường chinh phục: thứ tự chương, câu của từng level, sao, rương, nhảy cóc
   session.js             phiên "Luyện 5 phút", câu chơi thử, líu lưỡi theo tuần ISO, luyện đúng lỗi của tôi
   report.js              báo cáo tuần (📈 Tuần này)
@@ -301,6 +311,7 @@ src/ui/                  giao diện: màn hình, trình chơi, âm thanh, clien
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
                          share.js (thẻ chia sẻ), onboarding.js, install.js (cài app, bản mới), pilot-ui.js
 src/ui/shop.js           màn cửa hàng, thẻ cửa hàng trên trang chính
+src/ui/league.js         thẻ giải đấu, bảng xếp hạng tuần, thẻ tổng kết
 src/ui/path.js           thẻ Đường chinh phục, màn đường đi, chơi level, màn kết quả
 src/ui/local-model.js    tải/lưu mô hình, chạy onnxruntime-web, ghi âm → chấm trên máy
 vendor/ort/              onnxruntime-web 1.22.0 (MIT)

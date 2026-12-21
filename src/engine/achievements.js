@@ -37,6 +37,9 @@ export const BADGES = [
   { id: "path50", icon: "⛰️", name: "Nửa chặng đường", desc: "Qua 50 level trên Đường chinh phục", test: (s) => clearedCount(s) >= 50 },
   { id: "path_all", icon: "🏔️", name: "Chinh phục đỉnh", desc: "Qua mọi level trên Đường chinh phục", test: (s) => clearedCount(s) >= totalLevels(s) },
   { id: "path3x30", icon: "🌟", name: "Sao sáng", desc: "Đạt 3 sao ở 30 level", test: (s) => threeStarCount(s) >= 30 },
+  { id: "league_gold", icon: "🥇", name: "Giải Vàng", desc: "Lên Giải Vàng trong giải đấu tuần", test: (s) => (s.league?.best || 0) >= 2 },
+  { id: "league_diamond", icon: "💎", name: "Kim cương", desc: "Lên Giải Kim cương trong giải đấu tuần", test: (s) => (s.league?.best || 0) >= 4 },
+  { id: "league_win", icon: "🏆", name: "Vô địch tuần", desc: "Đứng hạng 1 khi giải đấu tuần kết thúc", test: (s) => (s.league?.wins || 0) >= 1 },
   { id: "mastery3", icon: "🏆", name: "Cao thủ", desc: "Thạo cả 3 bậc của một nhóm âm", test: (s) => Object.values(s.mastery || {}).some((m) => m >= 3) }
 ];
 for (const b of BADGES) { b.name = t(b.name); b.desc = t(b.desc); }

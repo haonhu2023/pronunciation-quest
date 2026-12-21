@@ -238,7 +238,7 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .wtap.ok{border-color:var(--ok)}.wtap.bad{border-color:var(--bad);color:var(--bad)}.wtap.miss{border:2px dashed var(--bad)}
 /* 🧗 Đường chinh phục */
 .pathcard{border:2px solid var(--gold)}
-.pathcard .pc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pathcard .pc-top,.lgcard .pc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pathcard .big{display:block;width:100%;font-size:20px;padding:16px;border-radius:14px}
 .pbar{height:8px;border-radius:6px;background:var(--track);margin-top:10px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--gold)}
@@ -286,3 +286,18 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .pwrap[data-pt="space"] .pchap{background:linear-gradient(180deg,#4c1d9533,transparent 60%),var(--card)}
 .pwrap[data-pt="space"] .pnode.done{background:#6d28d9;border-color:#4c1d95;color:#fff}
 .pwrap[data-pt="space"] .pnode.cur{background:#be185d;color:#fff}
+/* 🏆 Giải đấu tuần */
+.lgz{font-size:.8em;margin-left:6px;padding:1px 6px;border-radius:8px;white-space:nowrap}
+.lgz.up{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.lgz.down{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+.lglast{margin:8px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--pri) 12%,transparent)}
+.lglast.up{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.lglast.down{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.lgtable{list-style:none;margin:10px 0;padding:0}
+.lgrow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;margin:3px 0;border-left:4px solid transparent}
+.lgrow.up{border-left-color:var(--ok)}
+.lgrow.down{border-left-color:var(--bad)}
+.lgrow.you{background:color-mix(in srgb,var(--pri) 18%,transparent);font-weight:600}
+.lgr{width:2em;text-align:right;font-variant-numeric:tabular-nums;opacity:.8}
+.lgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgx{font-variant-numeric:tabular-nums;white-space:nowrap}
