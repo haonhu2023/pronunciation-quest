@@ -1,0 +1,42 @@
+{
+  "packageId": "io.github.haonhu2023.pronunciationquest",
+  "host": "haonhu2023.github.io",
+  "name": "Pronunciation Quest – Luyện phát âm tiếng Anh",
+  "launcherName": "PronQuest",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#1E293B",
+  "themeColorDark": "#0F172A",
+  "navigationColor": "#0F172A",
+  "navigationColorDark": "#0F172A",
+  "navigationDividerColor": "#0F172A",
+  "navigationDividerColorDark": "#0F172A",
+  "backgroundColor": "#0F172A",
+  "enableNotifications": false,
+  "startUrl": "/pronunciation-quest/",
+  "iconUrl": "https://haonhu2023.github.io/pronunciation-quest/icons/icon-512.png",
+  "maskableIconUrl": "https://haonhu2023.github.io/pronunciation-quest/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./upload.keystore",
+    "alias": "upload"
+  },
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://haonhu2023.github.io/pronunciation-quest/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://haonhu2023.github.io/pronunciation-quest/",
+  "minSdkVersion": 21,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "3.19.0"
+}

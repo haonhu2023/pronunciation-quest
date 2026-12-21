@@ -1,0 +1,11 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.haonhu2023.pronunciationquest",
+    "sha256_cert_fingerprints": [
+      "0E:8D:2E:02:D1:75:02:DD:19:33:69:E2:4B:77:33:50:51:28:4A:60:30:6E:74:FB:90:9C:F7:00:6C:83:1C:8A",
+      "THAY_BANG_VAN_TAY_KHOA_KY_CUA_GOOGLE_PLAY"
+    ]
+  }
+}]

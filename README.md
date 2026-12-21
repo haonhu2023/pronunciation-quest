@@ -344,3 +344,7 @@ GitHub Actions chạy cả hai mỗi lần push (`.github/workflows/ci.yml`).
   - (tùy chọn) `TOKEN_DAILY_LIMIT=100`
 
   Trong game, vào ⚙️ Cài đặt và đặt URL token server thành `https://<server-của-bạn>/api/speech-token`.
+- **Google Play (Android)**: `android/` là vỏ Trusted Web Activity (Bubblewrap) mở trang GitHub Pages; workflow
+  `.github/workflows/android.yml` build `app-release.aab` đã ký (secret `PQ_UPLOAD_KEY`). Sửa game web thì app tự
+  cập nhật, không phải nộp lại. Ảnh và chữ cho trang Play: `store/`. Chính sách quyền riêng tư: `privacy.html`.
+  Các bước đầy đủ: `docs/play-store.md`. Chưa chạy thử trên điện thoại thật.

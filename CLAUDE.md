@@ -18,6 +18,8 @@ offline nhờ service worker. Chấm điểm: nhận dạng của trình duyệt
 - `tools/` soạn nội dung (`lists.mjs`, `meta.json`) và script sinh dữ liệu/kiểm i18n.
 - `tests/unit/*.test.js`, `tests/e2e/*.spec.js` (micro/Azure giả lập trong `tests/e2e/mocks.js`).
 - `vendor/ort/` onnxruntime-web 1.22.0 vendored (MIT). `sw.js` service worker.
+- `android/` vỏ Android (Trusted Web Activity, Bubblewrap 1.28.1) cho Google Play; build bằng `.github/workflows/android.yml`.
+  `store/` ảnh/chữ cho trang Play; `privacy.html` chính sách quyền riêng tư. Hướng dẫn: `docs/play-store.md`.
 - Sơ đồ module đầy đủ: README.md mục "Cấu trúc" (đọc khi cần tìm file theo chức năng).
 
 ## Lệnh
@@ -52,6 +54,8 @@ Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`
 - Hiệu ứng lặp trên nút (phóng to/thu nhỏ) làm Playwright không bấm được; dùng hiệu ứng không đổi kích thước (box-shadow).
 - Test e2e cần chờ `window.__pq` sẵn sàng trước khi `page.evaluate` vào nó.
 - Trang dùng COOP/COEP (do `sw.js`/`server.js` thêm) để chạy nhiều luồng; tài nguyên worker cũng phải có COEP.
+- Không bao giờ commit khóa ký Android (`*.keystore`, `PQ_UPLOAD_KEY*`); khóa chỉ nằm trong secret `PQ_UPLOAD_KEY`.
+- Sinh lại `android/` bằng Bubblewrap sẽ ghi đè `app/build.gradle`: phải áp lại `signingConfigs` và `versionCode`.
 - Azure có thể tốn tiền: không bật/gọi thật khi chưa được đồng ý; test dùng bản giả lập.
 - Chi tiết và lỗi đã gặp (deploy Pages chập chờn, bộ chấm trên máy, cache): `docs/gotchas.md` — đọc khi sửa
   `sw.js`, `src/ui/local-model.js`, `src/engine/phone-score.js`, workflow, hoặc khi deploy lỗi.
