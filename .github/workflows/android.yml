@@ -45,6 +45,15 @@ jobs:
       - name: Vân tay SHA-256 của khóa tải lên (dán vào assetlinks.json)
         if: env.PQ_KEYSTORE_FILE != ''
         run: keytool -list -v -keystore "$PQ_KEYSTORE_FILE" -storepass "$PQ_KEYSTORE_PASSWORD" | grep "SHA256:"
+      - name: Kiểm file xác minh tên miền (assetlinks.json)
+        run: |
+          URL=https://haonhu2023.github.io/.well-known/assetlinks.json
+          if curl -fsSL "$URL" -o "$RUNNER_TEMP/al.json" && grep -q "io.github.haonhu2023.pronunciationquest" "$RUNNER_TEMP/al.json"; then
+            echo "assetlinks.json OK"; cat "$RUNNER_TEMP/al.json"
+            grep -q "THAY_BANG" "$RUNNER_TEMP/al.json" && echo "::warning title=Thiếu vân tay Google Play::Thay dòng THAY_BANG_VAN_TAY_KHOA_KY_CUA_GOOGLE_PLAY bằng vân tay khóa ký ứng dụng trong Play Console." || true
+          else
+            echo "::warning title=Chưa xác minh tên miền::Không đọc được $URL. Repo haonhu2023.github.io phải Public và bật Pages (xem docs/play-store.md). App vẫn chạy nhưng hiện thanh địa chỉ."
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: android-release
