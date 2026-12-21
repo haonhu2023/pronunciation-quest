@@ -151,7 +151,8 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 - Bài kiểm tra đầu vào giờ có 18 câu (2 câu × 9 nhóm), khoảng 5 phút. Bài đọc thí điểm vẫn giữ 10 câu cũ để so sánh trước/sau được.
 
 **🌐 Đa ngôn ngữ, cho mọi quốc gia (v3.6)**
-- **Giao diện Tiếng Việt / English.** App tự chọn theo ngôn ngữ của máy, đổi được ở Cài đặt hoặc ngay bước 1 của hướng dẫn. Có hơn 700 câu đã dịch, kể cả câu đùa của Mo và lời thoại boss (viết lại cho hợp kiểu đùa tiếng Anh, không dịch máy).
+- **Giao diện Tiếng Việt / English / Español / Português / Bahasa Indonesia** (v3.20). App tự chọn theo ngôn ngữ của máy, đổi được ở Cài đặt hoặc ngay bước 1 của hướng dẫn. Có hơn 700 câu đã dịch, kể cả câu đùa của Mo và lời thoại boss (bản tiếng Anh viết lại cho hợp kiểu đùa tiếng Anh).
+- **Giới hạn của bản Tây Ban Nha, Bồ Đào Nha (Brazil) và Indonesia:** đây là **bản dịch máy từ bản tiếng Anh, chưa được người bản ngữ duyệt**; có thể có câu chưa tự nhiên. Nội dung luyện và phần giải thích vẫn chủ yếu nhắm lỗi của người Việt (hồ sơ quốc tế/Tây Ban Nha–Bồ Đào Nha chỉ đổi thứ tự ưu tiên và lời giải thích). Máy dùng `in`/`id` → Indonesia; ngôn ngữ khác ngoài danh sách → English. Chỉ nạp từ điển của ngôn ngữ đang dùng (mỗi file ~140 KB).
 - **Hồ sơ theo tiếng mẹ đẻ**, chọn trong Cài đặt:
   - 🇻🇳 **Người Việt**: thứ tự ưu tiên và bằng chứng từ nghiên cứu về người học Việt Nam (như trước).
   - 🌍 **Người học quốc tế**: xếp theo *Lingua Franca Core* (Jenkins 2000) và tải chức năng (Munro & Derwing 2006). Phụ âm cuối, cụm phụ âm, nguyên âm dài – ngắn, L–R và trọng âm được ưu tiên; TH xuống thấp nhất vì hiếm khi làm người nghe quốc tế hiểu sai. Phần "Vì sao cần luyện" nêu lỗi điển hình của người nói tiếng Trung, Nhật, Hàn, Tây Ban Nha, Ả Rập…
@@ -305,7 +306,7 @@ src/engine/              logic thuần (test được bằng Node)
 src/data/arpa.js         phát âm ARPAbet của mọi từ trong nội dung (SINH TỰ ĐỘNG từ CMUdict)
 src/data/humor.js        câu thoại Vẹt Mo (Hiền / Cà khịa) theo điểm và theo họ lỗi
 src/data/profiles.js     hồ sơ tiếng mẹ đẻ (vi / quốc tế): mức ưu tiên, cấp độ, bằng chứng
-src/i18n/                index.js (t, tx, chọn ngôn ngữ), en.js (từ điển tiếng Anh)
+src/i18n/                index.js (t, tx, chọn ngôn ngữ), en.js (tiếng Anh), es.js / pt.js / id.js (dịch máy)
 src/ui/                  giao diện: màn hình, trình chơi, âm thanh, client Azure,
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),

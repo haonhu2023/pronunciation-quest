@@ -2,8 +2,19 @@
 // Ngôn ngữ được chọn MỘT lần khi tải trang (đổi ngôn ngữ = tải lại trang), nên dịch được cả hằng số cấp module.
 import EN from "./en.js";
 
-export const LANGS = { vi: "Tiếng Việt", en: "English" };
+export const LANGS = { vi: "Tiếng Việt", en: "English", es: "Español", pt: "Português", id: "Bahasa Indonesia" };
+// en nạp sẵn (cũng là bản dự phòng); es/pt/id chỉ nạp file của ngôn ngữ đang dùng (mỗi file ~140 KB)
 const DICTS = { en: EN };
+export async function loadLang(l) {
+  if (l !== "vi" && !DICTS[l] && LANGS[l]) DICTS[l] = (await import(`./${l}.js`)).default;
+}
+// Ngôn ngữ giao diện theo ngôn ngữ của máy
+export function langFromNav(nav = "") {
+  const m = /^([a-z]{2})\b/i.exec(nav);
+  const c = m ? m[1].toLowerCase() : "";
+  if (c === "in") return "id"; // mã cũ của tiếng Indonesia
+  return LANGS[c] ? c : "en";
+}
 // Hồ sơ tiếng mẹ đẻ: vi = người Việt (bộ lỗi riêng), intl = người học quốc tế (Lingua Franca Core)
 export const L1S = ["vi", "intl", "east", "zh", "es"];
 // Hồ sơ gợi ý theo ngôn ngữ của máy: ja/ko → Nhật–Hàn, zh → Trung, es/pt → Tây Ban Nha–Bồ Đào Nha
@@ -23,10 +34,10 @@ export function detectLang() {
   if (typeof document === "undefined") return "vi"; // Node (unit test): tiếng Việt
   const st = readSettings();
   if (LANGS[st.lang]) return st.lang;
-  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
-  return /^vi\b/i.test(nav) ? "vi" : "en";
+  return langFromNav(navLang());
 }
 export let LANG = detectLang();
+await loadLang(LANG);
 // Hồ sơ mặc định theo ngôn ngữ (người dùng đổi được trong Cài đặt)
 export function detectL1() {
   if (typeof document === "undefined") return LANG === "vi" ? "vi" : "intl";
@@ -36,7 +47,7 @@ export function detectL1() {
   return LANG === "vi" ? "vi" : g === "vi" ? "intl" : g;
 }
 export let L1 = detectL1();
-// Chỉ dùng cho kiểm thử
+// Chỉ dùng cho kiểm thử (es/pt/id: gọi await loadLang(l) trước)
 export function setLang(l, l1) { LANG = l; L1 = l1 || (l === "vi" ? "vi" : "intl"); }
 
 export const MISSING = new Set();
@@ -49,9 +60,9 @@ export const hasVi = (s) => VI_RE.test(s) || VI_PLAIN.has(s);
 export function t(s, vars) {
   let r = s;
   if (LANG !== "vi" && hasVi(s)) {
-    const d = DICTS[LANG];
-    if (d && Object.prototype.hasOwnProperty.call(d, s)) r = d[s];
-    else MISSING.add(s);
+    const d = DICTS[LANG], has = (o) => o && Object.prototype.hasOwnProperty.call(o, s);
+    if (has(d)) r = d[s];
+    else { MISSING.add(s); if (has(EN)) r = EN[s]; } // thiếu bản dịch: dùng tiếng Anh thay vì để tiếng Việt
   }
   return fmt(r, vars);
 }

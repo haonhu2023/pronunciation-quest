@@ -9,8 +9,8 @@ const seed = (extra = {}) => {
   localStorage.setItem("pq-save-v3", JSON.stringify({ v: 3, t: Date.now(), xp: 120, streak: 4, diag: "2026-11-20", skill: { final: 60, lrn: 40, th: 30 },
     prog: { final: { listen: 2, words: 1, sent: 1 } }, accidents: { "lrn-rice-lice": "2026-11-21" }, errs: { "Bỏ âm cuối": 3, "TH → T": 2 }, ...extra }));
 };
-// Chữ tiếng Việt còn sót trên màn hình (bỏ qua tên ngôn ngữ "Tiếng Việt" trong ô chọn)
-const leftovers = async (page) => { await page.waitForFunction(() => window.__pq); return page.evaluate((re) => document.body.innerText.split("\n").filter((l) => new RegExp(re, "i").test(l) && !/Tiếng Việt/.test(l)), VI.source); };
+// Chữ tiếng Việt còn sót trên màn hình (bỏ qua tên các ngôn ngữ trong ô chọn)
+const leftovers = async (page) => { await page.waitForFunction(() => window.__pq); return page.evaluate((re) => document.body.innerText.split("\n").filter((l) => new RegExp(re, "i").test(l) && !/Tiếng Việt|Português|Español/.test(l)), VI.source); };
 
 test.describe("máy tiếng Anh", () => {
   test.use({ locale: "en-US" });
@@ -136,7 +136,8 @@ for (const [locale, l1, top, text] of [["ja-JP", "east", "L – R – N", "ㄹ"]
   test.describe(`máy ${locale}`, () => {
     test.use({ locale });
     test(`tự chọn hồ sơ ${l1}: lộ trình ưu tiên #1 và phần Research đúng tiếng mẹ đẻ`, async ({ page }) => {
-      await page.addInitScript(seed, { skill: {} });
+      // Giao diện tiếng Anh (máy tiếng Tây Ban Nha giờ mặc định giao diện tiếng Tây Ban Nha), hồ sơ vẫn tự chọn theo máy
+      await page.addInitScript(seed, { skill: {}, settings: { lang: "en" } });
       await page.goto("/");
       await expect(page.locator(".world", { hasText: "Priority #1" })).toContainText(top);
       await page.locator('nav button[data-go="set"]').click();

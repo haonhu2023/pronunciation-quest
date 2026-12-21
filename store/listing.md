@@ -45,6 +45,59 @@ Pronunciation Quest is an English pronunciation game. Lessons are ordered by the
 
 Note: scoring with Chrome speech recognition needs an internet connection. An optional on-device phoneme scorer (~242 MB download) works offline. Scores are a practice aid, not a replacement for a teacher or an official test.
 
+> Ba bản dưới đây (es, pt-BR, id) là **dịch máy, chưa được người bản ngữ duyệt**. Ảnh chụp màn hình dùng tạm bản English.
+
+## Español (es-419 / es-ES)
+**App name:** Pronunciation Quest
+
+**Short description:** Pronuncia mejor en inglés: 120 niveles, ligas semanales y evaluación de tu voz.
+
+**Full description:**
+Pronunciation Quest es un juego para mejorar tu pronunciación en inglés. Las lecciones se ordenan según los errores más frecuentes y según cuánto afecta cada error a que te entiendan. Se diseñó primero para hablantes de vietnamita y tiene perfiles para hablantes de español/portugués y otros idiomas.
+
+🩺 Una prueba de 5 minutos mide tus errores reales y arma tu camino personal.
+🧗 Camino de conquista con 120 niveles: cerca de 1 minuto cada uno, con estrellas, cofres y un Jefe al final de cada capítulo.
+🎤 Lee en voz alta y recibe una puntuación: consonantes finales, terminaciones -s/-ed, grupos de consonantes, TH, vocales largas/cortas, acento…
+🏆 Ligas semanales de Bronce a Diamante. Los rivales son jugadores simulados generados en tu dispositivo.
+🪙 Gana monedas practicando y gástalas en ropa para Mo el loro, temas y protectores de racha. Sin dinero real.
+🔒 Sin cuenta y sin anuncios. Tu progreso se queda en tu dispositivo y la app funciona sin conexión.
+
+Nota: la interfaz en español es una traducción automática. La evaluación con el reconocimiento de voz de Chrome necesita internet; el evaluador opcional en el dispositivo (~242 MB) funciona sin conexión. Las puntuaciones son una ayuda para practicar, no reemplazan a un profesor ni a un examen oficial.
+
+## Português (pt-BR)
+**App name:** Pronunciation Quest
+
+**Short description:** Pronúncia em inglês: 120 fases, ligas semanais e avaliação da sua fala.
+
+**Full description:**
+Pronunciation Quest é um jogo para melhorar sua pronúncia em inglês. As lições são ordenadas pelos erros mais comuns e por quanto cada erro atrapalha que entendam você. Foi criado primeiro para falantes de vietnamita e tem perfis para falantes de espanhol/português e outras línguas.
+
+🩺 Um teste de 5 minutos mede seus erros reais e monta seu caminho personalizado.
+🧗 Caminho da conquista com 120 fases: cerca de 1 minuto cada, com estrelas, baús e um Chefe no fim de cada capítulo.
+🎤 Leia em voz alta e receba uma nota: consoantes finais, terminações -s/-ed, encontros consonantais, TH, vogais longas/curtas, acento…
+🏆 Ligas semanais do Bronze ao Diamante. Os adversários são jogadores simulados gerados no seu dispositivo.
+🪙 Ganhe moedas praticando e use em roupas para o Mo, o papagaio, temas e congelamentos de sequência. Sem dinheiro real.
+🔒 Sem conta e sem anúncios. Seu progresso fica no seu dispositivo e o app funciona offline.
+
+Observação: a interface em português é uma tradução automática. A avaliação com o reconhecimento de voz do Chrome precisa de internet; o avaliador opcional no dispositivo (~242 MB) funciona offline. As notas são uma ajuda para praticar, não substituem um professor nem uma prova oficial.
+
+## Bahasa Indonesia (id)
+**App name:** Pronunciation Quest
+
+**Short description:** Game pelafalan bahasa Inggris: 120 level, liga mingguan, penilaian ucapanmu.
+
+**Full description:**
+Pronunciation Quest adalah game untuk memperbaiki pelafalan bahasa Inggris. Pelajaran diurutkan menurut kesalahan yang paling sering dan seberapa besar kesalahan itu membuat orang sulit memahamimu. Game ini awalnya dibuat untuk penutur bahasa Vietnam dan juga punya profil internasional.
+
+🩺 Tes 5 menit mengukur kesalahanmu yang sebenarnya dan menyusun jalur pribadimu.
+🧗 Jalur Penaklukan dengan 120 level: sekitar 1 menit per level, dengan bintang, peti, dan Bos di akhir setiap bab.
+🎤 Baca dengan suara keras dan dapatkan nilai: konsonan akhir, akhiran -s/-ed, gugus konsonan, TH, vokal panjang/pendek, tekanan kata…
+🏆 Liga mingguan dari Perunggu sampai Berlian. Lawan adalah pemain simulasi yang dibuat di perangkatmu.
+🪙 Kumpulkan koin dengan berlatih dan belanjakan untuk pakaian Mo si burung beo, tema, dan pembeku rentetan. Tanpa uang sungguhan.
+🔒 Tanpa akun dan tanpa iklan. Kemajuanmu tersimpan di perangkatmu dan aplikasi berjalan offline.
+
+Catatan: antarmuka bahasa Indonesia adalah terjemahan mesin. Penilaian dengan pengenalan suara Chrome butuh internet; penilai opsional di perangkat (~242 MB) bisa dipakai offline. Nilai adalah alat bantu latihan, bukan pengganti guru atau ujian resmi.
+
 ## Thông tin khác cho Play Console
 - **Danh mục:** Giáo dục. **Thẻ:** học ngôn ngữ, phát âm.
 - **Chính sách quyền riêng tư:** https://haonhu2023.github.io/pronunciation-quest/privacy.html

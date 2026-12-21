@@ -14,7 +14,7 @@ offline nhờ service worker. Chấm điểm: nhận dạng của trình duyệt
 - `src/engine/` logic thuần, test được bằng Node (chấm điểm, lộ trình, SRS, lưu trữ, `phone-score.js`, `path.js` Đường chinh phục, `shop.js` xu/cửa hàng, `league.js` giải đấu tuần…).
 - `src/ui/` giao diện DOM (`play.js` màn chơi, `screens.js` các màn khác, `path.js` Đường chinh phục, `shop.js` cửa hàng, `league.js` giải đấu, `local-model.js` bộ chấm trên máy).
 - `src/data/` dữ liệu; `worlds.js` và `arpa.js` là **file sinh**, đừng sửa tay.
-- `src/i18n/en.js` từ điển tiếng Anh (khóa = chuỗi tiếng Việt).
+- `src/i18n/en.js` từ điển tiếng Anh (khóa = chuỗi tiếng Việt); `es.js`, `pt.js`, `id.js` bản dịch máy (chưa người bản ngữ duyệt), nạp động theo ngôn ngữ.
 - `tools/` soạn nội dung (`lists.mjs`, `meta.json`) và script sinh dữ liệu/kiểm i18n.
 - `tests/unit/*.test.js`, `tests/e2e/*.spec.js` (micro/Azure giả lập trong `tests/e2e/mocks.js`).
 - `vendor/ort/` onnxruntime-web 1.22.0 vendored (MIT). `sw.js` service worker.
@@ -30,13 +30,13 @@ npm test                           # unit test (Node)
 npx playwright test --trace off    # e2e (tự chạy server cổng 8130); một file: thêm đường dẫn spec
 npm run test:all                   # cả hai
 npm run build:data                 # sau khi sửa tools/lists.mjs hoặc tools/meta.json
-node tools/i18n-keys.mjs en        # kiểm chuỗi giao diện thiếu bản tiếng Anh (phải "thiếu 0")
+node tools/i18n-keys.mjs en        # kiểm chuỗi thiếu bản dịch (phải "thiếu 0"); lặp lại với es, pt, id
 ```
 Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`.
 
 ## Quy ước
 - Giao diện, chú thích code, commit message, README viết bằng **tiếng Việt**; báo cáo cho người dùng bằng tiếng Việt.
-- Mọi chuỗi hiển thị đi qua `t("…")` (khóa tiếng Việt) và phải có bản dịch trong `src/i18n/en.js`.
+- Mọi chuỗi hiển thị đi qua `t("…")` (khóa tiếng Việt) và phải có bản dịch trong `src/i18n/en.js`, `es.js`, `pt.js`, `id.js` (test bắt thiếu).
 - Logic mới đặt ở `src/engine/` (thuần, có unit test); `src/ui/` chỉ nối DOM.
 - Nội dung sửa ở `tools/`, rồi `npm run build:data`; không sửa `src/data/worlds.js`, `src/data/arpa.js`.
 - Phiên bản: tăng `version` trong `package.json` và `VERSION` trong `sw.js` cùng lúc.
@@ -49,6 +49,7 @@ Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`
 - Thêm thế giới/loại câu hỏi mới phải sửa nhiều bảng chuyển loại và các test đếm cứng (số thế giới, số câu kiểm tra đầu vào).
 - Test e2e chạy locale `vi-VN`; locator theo chữ dễ trùng (Playwright `hasText` không phân biệt hoa thường) → ưu tiên id/`data-*`.
 - Thêm trường mới vào dữ liệu lưu: sửa cả `defaultSave()` và `normalize()` trong `storage.js` (test xuất/nhập so sánh hai bên).
+- á é ó ã ê… có cả trong tiếng Tây Ban Nha/Bồ Đào Nha: kiểm "còn sót tiếng Việt" ở es/pt/id phải dùng bộ chữ riêng của tiếng Việt (ă đ ơ ư ạ ả…), như `tests/e2e/langs.spec.js`.
 - Chữ tiếng Việt không dấu trong `t("…")` (ví dụ "{n}/3 sao") phải thêm vào `VI_PLAIN` (`src/i18n/index.js`), nếu không sẽ không được dịch.
 - Chuỗi dịch lúc nạp module (tên huy hiệu, món trong cửa hàng: `x.name = t(x.name)`) chỉ được `tools/i18n-keys.mjs` thấy khi module đó nằm trong danh sách import của công cụ.
 - Hiệu ứng lặp trên nút (phóng to/thu nhỏ) làm Playwright không bấm được; dùng hiệu ứng không đổi kích thước (box-shadow).
@@ -68,7 +69,7 @@ Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`
 ## Cách làm việc
 - Trả lời ngắn gọn, đi thẳng vào việc.
 - Chỉ đọc file liên quan tới việc đang làm; dùng Grep/Glob (hoặc agent `searcher`) để định vị trước khi mở file.
-- Sửa xong phải chạy test liên quan (`npm test`, spec e2e liên quan, `node tools/i18n-keys.mjs en` nếu đổi chuỗi)
+- Sửa xong phải chạy test liên quan (`npm test`, spec e2e liên quan, `node tools/i18n-keys.mjs en|es|pt|id` nếu đổi chuỗi)
   và báo đúng kết quả, kể cả khi lỗi.
 - Yêu cầu chưa rõ thì hỏi lại trước khi làm.
 - Việc lớn (nhiều file, đổi kiến trúc, thêm thế giới/bộ chấm) phải đưa kế hoạch và chờ duyệt.

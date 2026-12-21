@@ -82,3 +82,37 @@ test("tiếng Anh + hồ sơ quốc tế: thế giới, ưu tiên, Mo, boss, l�
   assert.equal(errName("Bỏ âm cuối /t/"), "Dropped final /t/");
   assert.match(analyze("think", "tink").msg, /^TH → T error: heard as “tink”/);
 });
+
+// Tây Ban Nha, Bồ Đào Nha, Indonesia: dịch máy (chưa có người bản ngữ duyệt) nhưng phải phủ đủ và đúng khuôn.
+// Chữ á é í ó ú ã â ê ô à cũng có trong tiếng Việt, nên chỉ coi là "còn tiếng Việt" khi gặp chữ riêng của tiếng Việt.
+const VI_ONLY = /[ăđơưạảẹẻẽịỉĩọỏụủũỳỷỹỵắằẳẵặấầẩẫậếềểễệốồổỗộớờởỡợứừửữựìòù]/i;
+for (const L of ["es", "pt", "id"]) {
+  test(`từ điển ${L} đủ câu, giữ chỗ trống/thẻ HTML, không còn tiếng Việt, không thừa`, async () => {
+    const D = (await import(`../../src/i18n/${L}.js`)).default;
+    const keys = await collectKeys(L);
+    assert.deepEqual([...keys].filter((k) => !(k in D)), [], `chạy node tools/i18n-keys.mjs ${L}`);
+    assert.deepEqual(Object.keys(D).filter((k) => !(k in EN)), [], "khóa không có trong en.js");
+    const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+    const tags = (s) => (s.match(/<\/?\w+/g) || []).sort().join();
+    for (const [vi, s] of Object.entries(D)) {
+      assert.ok(typeof s === "string" && s.trim(), `rỗng: ${vi}`);
+      assert.equal(ph(s), ph(vi), `chỗ trống: ${vi}`);
+      assert.equal(tags(s), tags(vi), `thẻ HTML: ${vi}`);
+      assert.doesNotMatch(s, VI_ONLY, `còn tiếng Việt: ${s}`);
+    }
+  });
+}
+
+test("chọn ngôn ngữ theo máy và nạp từ điển theo yêu cầu", async () => {
+  assert.equal(i18n.langFromNav("es-MX"), "es");
+  assert.equal(i18n.langFromNav("pt-BR"), "pt");
+  assert.equal(i18n.langFromNav("in-ID"), "id");
+  assert.equal(i18n.langFromNav("vi"), "vi");
+  assert.equal(i18n.langFromNav("fr-FR"), "en");
+  await i18n.loadLang("es");
+  i18n.setLang("es", "intl");
+  assert.equal(i18n.t("{n} thẻ", { n: 3 }), (await import("../../src/i18n/es.js")).default["{n} thẻ"].replace("{n}", 3));
+  i18n.setLang("pt"); // chưa nạp pt: dùng tiếng Anh thay vì để tiếng Việt
+  assert.equal(i18n.t("{n} thẻ", { n: 3 }), "3 cards");
+  i18n.setLang("vi");
+});
