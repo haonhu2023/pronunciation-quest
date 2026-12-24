@@ -39,7 +39,7 @@ Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`
 - Mọi chuỗi hiển thị đi qua `t("…")` (khóa tiếng Việt) và phải có bản dịch trong `src/i18n/en.js`, `es.js`, `pt.js`, `id.js` (test bắt thiếu).
 - Logic mới đặt ở `src/engine/` (thuần, có unit test); `src/ui/` chỉ nối DOM.
 - Nội dung sửa ở `tools/`, rồi `npm run build:data`; không sửa `src/data/worlds.js`, `src/data/arpa.js`.
-- Phiên bản: tăng `version` trong `package.json` và `VERSION` trong `sw.js` cùng lúc.
+- Phiên bản: tăng `version` trong `package.json`, `VERSION` trong `sw.js` và `APP_VERSION` trong `src/ui/pilot-ui.js` cùng lúc (test bắt lệch).
 - Phiên bản thư viện ghim chính xác; không nâng cấp dependency khi chưa được đồng ý.
 - Tài liệu phải nói thật giới hạn (độ chính xác, dữ liệu chưa kiểm trên người Việt…).
 

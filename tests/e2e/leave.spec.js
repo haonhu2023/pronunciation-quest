@@ -1,0 +1,77 @@
+// Rời màn chơi giữa chừng bằng thanh điều hướng: không còn gì chạy ngầm (đồng hồ, giọng mẫu, kết quả micro).
+import { test, expect } from "@playwright/test";
+
+const seed = () => {
+  if (sessionStorage.seeded) return;
+  sessionStorage.seeded = 1;
+  localStorage.setItem("pq-save-v3", JSON.stringify({ v: 3, t: Date.now(), xp: 50, diag: "2026-11-20", settings: { onboarded: true } }));
+};
+const open = async (page) => { await page.addInitScript(seed); await page.goto("/"); await page.waitForFunction(() => window.__pq); };
+
+test("⚡ Tốc độ: rời màn rồi chơi ván mới, ván cũ không chen vào", async ({ page }) => {
+  const errs = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  await page.clock.install();
+  await open(page);
+  await page.locator("#go-speed").click();
+  await page.clock.runFor(40_000);
+  await page.locator('nav button[data-go="set"]').click();
+  await page.clock.runFor(1000);
+  expect(errs).toEqual([]);
+  await page.locator('nav button[data-go="home"]').click();
+  await page.locator("#go-speed").click();
+  await page.clock.runFor(30_000); // ván cũ đã quá 60 giây, ván mới mới 30 giây
+  await expect(page.locator("#opts .opt")).toHaveCount(2);
+  await page.clock.runFor(31_000);
+  await expect(page.locator("#again")).toBeVisible();
+  expect(errs).toEqual([]);
+});
+
+test("🎤 rời màn khi micro đang nghe: kết quả bị bỏ, không ghi lỗi", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { window.__fire = () => this.onresult({ results: [[{ transcript: "tin" }]] }); } };
+  });
+  await open(page);
+  await page.evaluate(async () => (await import("/src/ui/screens.js")).startStage(0, "words"));
+  await page.locator("#mic").click();
+  await page.locator('nav button[data-go="set"]').click();
+  const before = await page.evaluate(() => JSON.stringify(window.__pq.store.save.errs || {}));
+  await page.evaluate(async () => { window.__fire(); await new Promise((r) => setTimeout(r, 50)); });
+  expect(await page.evaluate(() => JSON.stringify(window.__pq.store.save.errs || {}))).toBe(before);
+});
+
+test("🔊 rời màn ngay khi câu vừa hiện: giọng mẫu không tự phát", async ({ page }) => {
+  await open(page);
+  const spoken = await page.evaluate(async () => {
+    let n = 0; speechSynthesis.speak = () => { n++; };
+    const s = await import("/src/ui/screens.js");
+    s.startStage(0, "listen"); s.settings();
+    await new Promise((r) => setTimeout(r, 450));
+    return n;
+  });
+  expect(spoken).toBe(0);
+});
+
+for (const locale of ["en-US", "es-ES"]) {
+  test.describe(`máy ${locale}`, () => {
+    test.use({ locale });
+    test("màn Trọng âm không hiện nghĩa tiếng Việt", async ({ page }) => {
+      await open(page);
+      await page.evaluate(async () => {
+        const { WORLDS } = await import("/src/data/worlds.js"), s = await import("/src/ui/screens.js");
+        s.startStage(WORLDS.findIndex((w) => w.cat === "stress"), "stress");
+      });
+      await expect(page.locator("#card .bigword")).toBeVisible();
+      await expect(page.locator("#card .vi")).toHaveText("");
+    });
+  });
+}
+
+test("màn hẹp 320px: mỗi số liệu trên đầu trang nằm gọn một dòng, không tràn ngang", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(() => localStorage.setItem("pq-save-v3", JSON.stringify({ v: 3, t: Date.now(), xp: 3200, streak: 12, coins: 900, diag: "2026-11-20", settings: { onboarded: true, lang: "es" } })));
+  await page.goto("/"); await page.waitForFunction(() => window.__pq);
+  const r = await page.evaluate(() => ({ hs: [...document.querySelectorAll(".stats > *")].map((e) => e.offsetHeight), over: document.documentElement.scrollWidth - innerWidth }));
+  expect(Math.max(...r.hs)).toBeLessThan(40);
+  expect(r.over).toBeLessThanOrEqual(0);
+});

@@ -72,3 +72,9 @@ test("bài đọc thí điểm: 10 câu cố định, đủ 8 nhóm lỗi ban đ
   for (const c of Object.keys(CAT_NAME).filter((c) => !ADDED.includes(c))) assert.ok(a.some((x) => x.cat === c), c);
   assert.ok(!a.some((x) => ADDED.includes(x.cat)));
 });
+
+test("phiên bản thống nhất: package.json, sw.js, báo cáo thí điểm", () => {
+  const v = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+  assert.match(fs.readFileSync("sw.js", "utf8"), new RegExp(`VERSION = "pq-v${v.replaceAll(".", "\\.")}"`));
+  assert.match(fs.readFileSync("src/ui/pilot-ui.js", "utf8"), new RegExp(`APP_VERSION = "${v.replaceAll(".", "\\.")}"`));
+});

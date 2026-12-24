@@ -66,6 +66,8 @@ const nextBtn = (done, score, label = t("Tiếp tục →")) => {
   b.querySelector("#nx").onclick = () => done(score);
   return b;
 };
+// Tự phát mẫu sau khi thẻ hiện ra; người chơi đã rời màn (hoặc sang câu khác) thì thôi
+const autoplay = (card, say) => setTimeout(() => { if (card.isConnected) say(); }, 300);
 export const RENDER = {
   listen(item, card, done) {
     const [a, b, ia, ib] = item.d;
@@ -77,7 +79,7 @@ export const RENDER = {
       <div class="row">${opts.map((o) => `<button class="opt" data-w="${o[0]}">${o[0]}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(target, { labelEl: card.querySelector("#vlab") });
     card.querySelector("#sl").onclick = () => speakVaried(target, { slow: true, labelEl: card.querySelector("#vlab") });
-    setTimeout(() => speakVaried(target, { labelEl: card.querySelector("#vlab") }), 300);
+    autoplay(card, () => speakVaried(target, { labelEl: card.querySelector("#vlab") }));
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = btn.dataset.w === target;
       feedback(ok);
@@ -112,13 +114,13 @@ export const RENDER = {
   stress(item, card, done) {
     const [word, syl, idx, vi] = item.d;
     const parts = syl.split("|");
-    card.innerHTML = `<div class="bigword">${esc(word)}</div><div class="vi">${esc(vi)}</div>
+    card.innerHTML = `<div class="bigword">${esc(word)}</div><div class="vi">${esc(gloss(vi))}</div>
       <p class="sub" style="text-align:center">${t("Nghe và chọn âm tiết được NHẤN MẠNH")}</p>
       <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe")}</button><button class="ghost" id="sl">🐢 ${t("Chậm")}</button></div><div class="voice" id="vlab"></div>
       <div class="row">${parts.map((p, k) => `<button class="opt" data-k="${k}">${esc(p)}</button>`).join("")}</div><div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(word, { labelEl: card.querySelector("#vlab") });
     card.querySelector("#sl").onclick = () => speakVaried(word, { slow: true, labelEl: card.querySelector("#vlab") });
-    setTimeout(() => speakVaried(word, { labelEl: card.querySelector("#vlab") }), 300);
+    autoplay(card, () => speakVaried(word, { labelEl: card.querySelector("#vlab") }));
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
       const ok = +btn.dataset.k === idx;
       feedback(ok);
@@ -140,7 +142,7 @@ export const RENDER = {
       <div class="heard" id="fb" aria-live="polite"></div>`;
     card.querySelector("#rp").onclick = () => speakVaried(sentence, { labelEl: card.querySelector("#vlab") });
     card.querySelector("#sl").onclick = () => speakVaried(sentence, { slow: true, labelEl: card.querySelector("#vlab") });
-    setTimeout(() => speakVaried(sentence, { labelEl: card.querySelector("#vlab") }), 300);
+    autoplay(card, () => speakVaried(sentence, { labelEl: card.querySelector("#vlab") }));
     const taps = [...card.querySelectorAll(".wtap")];
     taps.forEach((b) => (b.onclick = () => {
       const i = +b.dataset.i, on = !picked.has(i);
@@ -181,7 +183,7 @@ export const RENDER = {
     const say = (slow) => speakVaried(spoken, { slow, labelEl: card.querySelector("#vlab") });
     card.querySelector("#rp").onclick = () => say(false);
     card.querySelector("#sl").onclick = () => say(true);
-    setTimeout(() => say(false), 300);
+    autoplay(card, () => say(false));
     const fb = card.querySelector("#fb");
     bindMouth(fb);
     card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
@@ -216,7 +218,7 @@ export const RENDER = {
     bindMouth(fb);
     card.querySelector("#pl").onclick = () => speak(text, 0.8);
     card.querySelector("#sl").onclick = () => speak(text, 0.5);
-    setTimeout(() => speak(text, 0.8), 300);
+    autoplay(card, () => speak(text, 0.8));
     const result = (score, html, errKey, word) => {
       best = Math.max(best, score);
       const last = score >= 75 || tries >= 2;
@@ -236,6 +238,7 @@ export const RENDER = {
       synth && synth.cancel();
       mic.classList.add("rec"); fb.textContent = t("Đang nghe...");
       const r = await listen();
+      if (!card.isConnected) return; // đã rời màn: bỏ kết quả
       mic.classList.remove("rec");
       if (srFailed(r, fb, bindSelf)) return;
       if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
@@ -363,7 +366,7 @@ function speakItem(item, card, done, isSent) {
   bindMouth(fb);
   card.querySelector("#pl").onclick = () => speak(text, 0.9);
   card.querySelector("#sl").onclick = () => speak(text, 0.55);
-  if (!isSent) setTimeout(() => speak(text, 0.85), 300);
+  if (!isSent) autoplay(card, () => speak(text, 0.85));
   const result = (score, html, errKey, word) => {
     best = Math.max(best, score);
     const cls = score >= 75 ? "good" : score >= 55 ? "mid" : "low";
@@ -393,7 +396,8 @@ function speakItem(item, card, done, isSent) {
       const onStage = (st) => { fb.textContent = st === "load" ? t("Đang nạp mô hình chấm (lần đầu mất vài giây)...") : st === "score" ? t("Đang chấm từng âm...") : t("Đang nghe..."); };
       const r = which === "local" ? await local.assess(text, isSent, onStage) : await azure.assess(text, isSent);
       mic.classList.remove("rec");
-      if (which === "azure" && !r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); }
+      if (which === "azure" && !r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); } // lượt Azure đã dùng thì vẫn tính
+      if (!card.isConnected) return; // đã rời màn: bỏ kết quả
       if (r.error) { fb.innerHTML = `<span class="w-bad">${esc(r.error)}</span>${SR ? ` <button class="ghost" id="fbk">${t("Dùng chấm của trình duyệt")}</button>` : ""}`;
         const f = fb.querySelector("#fbk"); if (f) f.onclick = () => {
           if (which === "local") { local.set({ on: false }); toast(t("Đã tắt chấm trên máy, dùng chấm của trình duyệt")); }
@@ -411,6 +415,7 @@ function speakItem(item, card, done, isSent) {
       return;
     }
     const r = await listen();
+    if (!card.isConnected) return; // đã rời màn: bỏ kết quả
     mic.classList.remove("rec");
     if (srFailed(r, fb, bindSelf)) return;
     if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }

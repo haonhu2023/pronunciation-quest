@@ -28,10 +28,11 @@ export function speedMode(onExit) {
     <p class="sub" style="text-align:center">${t("Nghe và chọn thật nhanh! Đúng liên tiếp để nhân điểm.")}</p>
     <div class="row"><button class="ghost" id="rp">🔊 ${t("Nghe lại")}</button></div><div class="voice" id="vlab"></div>
     <div class="row" id="opts"></div><div class="heard" id="fb" aria-live="polite"></div></div>`;
+  const bar = $("#tb"); // còn trên trang = ván này còn đang mở
   const stop = () => { ended = true; clearInterval(timer); synth && synth.cancel(); };
   $("#bk").onclick = () => { stop(); onExit(); };
   const next = () => {
-    if (ended) return;
+    if (ended || !bar.isConnected) return;
     const item = pool[i++ % pool.length];
     const [a, b] = item.d, target = Math.random() < 0.5 ? a : b;
     hook("lastTarget", target);
@@ -55,8 +56,9 @@ export function speedMode(onExit) {
     }));
   };
   timer = setInterval(() => {
+    if (!bar.isConnected) { stop(); return; } // rời màn bằng thanh điều hướng: dừng hẳn, không ghi đè màn khác khi hết giờ
     const left = SPEED_SECS - (performance.now() - t0) / 1000;
-    $("#tb").style.width = `${Math.max(0, (left / SPEED_SECS) * 100)}%`;
+    bar.style.width = `${Math.max(0, (left / SPEED_SECS) * 100)}%`;
     if (left <= 0) { stop(); finish(); }
   }, 100);
   next();
