@@ -75,3 +75,23 @@ test("màn hẹp 320px: mỗi số liệu trên đầu trang nằm gọn một d
   expect(Math.max(...r.hs)).toBeLessThan(40);
   expect(r.over).toBeLessThanOrEqual(0);
 });
+
+test("tải mô hình xong khi đang ở màn khác thì không kéo về Cài đặt; quay lại giữa chừng thấy tiến độ", async ({ page }) => {
+  let release;
+  const gate = new Promise((r) => (release = r));
+  await page.route("https://huggingface.co/**", async (r) => { await gate; await r.abort(); });
+  await page.addInitScript(() => localStorage.setItem("pq-save-v3", JSON.stringify({ v: 3, t: Date.now(), xp: 10, diag: "2026-12-20", settings: { onboarded: true } })));
+  await page.goto("/"); await page.waitForFunction(() => window.__pq);
+  await page.locator('nav button[data-go="set"]').click();
+  await page.locator("#ldl").click();
+  await page.locator('nav button[data-go="home"]').click();
+  await page.locator('nav button[data-go="set"]').click();
+  await expect(page.locator("#lpg")).toBeVisible();
+  await expect(page.locator("#ldl")).toBeDisabled();
+  await page.locator('nav button[data-go="home"]').click();
+  release();
+  await expect(page.locator("#toast")).toContainText("❌");
+  await expect(page.locator("#go-quick")).toBeVisible();
+  await page.locator('nav button[data-go="set"]').click();
+  await expect(page.locator("#ldl")).toBeEnabled();
+});

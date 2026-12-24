@@ -59,3 +59,12 @@ test("normalize làm sạch trường lồng nhau hỏng (bản sao lưu sửa t
   assert.deepEqual(s.daylog, [{ d: "2026-01-03", secs: 0, answers: 2, correct: 0, modes: {} }]);
   assert.deepEqual(s.boss, { w1: "2026-01-01" });
 });
+
+test("normalize: nhiệm vụ, thống kê, kỷ lục, cài đặt hỏng thì bỏ, hợp lệ thì giữ", () => {
+  const bad = normalize({ xp: 1, quests: { d: "2026-12-24", list: [null] }, stats: { answers: "x", correct: 3 }, best: { speed: null, survival: 4 },
+    day: { d: "2026-12-24", secs: "a" }, azure: { d: "2026-12-24", n: "9" }, twist: { week: 5 }, settings: { goal: 0, azLimit: "b", lang: "es" } });
+  assert.deepEqual(bad.quests, {}); assert.deepEqual(bad.stats, { correct: 3 }); assert.deepEqual(bad.best, { survival: 4 });
+  assert.equal(bad.day.secs, 0); assert.equal(bad.azure.n, 0); assert.deepEqual(bad.twist, {}); assert.deepEqual(bad.settings, { lang: "es" });
+  const q = { d: "2026-12-24", list: [{ id: "correct", metric: "correct", goal: 10, prog: 2, done: false }], bonus: false };
+  assert.deepEqual(normalize({ quests: q }).quests, q);
+});

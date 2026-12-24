@@ -66,6 +66,15 @@ export function normalize(raw) {
   s.daylog = s.daylog.filter((e) => isObj(e) && isDay(e.d))
     .map((e) => ({ ...e, secs: n0(e.secs), answers: n0(e.answers), correct: n0(e.correct), modes: isObj(e.modes) ? pickVals(e.modes, Number.isFinite) : {} }));
   for (const k of ["boss", "badges", "accidents"]) s[k] = pickVals(s[k], (v) => typeof v === "string");
+  for (const k of ["stats", "best"]) s[k] = pickVals(s[k], (v) => Number.isFinite(v) && v >= 0);
+  const Q = s.quests; // thiếu hoặc hỏng thì bỏ: ensureQuests tạo lại
+  s.quests = isDay(Q.d) && Array.isArray(Q.list) && Q.list.length && Q.list.every((i) => isObj(i) && typeof i.id === "string" && Number.isFinite(i.goal) && Number.isFinite(i.prog)) ? Q : {};
+  s.day = isDay(s.day.d) ? { d: s.day.d, secs: n0(s.day.secs), goalHit: s.day.goalHit === true } : {};
+  s.azure = isDay(s.azure.d) ? { d: s.azure.d, n: n0(s.azure.n) } : {};
+  s.twist = typeof s.twist.week === "string" ? { week: s.twist.week, best: n0(s.twist.best) } : {};
+  s.settings = { ...s.settings };
+  if (!(Number.isFinite(s.settings.goal) && s.settings.goal > 0)) delete s.settings.goal;
+  if (!(Number.isFinite(s.settings.azLimit) && s.settings.azLimit >= 0)) delete s.settings.azLimit;
   s.errLog = cleanErrLog(s.errLog);
   s.mastery = Object.fromEntries(Object.entries(s.mastery).filter(([, v]) => Number.isInteger(v) && v >= 0 && v <= 3));
   const P = s.path;
@@ -127,6 +136,7 @@ const tx = (db, mode, fn) => new Promise((res, rej) => {
   const t = db.transaction(STORE, mode), req = fn(t.objectStore(STORE));
   t.oncomplete = () => res(req && req.result);
   t.onerror = () => rej(t.error);
+  t.onabort = () => rej(t.error); // hết chỗ (QuotaExceeded) chỉ bắn "abort": thiếu dòng này thì flush() chờ mãi
 });
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };

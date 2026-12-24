@@ -2,7 +2,7 @@
 import { WORLDS } from "../data/worlds.js";
 import { PRIORITY } from "../data/profiles.js";
 import { tx } from "../i18n/index.js";
-import { shuffle, pick, dayStr } from "./util.js";
+import { shuffle, pick, dayStr, addDays } from "./util.js";
 import { ERR_LOG_MAX } from "./storage.js";
 
 export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", vb: "V–W–B–P–F", th: "Âm TH", stress: "Trọng âm", rhythm: "Nhấn câu", diph: "Nguyên âm đôi", voice: "Âm cuối hữu/vô thanh" });
@@ -33,10 +33,11 @@ export const rankOf = (xp) => [...RANKS].reverse().find((r) => xp >= r[0])[1];
 export const FREEZE_MAX = 2;
 export function touchStreak(now = Date.now()) {
   const s = S(), t = dayStr(now);
-  if (s.last === t) return null;
+  // last = "ngày mai": người chơi vừa bay về phía tây (đổi múi giờ), hôm đó đã luyện rồi nên giữ nguyên chuỗi
+  if (s.last === t || s.last === addDays(t, 1)) return null;
   let used = null;
-  if (s.last === dayStr(now - 864e5)) s.streak += 1;
-  else if (s.last === dayStr(now - 2 * 864e5) && s.freeze > 0) { s.freeze -= 1; s.streak += 1; used = "freeze"; }
+  if (s.last === addDays(t, -1)) s.streak += 1;
+  else if (s.last === addDays(t, -2) && s.freeze > 0) { s.freeze -= 1; s.streak += 1; used = "freeze"; }
   else s.streak = 1;
   s.last = t;
   if (s.streak % 7 === 0) s.freeze = Math.min(FREEZE_MAX, (s.freeze || 0) + 1);

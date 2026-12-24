@@ -529,27 +529,38 @@ function localCardHTML() {
     : `<div class="row" style="justify-content:flex-start"><button id="ldl">⬇️ ${t("Tải mô hình ({n} MB)", { n: MODEL_MB })}</button></div>`}
     <div class="heard" id="lst" style="text-align:left"></div></div>`;
 }
+let dlRun = null; // lượt tải mô hình đang chạy {ac, got, total}: vẫn tải tiếp khi người chơi sang màn khác
 function bindLocal() {
   const st = $("#lst");
   if (!st) return;
   const dl = $("#ldl"), on = $("#lon"), del = $("#ldel"), tr = $("#ltry");
-  if (dl) dl.onclick = async () => {
-    const ac = new AbortController();
+  const draw = () => {
+    const pg = $("#lpg"), pt = $("#lpt");
+    if (!pg || !dlRun || !dlRun.total) return;
+    pg.value = Math.round((100 * dlRun.got) / dlRun.total);
+    pt.textContent = t("Đã tải {a}/{b} MB", { a: Math.round(dlRun.got / 1e6), b: Math.round(dlRun.total / 1e6) });
+  };
+  const progress = () => {
     dl.disabled = true;
     st.innerHTML = `<progress id="lpg" max="100" value="0" style="width:100%"></progress><div id="lpt"></div><button class="ghost" id="lcx">${t("Hủy")}</button>`;
-    $("#lcx").onclick = () => ac.abort();
+    $("#lcx").onclick = () => dlRun && dlRun.ac.abort();
+    draw();
+  };
+  if (dl && dlRun) progress(); // quay lại Cài đặt giữa lúc tải: hiện tiếp tiến độ, không cho tải lần hai
+  if (dl) dl.onclick = async () => {
+    dlRun = { ac: new AbortController(), got: 0, total: 0 };
+    progress();
+    let err = "";
     try {
-      await local.download((got, total) => {
-        const pg = $("#lpg"), pt = $("#lpt");
-        if (pg) pg.value = Math.round((100 * got) / total);
-        if (pt) pt.textContent = t("Đã tải {a}/{b} MB", { a: Math.round(got / 1e6), b: Math.round(total / 1e6) });
-      }, ac.signal);
+      await local.download((got, total) => { dlRun.got = got; dlRun.total = total; draw(); }, dlRun.ac.signal);
       toast(t("Đã tải xong mô hình. Từ giờ máy chấm từng âm ngay trên thiết bị."));
-      settings();
-    } catch (e) {
-      dl.disabled = false;
-      st.innerHTML = `<span class="w-bad">❌ ${esc(e.name === "AbortError" ? t("Đã hủy tải.") : e.message || String(e))}</span>`;
-    }
+    } catch (e) { err = e.name === "AbortError" ? t("Đã hủy tải.") : e.message || String(e); }
+    dlRun = null;
+    // Chỉ vẽ lại khi còn ở Cài đặt: tải mất vài phút, người chơi thường đang luyện ở màn khác
+    if (!$("#lcard")) { if (err) toast(`❌ ${err}`); return; }
+    if (!err) return settings();
+    $("#ldl").disabled = false;
+    $("#lst").innerHTML = `<span class="w-bad">❌ ${esc(err)}</span>`;
   };
   if (on) on.onchange = () => { local.set({ on: on.checked }); toast(on.checked ? t("Đã bật chấm trên máy") : t("Đã tắt chấm trên máy, dùng chấm của trình duyệt")); };
   if (tr) tr.onclick = async () => {

@@ -1,6 +1,6 @@
 // Service worker: lưu sẵn toàn bộ game để chơi offline.
 // Khi đổi file, tăng VERSION để người chơi nhận bản mới.
-const VERSION = "pq-v3.20.1";
+const VERSION = "pq-v3.20.2";
 const PRECACHE = [
   "./", "index.html", "guide.html", "guide-en.html", "privacy.html", "pilot.html", "style.css", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
@@ -10,8 +10,9 @@ const PRECACHE = [
 ];
 
 self.addEventListener("install", (e) => {
+  // cache "reload": bỏ qua bộ nhớ đệm HTTP (GitHub Pages cho giữ 10 phút), nếu không bản mới có thể lưu nhầm file cũ
   // Không tự skipWaiting: bản mới chờ người chơi bấm "Tải lại" để không đổi code giữa lúc đang làm bài
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))));
 });
 self.addEventListener("message", (e) => { if (e.data === "SKIP_WAITING") self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
@@ -29,7 +30,8 @@ function isolate(res) {
   h.set("Cross-Origin-Embedder-Policy", "credentialless");
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
-// Cùng nguồn: trả bản lưu ngay, đồng thời tải bản mới về cho lần sau (stale-while-revalidate).
+// Cùng nguồn: đã lưu thì dùng bản lưu, không tải lại từng file. Tải lẻ từng file lúc web vừa lên bản mới sẽ trộn file
+// của hai phiên bản trong một cache, module import hụt tên là app trắng màn hình. Bản mới chỉ vào trọn bộ qua VERSION.
 // Không đụng tới /api/ (token Azure) và các nguồn khác (Azure, CDN của Speech SDK, Hugging Face).
 self.addEventListener("fetch", (e) => {
   const req = e.request, url = new URL(req.url);
@@ -44,9 +46,8 @@ self.addEventListener("fetch", (e) => {
   const nav = req.mode === "navigate";
   e.respondWith(caches.open(VERSION).then(async (cache) => {
     const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
-    if (hit) { e.waitUntil(net); return nav ? isolate(hit) : hit; }
-    const res = await net;
+    if (hit) return nav ? isolate(hit) : hit;
+    const res = await fetch(req).catch(() => null);
     if (res) return nav ? isolate(res) : res;
     if (nav) return isolate(await cache.match("index.html"));
     return new Response("Offline", { status: 503 });

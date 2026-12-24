@@ -70,6 +70,10 @@ export const zoneOf = (rank, tier) => (rank <= UP && tier < TIERS.length - 1 ? "
 export function rollover(save, now = Date.now()) {
   const L = ensureLeague(save, now), cur = weekKey(now);
   if (L.week === cur) return null;
+  if (L.week > cur) { // đồng hồ lùi: đổi múi giờ (tuần này sắp tới lại) thì chờ; lệch xa hơn thì mở tuần mới, không thưởng
+    if (L.week !== weekKey(now + 7 * 864e5)) { L.week = cur; L.base = save.xp || 0; }
+    return null;
+  }
   const xp = weeklyXp(save), rank = myRank(save, now, 1), zone = zoneOf(rank, L.tier), from = L.tier;
   const to = zone === "up" ? from + 1 : zone === "down" ? from - 1 : from;
   const coins = xp > 0 ? earn(save, rewardOf(rank)) : 0; // không luyện tuần đó thì không có thưởng

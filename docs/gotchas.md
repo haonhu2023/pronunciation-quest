@@ -7,6 +7,8 @@
   `gh api -X POST repos/haonhu2023/pronunciation-quest/actions/workflows/pages.yml/dispatches -f ref=main`.
 
 ## Service worker (`sw.js`)
+- File đã lưu được dùng luôn, không tải lại từng file (tránh trộn file hai phiên bản): quên tăng `VERSION` thì người chơi
+  không bao giờ nhận bản mới. Khi phát triển trên localhost, bật "Update on reload"/"Bypass for network" trong DevTools.
 - Cache theo `VERSION`; bản mới chờ người chơi bấm "Tải lại" (không tự skipWaiting).
 - Khi activate, xóa mọi cache khác `VERSION` **trừ** `pq-model-*` (mô hình ~242 MB và `vendor/ort/`).
 - `isolate()` thêm COOP `same-origin` + COEP `credentialless` cho trang và cho `vendor/ort/` (worker nhiều luồng);

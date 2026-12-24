@@ -53,6 +53,36 @@ test("có bản service worker mới thì hiện 'Có bản mới', bấm Tải 
   } finally { srv.close(); }
 });
 
+test("web lên bản mới: bản đang chạy không trộn file mới vào cache cũ; bản mới bỏ qua bộ nhớ đệm HTTP", async ({ page }) => {
+  let sw = fs.readFileSync(new URL("../../sw.js", import.meta.url), "utf8"), tag = "cu";
+  const { resolveStatic } = await import("../../server.js");
+  const srv = http.createServer((req, res) => {
+    const p = new URL(req.url, "http://x").pathname, f = resolveStatic(p);
+    if (p !== "/sw.js" && !f) { res.writeHead(404); return res.end(); }
+    const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" }[path.extname(f || p)] || "application/octet-stream";
+    // như GitHub Pages: file được giữ 10 phút trong bộ nhớ đệm HTTP
+    res.writeHead(200, { "Content-Type": type, "Cache-Control": p === "/sw.js" ? "no-cache" : "max-age=600" });
+    res.end(p === "/sw.js" ? sw : p.endsWith("style.css") ? fs.readFileSync(f) + `/*${tag}*/` : fs.readFileSync(f));
+  });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const css = () => page.evaluate(async () => { const o = {}; for (const k of await caches.keys()) { const r = await (await caches.open(k)).match("style.css"); o[k] = r ? (await r.text()).slice(-6) : ""; } return o; });
+  try {
+    await page.goto(`http://127.0.0.1:${srv.address().port}/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    tag = "moi";
+    await page.evaluate(() => fetch("style.css", { cache: "reload" }).then((r) => r.text()));
+    await page.waitForTimeout(300);
+    expect(Object.values(await css())).toEqual(["/*cu*/"]);
+    tag = "ba1";
+    sw = sw.replace(/const VERSION = "[^"]+"/, 'const VERSION = "pq-test-new"');
+    await page.evaluate(() => window.__pq.checkUpdate());
+    await expect(page.locator("#bar")).toContainText("Có bản mới", { timeout: 10_000 });
+    expect((await css())["pq-test-new"]).toBe("*ba1*/");
+  } finally { srv.close(); }
+});
+
 test("trang hướng dẫn: mở từ Cài đặt, có đủ mục, theo giao diện đã chọn, không tràn ngang", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("pq-save-v3", JSON.stringify({ v: 3, t: Date.now(), settings: { theme: "light", onboarded: true } })));
   await page.goto("/");
