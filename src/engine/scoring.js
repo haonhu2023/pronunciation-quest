@@ -1,12 +1,19 @@
 // Chấm điểm từ/câu dựa trên các phương án máy nghe được.
 import { norm, lev } from "./util.js";
 import { analyze } from "./analyze.js";
+import { HOMO } from "../data/arpa.js";
+
+// Cùng cách đọc: giống chữ hoặc là từ đồng âm (đọc đúng "missed" mà máy ghi "mist" vẫn là đúng). t, h đã norm()
+const homo = new Map(Object.entries(HOMO).map(([w, l]) => [w, new Set(l.split(" "))]));
+const homoOf = (a, b) => !!(homo.get(a) && homo.get(a).has(b));
+export const sameSound = (t, h) => t === h || homoOf(t, h) || homoOf(h, t);
 
 export function scoreWord(target, alts) {
   const t = norm(target);
   if (!alts.length) return { score: 0, heard: "" };
   if (norm(alts[0]) === t) return { score: 100, heard: alts[0] };
-  if (alts.some((a) => norm(a) === t)) return { score: 85, heard: alts[0] };
+  if (sameSound(t, norm(alts[0]))) return { score: 100, heard: target }; // hiện đúng chữ của bài, khỏi gây hiểu lầm
+  if (alts.some((a) => sameSound(t, norm(a)))) return { score: 85, heard: alts[0] };
   const best = Math.max(...alts.map((a) => 1 - lev(norm(a), t) / Math.max(t.length, norm(a).length)));
   return { score: Math.round(Math.min(60, best * 70)), heard: alts[0] };
 }
@@ -17,10 +24,10 @@ export function scoreSentence(target, alts) {
     const aw = norm(a).split(" ");
     const L = Array.from({ length: tw.length + 1 }, () => Array(aw.length + 1).fill(0));
     for (let i = 1; i <= tw.length; i++) for (let j = 1; j <= aw.length; j++)
-      L[i][j] = tw[i - 1] === aw[j - 1] ? L[i - 1][j - 1] + 1 : Math.max(L[i - 1][j], L[i][j - 1]);
+      L[i][j] = sameSound(tw[i - 1], aw[j - 1]) ? L[i - 1][j - 1] + 1 : Math.max(L[i - 1][j], L[i][j - 1]);
     const marks = tw.map(() => false);
     for (let i = tw.length, j = aw.length; i > 0 && j > 0;) {
-      if (tw[i - 1] === aw[j - 1]) { marks[i - 1] = true; i--; j--; }
+      if (sameSound(tw[i - 1], aw[j - 1])) { marks[i - 1] = true; i--; j--; }
       else if (L[i - 1][j] >= L[i][j - 1]) i--; else j--;
     }
     const score = Math.round((L[tw.length][aw.length] / tw.length) * 100);
@@ -49,7 +56,7 @@ export function scorePair(a, b, alts) {
     const ha = w[0] || "", hb = w.length >= 2 ? w[w.length - 1] : "";
     const half = (target, other, heard) => {
       if (!heard) return { score: 0, heard };
-      if (norm(heard) === norm(other) && norm(other) !== norm(target)) return { score: 0, heard, swapped: true };
+      if (sameSound(norm(other), norm(heard)) && !sameSound(norm(target), norm(heard)) && norm(other) !== norm(target)) return { score: 0, heard, swapped: true };
       return { ...scoreWord(target, [heard]), heard };
     };
     const A = half(a, b, ha), B = half(b, a, hb);

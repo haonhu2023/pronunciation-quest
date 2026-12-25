@@ -95,3 +95,39 @@ test("tải mô hình xong khi đang ở màn khác thì không kéo về Cài �
   await page.locator('nav button[data-go="set"]').click();
   await expect(page.locator("#ldl")).toBeEnabled();
 });
+
+const manualSR = () => {
+  window.__sr = [];
+  window.SpeechRecognition = window.webkitSpeechRecognition = class {
+    start() { window.__sr.push("start"); }
+    stop() { window.__sr.push("stop"); setTimeout(() => this.onresult({ results: [[{ transcript: document.querySelector(".bigword").textContent }]] }), 20); }
+    abort() { window.__sr.push("abort"); }
+  };
+  window.__said = 0;
+  speechSynthesis.speak = (u) => { window.__said++; setTimeout(() => u.onend && u.onend(), 5); };
+};
+test("micro: bấm lần nữa thì chốt câu; đang nghe thì không phát mẫu; rời màn thì tắt micro", async ({ page }) => {
+  await page.addInitScript(manualSR);
+  await open(page);
+  await page.evaluate(async () => (await import("/src/ui/screens.js")).startStage(0, "words"));
+  await page.waitForTimeout(400);
+  await page.locator("#mic").click();
+  const said = await page.evaluate(() => window.__said);
+  await page.locator("#pl").click();
+  expect(await page.evaluate(() => window.__said)).toBe(said);
+  await page.locator("#mic").dispatchEvent("click"); // nút đang nhấp nháy (đổi kích thước): click() sẽ chờ mãi
+  await expect(page.locator("#fb .score")).toContainText("100");
+  await page.locator("#mic").click();
+  await page.locator('nav button[data-go="set"]').click();
+  await expect.poll(() => page.evaluate(() => window.__sr.join())).toBe("start,stop,start,abort");
+});
+test("micro: trình duyệt im lặng không trả kết quả thì sau hạn chờ nút dùng lại được", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(manualSR);
+  await open(page);
+  await page.evaluate(async () => (await import("/src/ui/screens.js")).startStage(0, "words"));
+  await page.locator("#mic").click();
+  await page.clock.runFor(21_000);
+  await expect(page.locator("#mic")).not.toHaveClass(/rec/);
+  await expect(page.locator("#fb")).toContainText("Không nghe rõ");
+});

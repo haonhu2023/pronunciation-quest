@@ -67,7 +67,9 @@ const nextBtn = (done, score, label = t("Tiếp tục →")) => {
   return b;
 };
 // Tự phát mẫu sau khi thẻ hiện ra; người chơi đã rời màn (hoặc sang câu khác) thì thôi
-const autoplay = (card, say) => setTimeout(() => { if (card.isConnected) say(); }, 300);
+const autoplay = (card, say) => setTimeout(() => { if (card.isConnected && !micBusy(card)) say(); }, 300);
+// Micro đang mở (chấm hoặc ghi âm): không phát mẫu, nếu không máy sẽ nghe và chấm luôn giọng mẫu; cũng không mở micro lần hai
+const micBusy = (card) => !!card.querySelector(".mic.rec, .recording");
 export const RENDER = {
   listen(item, card, done) {
     const [a, b, ia, ib] = item.d;
@@ -216,8 +218,8 @@ export const RENDER = {
     const text = `${a}, ${b}`;
     shadowUI(shadow, text, true);
     bindMouth(fb);
-    card.querySelector("#pl").onclick = () => speak(text, 0.8);
-    card.querySelector("#sl").onclick = () => speak(text, 0.5);
+    card.querySelector("#pl").onclick = () => micBusy(card) || speak(text, 0.8);
+    card.querySelector("#sl").onclick = () => micBusy(card) || speak(text, 0.5);
     autoplay(card, () => speak(text, 0.8));
     const result = (score, html, errKey, word) => {
       best = Math.max(best, score);
@@ -233,11 +235,14 @@ export const RENDER = {
     bindSelf(card);
     const mic = card.querySelector("#mic");
     if (!mic) return;
+    let ctl = null;
     mic.onclick = async () => {
-      if (mic.classList.contains("rec")) return;
+      if (mic.classList.contains("rec")) { ctl.stop = true; return; } // bấm lần nữa: chốt câu vừa đọc
+      if (micBusy(card)) return;
+      ctl = { alive: () => card.isConnected };
       synth && synth.cancel();
       mic.classList.add("rec"); fb.textContent = t("Đang nghe...");
-      const r = await listen();
+      const r = await listen(ctl);
       if (!card.isConnected) return; // đã rời màn: bỏ kết quả
       mic.classList.remove("rec");
       if (srFailed(r, fb, bindSelf)) return;
@@ -306,12 +311,14 @@ function shadowUI(el, text, isSent) {
   let ctl = null;
   btn.onclick = async () => {
     if (ctl) { ctl.stop = true; return; }
-    ctl = {};
+    if (el.parentElement && micBusy(el.parentElement)) return;
+    ctl = { alive: () => el.isConnected };
     synth && synth.cancel();
     btn.textContent = "⏹ " + t("Dừng ghi"); btn.classList.add("recording");
     out.innerHTML = `<div class="sub">${t("Đọc theo mẫu… (tự dừng khi bạn ngừng nói)")}</div>`;
     try {
       const r = await record({ maxMs: isSent ? 8000 : 4000, ctl });
+      if (!el.isConnected) return; // đã rời màn: bỏ bản ghi
       track("record");
       out.innerHTML = `<canvas class="wave" aria-label="${t("Dạng sóng giọng bạn")}"></canvas>
         <div class="row"><button class="ghost" id="pme">▶ ${t("Giọng mình")}</button><button class="ghost" id="pmo">▶ ${t("Mẫu")}</button><button class="ghost" id="pab">🔁 ${t("Mẫu rồi mình")}</button></div>
@@ -364,8 +371,8 @@ function speakItem(item, card, done, isSent) {
   const shadow = card.querySelector("#shadow");
   shadowUI(shadow, text, isSent);
   bindMouth(fb);
-  card.querySelector("#pl").onclick = () => speak(text, 0.9);
-  card.querySelector("#sl").onclick = () => speak(text, 0.55);
+  card.querySelector("#pl").onclick = () => micBusy(card) || speak(text, 0.9);
+  card.querySelector("#sl").onclick = () => micBusy(card) || speak(text, 0.55);
   if (!isSent) autoplay(card, () => speak(text, 0.85));
   const result = (score, html, errKey, word) => {
     best = Math.max(best, score);
@@ -382,8 +389,11 @@ function speakItem(item, card, done, isSent) {
   bindSelf(card);
   if (!canSpeak()) return;
   const mic = card.querySelector("#mic");
+  let ctl = null;
   mic.onclick = async () => {
-    if (mic.classList.contains("rec")) return;
+    if (mic.classList.contains("rec")) { ctl.stop = true; return; } // bấm lần nữa: chốt câu vừa đọc
+    if (micBusy(card)) return;
+    ctl = { alive: () => card.isConnected };
     synth && synth.cancel();
     const which = chooseScorer(item, force);
     force = false;
@@ -394,7 +404,7 @@ function speakItem(item, card, done, isSent) {
     mic.classList.add("rec"); fb.textContent = t("Đang nghe...");
     if (which === "azure" || which === "local") {
       const onStage = (st) => { fb.textContent = st === "load" ? t("Đang nạp mô hình chấm (lần đầu mất vài giây)...") : st === "score" ? t("Đang chấm từng âm...") : t("Đang nghe..."); };
-      const r = which === "local" ? await local.assess(text, isSent, onStage) : await azure.assess(text, isSent);
+      const r = which === "local" ? await local.assess(text, isSent, onStage, ctl) : await azure.assess(text, isSent);
       mic.classList.remove("rec");
       if (which === "azure" && !r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); } // lượt Azure đã dùng thì vẫn tính
       if (!card.isConnected) return; // đã rời màn: bỏ kết quả
@@ -414,7 +424,7 @@ function speakItem(item, card, done, isSent) {
       }));
       return;
     }
-    const r = await listen();
+    const r = await listen(ctl);
     if (!card.isConnected) return; // đã rời màn: bỏ kết quả
     mic.classList.remove("rec");
     if (srFailed(r, fb, bindSelf)) return;

@@ -20,7 +20,7 @@ const spellNums = (s) => s
   .replace(/\b(\d+)(st|nd|rd|th)\b/gi, (_, d) => " " + ordWords(+d) + " ")
   .replace(/(\d+)%/g, "$1 percent")
   .replace(/\d+/g, (d) => " " + numWords(+d) + " ");
-export const norm = (s) => spellNums(s.toLowerCase()).replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+export const norm = (s) => spellNums(s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'")).replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
 export function lev(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;

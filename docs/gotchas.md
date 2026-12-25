@@ -25,5 +25,8 @@
 - Mạng: tải mô hình cần các host huggingface.co, cdn-lfs.hf.co, cas-bridge.xethub.hf.co, us.aws.cdn.hf.co.
 
 ## Chấm điểm và chi phí
+- Trình duyệt trả về chữ, không trả về âm: từ đồng âm (missed/mist) tính là đúng nhờ bảng `HOMO` trong `src/data/arpa.js`
+  (sinh từ CMUdict, chỉ lấy cách đọc chính). Không thêm cách đọc phụ: sẽ gộp cả lỗi cần bắt (base/bass, will/we'll).
+- Micro đang mở thì không phát mẫu (`micBusy` trong `play.js`), nếu không máy sẽ chấm luôn giọng mẫu.
 - `src/engine/scorer.js` `pickScorer`: điều kiện Azure xét trước, rồi bộ chấm trên máy, rồi trình duyệt.
 - Azure có hạn mức lượt/ngày (Cài đặt) và `TOKEN_DAILY_LIMIT` phía server.

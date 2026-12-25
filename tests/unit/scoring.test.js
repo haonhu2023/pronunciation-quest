@@ -40,3 +40,22 @@ test("máy trả số bằng chữ số (three → 3) vẫn được tính là �
   // vẫn bắt được lỗi thật
   assert.ok(scoreWord("three", ["tree"]).score < 75);
 });
+
+test("từ đồng âm: đọc đúng mà trình duyệt ghi chữ khác thì không bị trừ điểm, không báo lỗi", async () => {
+  const { scoreWord, scoreSentence, scorePair } = await import("../../src/engine/scoring.js");
+  for (const [w, h] of [["missed", "mist"], ["right", "write"], ["world", "whirled"], ["eight", "ate"], ["red", "read"]]) assert.equal(scoreWord(w, [h]).score, 100, `${w} → ${h}`);
+  assert.equal(scoreWord("missed", ["mist"]).heard, "missed");
+  const s = scoreSentence("I missed the red bus", ["i mist the read bus"]);
+  assert.equal(s.score, 100); assert.deepEqual(s.errs, []);
+  for (const [w, h] of [["sheep", "ship"], ["base", "bass"], ["will", "we'll"]]) assert.ok(scoreWord(w, [h]).score < 75, `${w} → ${h}`); // vẫn bắt lỗi thật
+  assert.ok(scorePair("ship", "sheep", ["sheep sheep"]).score < 75);
+});
+test("không cặp luyện phân biệt nào bị coi là đồng âm", async () => {
+  const { sameSound } = await import("../../src/engine/scoring.js");
+  const { WORLDS, ACCIDENTS } = await import("../../src/data/worlds.js");
+  for (const [a, b] of [...WORLDS.flatMap((w) => w.pairs || []), ...ACCIDENTS.map((x) => x.pair)]) assert.ok(!sameSound(a.toLowerCase(), b.toLowerCase()), `${a}/${b}`);
+});
+test("dấu nháy cong và chữ có dấu không làm mất điểm", async () => {
+  const { scoreSentence } = await import("../../src/engine/scoring.js");
+  assert.equal(scoreSentence("I don't like the cafe", ["I don’t like the café"]).score, 100);
+});

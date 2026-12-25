@@ -18,8 +18,8 @@ export function speak(text, rate = 0.85, opts = {}) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-US"; u.rate = rate;
   const vs = synth.getVoices();
-  const v = opts.voice || vs.find((v) => v.lang === "en-US") || vs.find((v) => v.lang && v.lang.startsWith("en"));
-  if (v) { u.voice = v; u.lang = v.lang; }
+  const v = opts.voice || vs.find((v) => (v.lang || "").replace("_", "-") === "en-US") || vs.find((v) => v.lang && v.lang.startsWith("en"));
+  if (v) { u.voice = v; u.lang = v.lang.replace("_", "-"); } // Android ghi "en_US"
   if (opts.pitch) u.pitch = opts.pitch;
   return new Promise((res) => {
     u.onend = u.onerror = () => res();
@@ -35,12 +35,23 @@ export function speakVaried(text, { slow = false, labelEl = null } = {}) {
   if (labelEl) labelEl.textContent = `🎧 ${slow ? v.label.replace(/ · .*$/, " · " + t("rất chậm")) : v.label}`;
   return speak(text, rate, { voice: v.voice, pitch: v.pitch });
 }
-export function listen() {
+// ctl.stop = true: người chơi bấm micro lần nữa để chốt; ctl.alive() trả false (đã rời màn) thì tắt micro ngay.
+// Hạn LISTEN_MAX: có trình duyệt không báo kết quả lẫn lỗi, thiếu hạn này thì nút micro kẹt mãi ở "Đang nghe".
+const LISTEN_MAX = 20000;
+export function listen(ctl = {}) {
   return new Promise((resolve) => {
     const r = new SR();
     r.lang = "en-US"; r.maxAlternatives = 5; r.interimResults = false;
     let done = false;
-    const fin = (v) => { if (!done) { done = true; resolve(v); } };
+    const fin = (v) => { if (!done) { done = true; clearInterval(timer); resolve(v); } };
+    const end = (how) => { try { r[how](); } catch (e) {} };
+    const t0 = Date.now();
+    let asked = 0;
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if ((ctl.alive && !ctl.alive()) || now - t0 > LISTEN_MAX || (asked && now - asked > 2500)) { end("abort"); fin({ alts: [] }); }
+      else if (ctl.stop && !asked) { asked = now; end("stop"); }
+    }, 150);
     r.onresult = (e) => fin({ alts: [...e.results[0]].map((a) => a.transcript) });
     r.onerror = (e) => fin({ error: e.error });
     r.onnomatch = () => fin({ alts: [] });

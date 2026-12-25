@@ -5,7 +5,7 @@ export const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevic
 let lastUrl = null;
 export function release() { if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; } }
 
-// Ghi tới khi: người chơi bấm dừng (ctl.stop = true), im lặng silenceMs sau khi đã nói, hoặc hết maxMs.
+// Ghi tới khi: người chơi bấm dừng (ctl.stop = true), rời màn (ctl.alive() trả false), im lặng silenceMs sau khi đã nói, hoặc hết maxMs.
 // Trả về {url, buffer, ms}. Lỗi quyền micro ném Error có name "NotAllowedError".
 export async function record({ maxMs = 4000, silenceMs = 1200, ctl = {}, onLevel } = {}) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -30,7 +30,7 @@ export async function record({ maxMs = 4000, silenceMs = 1200, ctl = {}, onLevel
       if (onLevel) onLevel(rms);
       if (rms > 0.02) { spoke = true; quietSince = null; }
       else if (spoke) { quietSince = quietSince ?? now; if (now - quietSince > silenceMs) return done(); }
-      if (ctl.stop || now - t0 > maxMs) return done();
+      if (ctl.stop || (ctl.alive && !ctl.alive()) || now - t0 > maxMs) return done();
       setTimeout(tick, 50);
     };
     tick();

@@ -112,12 +112,14 @@ export async function logProbs(pcm) {
 
 // Ghi âm một lần rồi chấm theo câu mẫu. Trả về giống azure.assess: {json} | {nomatch:true} | {error}
 //   onStage("load" | "listen" | "score") để giao diện báo đang làm gì.
-export async function assess(text, isSent, onStage = () => {}) {
+export async function assess(text, isSent, onStage = () => {}, ctl = {}) {
   if (!targetWords(text)) return { error: t("Câu này có từ chưa có phiên âm (tên riêng), máy chưa chấm được trên thiết bị.") };
   try {
     if (!session) { onStage("load"); await warm(); }
+    ctl.stop = false; // bấm micro lúc đang nạp mô hình thì chưa tính là "dừng"
     onStage("listen");
-    const rec = await record({ maxMs: isSent ? 9000 : 4000, silenceMs: 1000 });
+    const rec = await record({ maxMs: isSent ? 9000 : 4000, silenceMs: 1000, ctl });
+    if (ctl.alive && !ctl.alive()) return { nomatch: true }; // đã rời màn: khỏi chấm
     if (!rec.buffer) return { error: t("Không đọc được bản ghi âm trên trình duyệt này.") };
     onStage("score");
     const { lp, T } = await logProbs(await to16k(rec.buffer));

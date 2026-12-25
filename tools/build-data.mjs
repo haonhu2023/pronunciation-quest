@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LISTS, ACCIDENTS, TWISTERS } from "./lists.mjs";
-import { ipaOf, stressInfo, endingOf, sentenceWords, known, arpa } from "./cmu-ipa.js";
+import { ipaOf, stressInfo, endingOf, sentenceWords, known, arpa, homophones } from "./cmu-ipa.js";
 import { FUNCTION_WORDS, tokensOf, isStrongToken } from "./function-words.mjs";
 
 const META = JSON.parse(fs.readFileSync(new URL("./meta.json", import.meta.url), "utf8"));
@@ -124,10 +124,16 @@ export const TWISTERS = ${JSON.stringify(twisters, null, 1)};
   for (const tw of twisters) addText(tw[0]);
   const map = {};
   for (const t of [...vocab].sort()) { const a = arpa(t); if (a) map[t] = a; }
+  // Hai từ của một cặp luyện phân biệt thì không bao giờ coi là đồng âm (CMUdict có biến thể vùng gộp âm)
+  const contrast = new Set([...worlds.flatMap((w) => w.pairs || []), ...accidents.map((a) => a.pair)].flatMap(([a, b]) => [`${a}|${b}`.toLowerCase(), `${b}|${a}`.toLowerCase()]));
+  const homo = {};
+  for (const t of Object.keys(map)) { const h = homophones(t).filter((x) => !contrast.has(`${t}|${x}`)); if (h.length) homo[t] = h.join(" "); }
   const arpaCode = `// TỆP SINH TỰ ĐỘNG – đừng sửa tay. Chạy: npm run build:data
 // Phiên âm CMUdict (ARPAbet, số = trọng âm) của mọi từ trong nội dung, cho bộ chấm âm vị trên máy.
 // Từ không có ở đây (tên riêng) thì câu đó chấm bằng cách khác.
 export const ARPA = ${JSON.stringify(map)};
+// Từ đồng âm của từng từ (cách nhau bằng dấu cách), để không trừ điểm khi trình duyệt ghi chính tả khác: missed → "mist"
+export const HOMO = ${JSON.stringify(homo)};
 `;
   return { code, problems, worlds, arpaCode };
 }

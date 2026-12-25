@@ -16,6 +16,22 @@ export function arpa(word) {
   const w = word.toLowerCase().replace(/[’]/g, "'");
   return (PRON_OVERRIDES[w] && PRON_OVERRIDES[w][0]) || dictionary[w] || null;
 }
+// Từ đồng âm trong CMUdict (missed → mist, right → write): máy ghi chữ nào cũng là đọc đúng. Từ một âm tiết thì bỏ qua số trọng âm.
+const soundKey = (a) => (a.match(/\d/g) || []).length === 1 ? a.replace(/\d/, "") : a;
+// Chỉ lấy cách đọc chính: cách đọc phụ gộp cả lỗi cần bắt (base ~ bass, will ~ we'll). Ngoại lệ là hai từ đọc hai kiểu thật.
+const HETERONYMS = new Set(["read", "lead"]);
+let bySound = null;
+export function homophones(word) {
+  if (!bySound) {
+    bySound = new Map();
+    for (const [w, a] of Object.entries(dictionary)) {
+      const m = w.match(/^([a-z']+)(\(\d\))?$/), k = soundKey(a);
+      if (m && (!m[2] || HETERONYMS.has(m[1]))) bySound.set(k, (bySound.get(k) || new Set()).add(m[1]));
+    }
+  }
+  const w = word.toLowerCase(), a = arpa(w);
+  return a ? [...(bySound.get(soundKey(a)) || [])].filter((x) => x !== w).sort() : [];
+}
 const isV = (t) => /\d$/.test(t);
 function vowelIPA(t) {
   const base = t.slice(0, -1), s = t.slice(-1);
