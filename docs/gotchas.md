@@ -22,6 +22,9 @@
 - Từ nào không có trong `src/data/arpa.js` thì câu đó không chấm trên máy (lùi về trình duyệt).
 - Số liệu đo và giới hạn công bố ở README mục "Chấm từng âm ngay trên máy"; đổi ngưỡng thì phải đo lại và sửa số liệu.
 - Unit test dùng log-prob thật trong `tests/fixtures/phone-lp.json`; e2e giả lập `window.__pq.local`.
+- Chạy thật không cần micro: thay `navigator.mediaDevices.getUserMedia` bằng `MediaStreamDestination` phát file wav (giọng tổng hợp
+  piper-tts), chuyển `fetch` mô hình sang máy chủ cục bộ. Nên làm lại mỗi khi sửa `local-model.js`, `recorder.js`, `phone-score.js`:
+  e2e chỉ dùng bản giả lập. Đổi luật chặn điểm (`CONFUSED`) thì đo cả từ đọc đúng lẫn đọc sai; chặn mọi âm bị báo lỗi làm trượt oan ~12%.
 - Mạng: tải mô hình cần các host huggingface.co, cdn-lfs.hf.co, cas-bridge.xethub.hf.co, us.aws.cdn.hf.co.
 
 ## Chấm điểm và chi phí

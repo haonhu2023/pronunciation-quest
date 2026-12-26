@@ -114,3 +114,20 @@ test("phiên âm: mọi từ/câu đọc được trong game đều có ARPAbet 
   assert.deepEqual(tokenize("I can't go, Larry!"), ["i", "can't", "go", "larry"]);
   assert.equal(ARPA.think, "TH IH1 NG K");
 });
+
+test("điểm từ: có âm bị báo lỗi thì chưa đạt (think → sink), từ bị nuốt gần hết thì là bỏ sót", () => {
+  const go = (words, ...toks) => { const { lp, T } = say(...toks); return interpret(toAssessment(words, scoreUnits(emitter(lp, T), buildUnits(words))), words.length > 1); };
+  const think = [W("think", "TH IH1 NG K")];
+  assert.equal(go(think, "θ", "ɪ", "ŋ", "k").score, 100);
+  const sink = go(think, "s", "ɪ", "ŋ", "k");
+  assert.ok(sink.score < 75 && sink.score >= 55, `think → sink: ${sink.score}`);
+  const s = go([W("see", "S IY1"), W("meeting", "M IY1 T IH0 NG")], "s", "iː", "ɪ");
+  assert.equal(s.words[1].type, "Omission");
+  assert.equal(s.errs[0].key, "Bỏ sót từ");
+  assert.ok(s.score <= 50);
+});
+test("điểm từ: lỗi lạ (k → p, thường do máy nghe nhầm) chỉ gợi ý, không chặn mức đạt", () => {
+  const cloud = [W("cloud", "K L AW1 D")], { lp, T } = say("p", "l", "aʊ", "d");
+  const a = interpret(toAssessment(cloud, scoreUnits(emitter(lp, T), buildUnits(cloud))), false);
+  assert.ok(a.errs.length === 1 && a.score >= 75, String(a.score));
+});

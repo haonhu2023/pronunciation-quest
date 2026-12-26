@@ -168,6 +168,14 @@ export const phoneScore = (s) => Math.max(0, Math.min(100, Math.round(100 * Math
 
 // Kết quả → JSON cùng dạng Azure Pronunciation Assessment (NBest[0].Words[].Phonemes[]) để dùng lại interpret().
 // Chỉ ghi "nghe thành âm gì" (NBestPhonemes) khi âm đó bị báo lỗi, để không đoán bừa.
+// Điểm từ là trung bình các âm, nhưng một âm sai rõ mà các âm khác đúng (think → "sink") thì trung bình vẫn ~85: người chơi
+// được tính là đạt dù máy vừa chỉ ra lỗi. Vì vậy từ có lỗi QUEN THUỘC (cặp âm người học hay nhầm, hoặc nuốt phụ âm cuối) tối đa
+// FLAGGED_MAX (dưới mức đạt 75, được đọc lại). Lỗi lạ (cloud: K → P) đa phần là máy nghe nhầm: vẫn hiện gợi ý, không chặn điểm.
+// Số đo cho lựa chọn này: README, mục chấm trên máy.
+const CONFUSED = { TH: "T S F D", DH: "D Z T", SH: "S", S: "SH Z", CH: "SH T", JH: "CH Z", Z: "S", R: "L", L: "R N", N: "L", V: "W B F", W: "V",
+  F: "P", P: "F B", B: "P", D: "T", G: "K", ZH: "SH" };
+const typical = (s, last) => isFlagged(s) && (s.heard === "-" ? last && CONS.includes(s.phone) : (CONFUSED[s.phone] || "").split(" ").includes(s.heard));
+export const FLAGGED_MAX = 70, GONE_RATIO = 0.75; // từ mất ≥ 75% số âm: coi là bỏ sót cả từ
 export function toAssessment(words, scored) {
   const W = words.map((w, wi) => {
     const ps = scored.filter((s) => s.word === wi);
@@ -177,8 +185,9 @@ export function toAssessment(words, scored) {
       if (flagged && s.heard !== "-" && s.heard !== s.phone) pa.NBestPhonemes = [{ Phoneme: ipaOf(s.heard), Score: 100 - acc }, { Phoneme: ipaOf(s.phone, s.stress), Score: acc }];
       return { Phoneme: ipaOf(s.phone, s.stress), PronunciationAssessment: pa };
     });
-    const acc = ps.length ? Math.round(Phonemes.reduce((a, p) => a + p.PronunciationAssessment.AccuracyScore, 0) / ps.length) : 0;
-    const gone = ps.length > 0 && ps.every((s) => s.heard === "-" && isFlagged(s));
+    const gone = ps.length > 0 && ps.filter((s) => s.heard === "-" && isFlagged(s)).length >= ps.length * GONE_RATIO;
+    const mean = ps.length ? Math.round(Phonemes.reduce((a, p) => a + p.PronunciationAssessment.AccuracyScore, 0) / ps.length) : 0;
+    const acc = gone ? 0 : ps.some((s, k) => typical(s, k === ps.length - 1)) ? Math.min(FLAGGED_MAX, mean) : mean;
     return { Word: w.text, PronunciationAssessment: { AccuracyScore: acc, ErrorType: gone ? "Omission" : "None" }, Phonemes };
   });
   const acc = W.length ? Math.round(W.reduce((a, w) => a + w.PronunciationAssessment.AccuracyScore, 0) / W.length) : 0;

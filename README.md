@@ -248,6 +248,11 @@ WebAssembly). Xóa mô hình bằng nút trong Cài đặt.
 | SpeechOcean762 tập test (1800 câu, ~33 nghìn âm, người học Trung Quốc, có điểm của người chấm) | Báo nhầm **4,5%** số âm người chấm cho là đúng; bắt được **50%** số âm người chấm cho 0 điểm (678 âm); tương quan với điểm người chấm r ≈ 0,40 |
 | Giọng bản ngữ (LibriSpeech, 736 từ) | Báo lỗi 0,51% số âm, 1,9% số từ |
 
+Từ có lỗi thuộc cặp âm hay nhầm (/θ/ → /s/, /l/ → /r/, /v/ → /b/…) hoặc nuốt phụ âm cuối được tối đa 70 điểm (chưa đạt, được đọc lại);
+lỗi khác chỉ hiện gợi ý. Từ mất từ 75% số âm trở lên tính là bỏ sót. Đo bằng **giọng tổng hợp** (một giọng Mỹ, không phải người học):
+đọc đúng 228 từ thì 7 từ bị dưới mức đạt (3%); đọc từ kia của cặp luyện (ship thay cho sheep…) 112 lần thì 39 lần bị dưới mức đạt (35%).
+Nghĩa là máy vẫn **bỏ lọt khoảng hai phần ba** số lần nhầm trong các cặp từ này, nhất là nguyên âm.
+
 Bắt tốt nhất các lỗi phụ âm: /ð/ → /z/, /θ/ → /s/, âm cuối hữu thanh ↔ vô thanh, bỏ âm cuối, /l/ → /r/. **Yếu với nguyên âm**
 (ngưỡng nguyên âm được đặt chặt để không bắt lỗi oan, nên bỏ sót nhiều). Ngưỡng được hiệu chỉnh trên người học **Trung Quốc**
 (SpeechOcean762 tập train, 1% báo nhầm cho mỗi âm), **chưa** kiểm trên người Việt. Azure vẫn chính xác hơn và có thêm điểm
