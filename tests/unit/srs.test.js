@@ -24,12 +24,20 @@ test("sai → hộp 1, quay lại ngày mai; đúng lần đầu → hộp 2 (3 
 test("đúng liên tiếp thì giãn 1 → 3 → 7 → 14 → 30 ngày, tối đa hộp 5; sai thì về hộp 1", () => {
   const s = defaultSave();
   let day = "2026-11-01";
-  review(s, word, 0, D(day));
+  day = review(s, word, 0, D(day)).due; // ôn đúng ngày hẹn
   const seen = [];
   for (let k = 0; k < 6; k++) { const r = review(s, word, 90, D(day)); seen.push(r.b); day = r.due; }
   assert.deepEqual(seen, [2, 3, 4, 5, 5, 5]);
   assert.equal(INTERVALS[4], 30);
   assert.equal(review(s, word, 50, D(day)).b, 1);
+});
+test("đọc đúng nhiều lần trong cùng một ngày không đẩy lịch ra xa; sai thì vẫn hẹn ngày mai dù làm lại đúng", () => {
+  const s = defaultSave(), d = D("2026-11-22");
+  for (let k = 0; k < 5; k++) review(s, word, 90, d);
+  assert.deepEqual(s.srs[itemKey(word)], { b: 2, due: "2026-11-25", s: 90 });
+  review(s, word, 40, d); review(s, word, 95, d);
+  assert.deepEqual(s.srs[itemKey(word)], { b: 1, due: "2026-11-23", s: 95 });
+  assert.equal(review(s, word, 90, D("2026-11-23")).b, 2); // đến hạn, đúng → mới lên hộp
 });
 test("dueItems: chỉ mục đến hạn, hạn sớm và hộp thấp trước, bỏ mục không còn trong dữ liệu", () => {
   const s = defaultSave();

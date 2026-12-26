@@ -1188,5 +1188,8 @@ export default {
   "Cá Heo": "Dolphin", "Khỉ Vàng": "Golden Monkey", "Chuột Túi": "Kangaroo", "Hải Cẩu": "Seal", "Chim Cánh Cụt": "Penguin",
   "Sư Tử": "Lion", "Ngựa Vằn": "Zebra", "Ốc Sên": "Snail", "Ong Mật": "Honeybee", "Cua Đá": "Rock Crab", "Lạc Đà": "Camel", "Hổ Con": "Tiger Cub",
   "Nâng cao: chấm bằng Azure": "Advanced: score with Azure",
-  "{n} thế giới chưa mở": "{n} worlds still locked"
+  "{n} thế giới chưa mở": "{n} worlds still locked",
+  "Làm lại câu sai {i}/{n}": "Redo missed {i}/{n}",
+  "Nghe lại câu chưa đạt": "Listen again to what you missed",
+  "đã sửa được": "fixed"
 };

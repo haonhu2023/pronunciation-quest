@@ -4,7 +4,7 @@ import { analyze } from "../engine/analyze.js";
 import { scoreWord, scoreSentence, scorePair, scoreStress } from "../engine/scoring.js";
 import { interpret } from "../engine/azure-interpret.js";
 import { CAT_NAME, logErr, logErrs, logPhonemes, store } from "../engine/game.js";
-import { review } from "../engine/srs.js";
+import { review, PASS, itemKey } from "../engine/srs.js";
 import { track } from "./rewards.js";
 import { pickScorer, azureUsed, countAzure } from "../engine/scorer.js";
 import { local } from "./local-model.js";
@@ -32,33 +32,68 @@ export function recordAnswer(item, score, ms) {
 // Azure không; "drill" còn làm Mo nhắc đích danh từ vừa đọc sai, xem fx.js moLine())
 export let currentMode = "stage";
 export const setMode = (m) => { currentMode = m; };
+// Buổi luyện tập (không phải màn tính sao): câu chưa đạt được hỏi lại một lần ở cuối buổi, tối đa RETRY_MAX câu.
+// Điểm của buổi vẫn là điểm lần đầu; lịch ôn vẫn hẹn ngày mai.
+const RETRY_MODES = new Set(["quick", "review", "drill"]), RETRY_MAX = 3;
+const RECAP_MODES = new Set([...RETRY_MODES, "stage", "level"]), RECAP_MAX = 6;
 // adapt(idx, scores, items): tùy chọn, được gọi sau mỗi câu và có thể thay phần đuôi `items` tại chỗ (độ khó thích ứng)
 export function play({ items, onExit, onFinish, mode = "stage", adapt }) {
-  const scores = [];
-  let idx = 0, shownAt = 0;
+  const scores = [], fixed = new Set();
+  let idx = 0, shownAt = 0, redo = null; // redo: danh sách câu đang làm lại (null = vòng chính)
   currentMode = mode;
+  const finish = () => {
+    onFinish(scores, items);
+    if (RECAP_MODES.has(mode)) recap(items, scores, fixed);
+  };
   const next = (score) => {
-    scores.push(score);
+    const item = redo ? redo[idx] : items[idx];
     // Mọi câu trả lời đều được ghi nhận và lưu ngay, để không mất nếu người chơi thoát giữa chừng
-    recordAnswer(items[idx], score, performance.now() - shownAt);
-    if (adapt && idx + 1 < items.length) adapt(idx, scores, items);
+    recordAnswer(item, score, performance.now() - shownAt);
+    if (redo) { if (score >= PASS) fixed.add(itemKey(item)); }
+    else {
+      scores.push(score);
+      if (adapt && idx + 1 < items.length) adapt(idx, scores, items);
+    }
     idx++;
-    idx >= items.length ? onFinish(scores, items) : show();
+    if (idx < (redo || items).length) return show();
+    if (!redo && RETRY_MODES.has(mode)) {
+      const miss = items.filter((_, k) => scores[k] < PASS).slice(0, RETRY_MAX);
+      if (miss.length) { redo = miss; idx = 0; return show(); }
+    }
+    finish();
   };
   function show() {
-    const item = items[idx];
+    const list = redo || items, item = list[idx], n = { i: idx + 1, n: list.length };
     shownAt = performance.now();
-    app().innerHTML = `<button class="back" id="bk">✕ ${t("Thoát")}</button>
-      <div class="progress"><i style="width:${(idx / items.length) * 100}%"></i></div>
-      <p class="sub" style="text-align:center">${t("Câu {i}/{n}", { i: idx + 1, n: items.length })} · ${CAT_NAME[item.cat] || t("Tổng hợp")}</p>
+    app().innerHTML = `<button class="back" id="bk">✕ ${redo ? t("Bỏ qua") : t("Thoát")}</button>
+      <div class="progress"><i style="width:${(idx / list.length) * 100}%"></i></div>
+      <p class="sub" style="text-align:center">${redo ? `🔁 ${t("Làm lại câu sai {i}/{n}", n)}` : t("Câu {i}/{n}", n)} · ${CAT_NAME[item.cat] || t("Tổng hợp")}</p>
       <p class="keys">${t("⌨️ 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục")}</p>
       <div class="card" id="card"></div>`;
-    $("#bk").onclick = onExit;
+    $("#bk").onclick = redo ? finish : onExit; // buổi luyện đã xong: bỏ vòng làm lại vẫn được tính đủ thưởng
     if (window.__pq) window.__pq.lastItem = item; // móc cho kiểm thử
     RENDER[item.type](item, $("#card"), next);
     focusCard($("#card"));
   }
   show();
+}
+// Chữ và phiên âm của một câu hỏi, để nghe lại ở màn kết quả
+const recapText = ({ type, d }) =>
+  type === "listen" || type === "pairsay" ? { text: `${d[0]}, ${d[1]}`, ipa: `${d[2]} ≠ ${d[3]}` }
+  : type === "accident" ? { text: d.say, ipa: "" }
+  : { text: d[0], ipa: type === "word" ? d[1] : "" };
+// Thêm dưới màn kết quả: những câu chưa đạt, bấm để nghe lại mẫu
+function recap(items, scores, fixed) {
+  const miss = [...new Map(items.filter((_, k) => scores[k] < PASS).map((it) => [itemKey(it), it]))].slice(0, RECAP_MAX);
+  if (!miss.length) return;
+  const el = document.createElement("div");
+  el.className = "card recap";
+  el.innerHTML = `<h3>👂 ${t("Nghe lại câu chưa đạt")}</h3>${miss.map(([k, it]) => {
+    const { text, ipa } = recapText(it);
+    return `<button class="rcp" data-say="${esc(text)}"><span>🔊 <b>${esc(text)}</b> <small>${esc(ipa)}</small></span>${fixed.has(k) ? `<small class="w-ok">✓ ${t("đã sửa được")}</small>` : ""}</button>`;
+  }).join("")}`;
+  el.querySelectorAll(".rcp").forEach((b) => (b.onclick = () => speak(b.dataset.say, 0.7)));
+  app().appendChild(el);
 }
 const nextBtn = (done, score, label = t("Tiếp tục →")) => {
   const b = document.createElement("div"); b.className = "row";

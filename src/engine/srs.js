@@ -15,6 +15,9 @@ export function itemKey(item) {
 export function review(save, item, score, now = Date.now()) {
   if (!item || !item.w) return null;
   const k = itemKey(item), cur = save.srs[k];
+  // Đọc đúng khi CHƯA đến hạn (chơi lại trong ngày, câu làm lại cuối buổi) không chứng tỏ đã nhớ lâu: giữ nguyên lịch.
+  // Thiếu dòng này thì đúng 4 lần liền trong một buổi là 30 ngày sau mới gặp lại.
+  if (cur && score >= PASS && cur.due > dayStr(now)) { cur.s = Math.round(score); return cur; }
   const b = score >= PASS ? Math.min(INTERVALS.length, cur ? cur.b + 1 : 2) : 1;
   return (save.srs[k] = { b, due: addDays(dayStr(now), INTERVALS[b - 1]), s: Math.round(score) });
 }

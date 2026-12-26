@@ -25,7 +25,9 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 4. **Nghe nhiều giọng**: câu nghe đổi giọng vùng và tốc độ mỗi lần phát (high variability phonetic training).
 5. **Chẩn đoán lỗi + khẩu hình**: máy gọi tên lỗi. Nút **👄 Xem khẩu hình** hiện sơ đồ "Âm đúng" cạnh "Bạn đang đọc".
 6. **Ghi âm để so sánh**: ghi giọng mình, xem dạng sóng, nghe "Mẫu rồi mình". Âm thanh chỉ nằm trong máy.
-7. **Ôn hôm nay** (ôn tập ngắt quãng kiểu Leitner): mục sai quay lại ngày mai; đúng thì giãn dần 3 → 7 → 14 → 30 ngày.
+7. **Ôn hôm nay** (ôn tập ngắt quãng kiểu Leitner): mục sai quay lại ngày mai; đúng thì giãn dần 3 → 7 → 14 → 30 ngày. Đọc đúng lại khi chưa đến hạn không làm giãn lịch.
+   Trong **Luyện 5 phút**, **Ôn hôm nay** và **Luyện đúng lỗi**, tối đa 3 câu sai được hỏi lại ngay cuối buổi (điểm vẫn tính lần đầu);
+   màn kết quả liệt kê các câu chưa đạt để bấm nghe lại.
 8. **Hồ sơ**: 8 thẻ tiến bộ có đường xu hướng, bảng số liệu, lỗi gặp nhiều nhất, huy hiệu, kỷ lục.
 
 **Vui và giữ thói quen**

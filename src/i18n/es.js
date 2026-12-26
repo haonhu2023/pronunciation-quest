@@ -1205,5 +1205,8 @@ export default {"Cấp {n}":"Nivel {n}",
 "Lạc Đà":"Camello",
 "Hổ Con":"Cachorro de Tigre",
   "Nâng cao: chấm bằng Azure": "Avanzado: puntuar con Azure",
-  "{n} thế giới chưa mở": "{n} mundos aún bloqueados"
+  "{n} thế giới chưa mở": "{n} mundos aún bloqueados",
+  "Làm lại câu sai {i}/{n}": "Repite los fallos {i}/{n}",
+  "Nghe lại câu chưa đạt": "Vuelve a escuchar lo que fallaste",
+  "đã sửa được": "corregido"
 };

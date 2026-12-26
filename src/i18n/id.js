@@ -1205,5 +1205,8 @@ export default {"Cấp {n}":"Level {n}",
 "Lạc Đà":"Unta",
 "Hổ Con":"Anak Harimau",
   "Nâng cao: chấm bằng Azure": "Lanjutan: penilaian dengan Azure",
-  "{n} thế giới chưa mở": "{n} dunia masih terkunci"
+  "{n} thế giới chưa mở": "{n} dunia masih terkunci",
+  "Làm lại câu sai {i}/{n}": "Ulangi yang salah {i}/{n}",
+  "Nghe lại câu chưa đạt": "Dengarkan lagi yang belum tepat",
+  "đã sửa được": "sudah benar"
 };

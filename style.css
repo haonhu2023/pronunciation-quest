@@ -303,6 +303,9 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .lgr{width:2em;text-align:right;font-variant-numeric:tabular-nums;opacity:.8}
 .lgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lgx{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Màn kết quả: các câu chưa đạt, bấm để nghe lại */
+.recap h3{margin:0 0 6px}
+.rcp{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 0;background:none;color:var(--text);font-weight:400;text-align:left;border-radius:0;border-top:1px solid var(--card2)}
 /* Phần gập lại: nội dung ít dùng, bấm mới mở */
 .fold>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
 details.fold:not(.card)>summary{padding:10px 4px;color:var(--mut)}
