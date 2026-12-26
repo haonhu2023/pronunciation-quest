@@ -157,9 +157,9 @@ test("⏰ Cài đặt: tải lịch nhắc .ics theo giờ đã chọn", async (
   expect(txt).toContain("\r\n");
 });
 
-test("🎮 Lần đầu: chọn Mo hiền, chơi thử 3 câu tai nạn rồi được mời kiểm tra", async ({ page }) => {
+test("🎮 Lần đầu: chọn mục đích học, chơi thử 3 câu tai nạn rồi được mời kiểm tra", async ({ page }) => {
   await page.goto("/");
-  await page.locator('input[name=obmo][value="hien"]').check();
+  await page.locator('input[name=obtopic][value="travel"]').check();
   await page.locator("#ob-try").click();
   for (let k = 0; k < 3; k++) {
     await page.waitForFunction((n) => window.__pq && window.__pq.lastItem && document.querySelector(".acc"), k);
@@ -167,7 +167,7 @@ test("🎮 Lần đầu: chọn Mo hiền, chơi thử 3 câu tai nạn rồi đ
   }
   await expect(page.locator("h2")).toHaveText("🚑 2/3 tai nạn được phát hiện!");
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem("pq-save-v3")).settings);
-  expect(st).toMatchObject({ mo: "hien", onboarded: true });
+  expect(st).toMatchObject({ topic: "travel", onboarded: true });
   await page.locator("#go-diag2").click();
   await expect(page.locator(".card").first()).toBeVisible();
 });

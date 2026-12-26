@@ -12,7 +12,7 @@ import { canRecord, record, drawWave, release } from "./recorder.js";
 import { $, app, nav, toast, downloadBlob } from "./dom.js";
 import { t, gloss, LANG } from "../i18n/index.js";
 
-export const APP_VERSION = "3.23.0";
+export const APP_VERSION = "3.24.0";
 const P = () => store.save.pilot;
 
 export function pilotCardHTML() {

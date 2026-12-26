@@ -43,6 +43,7 @@ Vì vậy game kết hợp hai thứ: (1) thứ tự ưu tiên rút từ nghiên
 - Sewell (2021), Functional load and the teaching-learning relationship in L2 pronunciation — https://www.frontiersin.org/articles/10.3389/fcomm.2021.627378
 - Levis, Pronunciation in Language Teaching — https://iastate.pressbooks.pub/teachingpronunciation/chapter/chapter-2-pronunciation-in-language-teaching/
 - SpeechOcean762: an open-source non-native English speech corpus for pronunciation assessment (Zhang et al. 2021) — https://arxiv.org/abs/2104.01378
+- Ryan, R. M. & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. American Psychologist, 55(1) — cơ sở cho “Câu dùng ngay”, “Nghe mình tiến bộ” (trích theo trí nhớ, chưa mở lại toàn văn)
 - Simple and Effective Zero-shot Cross-lingual Phoneme Recognition (Xu et al. 2021) — https://arxiv.org/abs/2109.11680
 
 Chưa xác minh được: trang toàn văn của nghiên cứu ĐH Cần Thơ (bị chặn mạng trong phiên này), tỉ lệ lỗi cụ thể của /ʃ ʒ dʒ/, và nghiên cứu về lẫn n/l theo phương ngữ.

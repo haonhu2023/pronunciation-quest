@@ -5,6 +5,7 @@ import { scoreWord, scoreSentence, scorePair, scoreStress } from "../engine/scor
 import { interpret } from "../engine/azure-interpret.js";
 import { CAT_NAME, logErr, logErrs, logPhonemes, store } from "../engine/game.js";
 import { review, PASS, itemKey } from "../engine/srs.js";
+import { topicName } from "../engine/topics.js";
 import { track } from "./rewards.js";
 import { pickScorer, azureUsed, countAzure } from "../engine/scorer.js";
 import { local } from "./local-model.js";
@@ -34,7 +35,7 @@ export let currentMode = "stage";
 export const setMode = (m) => { currentMode = m; };
 // Buổi luyện tập (không phải màn tính sao): câu chưa đạt được hỏi lại một lần ở cuối buổi, tối đa RETRY_MAX câu.
 // Điểm của buổi vẫn là điểm lần đầu; lịch ôn vẫn hẹn ngày mai.
-const RETRY_MODES = new Set(["quick", "review", "drill"]), RETRY_MAX = 3;
+const RETRY_MODES = new Set(["quick", "review", "drill", "topic"]), RETRY_MAX = 3;
 const RECAP_MODES = new Set([...RETRY_MODES, "stage", "level"]), RECAP_MAX = 6;
 // adapt(idx, scores, items): tùy chọn, được gọi sau mỗi câu và có thể thay phần đuôi `items` tại chỗ (độ khó thích ứng)
 export function play({ items, onExit, onFinish, mode = "stage", adapt }) {
@@ -67,7 +68,7 @@ export function play({ items, onExit, onFinish, mode = "stage", adapt }) {
     shownAt = performance.now();
     app().innerHTML = `<button class="back" id="bk">✕ ${redo ? t("Bỏ qua") : t("Thoát")}</button>
       <div class="progress"><i style="width:${(idx / list.length) * 100}%"></i></div>
-      <p class="sub" style="text-align:center">${redo ? `🔁 ${t("Làm lại câu sai {i}/{n}", n)}` : t("Câu {i}/{n}", n)} · ${CAT_NAME[item.cat] || t("Tổng hợp")}</p>
+      <p class="sub" style="text-align:center">${redo ? `🔁 ${t("Làm lại câu sai {i}/{n}", n)}` : t("Câu {i}/{n}", n)} · ${item.cat === "topic" ? `💬 ${topicName(item.w)}` : CAT_NAME[item.cat] || t("Tổng hợp")}</p>
       <p class="keys">${t("⌨️ 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục")}</p>
       <div class="card" id="card"></div>`;
     $("#bk").onclick = redo ? finish : onExit; // buổi luyện đã xong: bỏ vòng làm lại vẫn được tính đủ thưởng

@@ -2,6 +2,16 @@
 
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
+
+## 💬 Học đúng thứ mình cần, và dễ quay lại (v3.24)
+Dựa trên ba nhu cầu của thuyết tự quyết (Ryan & Deci, 2000: tự chủ, thấy mình có năng lực, gắn kết), thay vì thêm phần thưởng:
+- **Câu dùng ngay:** người chơi chọn học để làm gì (giao tiếp hằng ngày, du lịch, công việc, phỏng vấn/du học), mỗi mục 12 câu nói được ngoài đời.
+  Tiến độ đếm bằng "nói được 5/12 câu" (lần đọc gần nhất từ 75 điểm). Luyện 5 phút có 1–2 câu lấy từ mục này. Soạn ở `TOPICS` trong `tools/lists.mjs`.
+- **Nghe mình tiến bộ** (Hồ sơ): ghi cùng một câu lúc mới học và vài tuần sau, nghe liền hai bản. Bản ghi chỉ nằm trên máy (IndexedDB), xóa được, không có trong file sao lưu.
+- **Quay lại nhẹ nhàng:** nghỉ từ 3 ngày thì buổi đầu chỉ 4 câu; Mo nhắc tổng số ngày đã luyện (không bao giờ mất) thay vì nói về chuỗi đã đứt.
+
+Giới hạn: đây là lựa chọn thiết kế theo lý thuyết, **chưa đo trên người dùng thật** xem có làm người học quay lại nhiều hơn không.
+
 ## Chạy
 Cần **Node ≥ 18**:
 ```bash
@@ -301,6 +311,8 @@ src/engine/              logic thuần (test được bằng Node)
   game.js                trạng thái, lộ trình, mở khóa, tạo câu hỏi
   storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
   srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
+  topics.js              câu dùng ngay theo mục đích học
+  habit.js               tổng ngày luyện, ngày nghỉ, lúc mời ghi giọng
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc
   voices.js              chọn giọng vùng, tốc độ (nghe nhiều giọng)
   events.js              một cửa cho mọi hành động: thống kê, kỷ lục, thời gian, nhiệm vụ, huy hiệu

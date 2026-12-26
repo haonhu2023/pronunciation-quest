@@ -5,6 +5,7 @@ import { familyOf } from "../data/humor.js";
 import { phonesFromError, FINAL_KEYS, lastPhone, phoneOfLetters } from "./err-phone.js";
 import { dueItems, itemKey } from "./srs.js";
 import { shuffle, dayStr } from "./util.js";
+import { pickTopic } from "./topics.js";
 
 export const SESSION_SIZE = 8, SESSION_DUE = 4;
 export const accidentItem = (a) => ({ type: "accident", d: a, cat: a.cat, w: a.cat });
@@ -24,18 +25,21 @@ export function warmupItems() {
   return out;
 }
 
-// Phiên 5 phút: tối đa 4 thẻ đến hạn → bù câu nhóm yếu → 1 câu tai nạn ở giữa; không lặp
-export function buildSession(save, now = Date.now()) {
+// Phiên 5 phút: tối đa 4 thẻ đến hạn → 1 cặp từ → 1-2 câu dùng ngay theo mục đích học → bù câu nhóm yếu → 1 câu tai nạn ở giữa; không lặp.
+// size nhỏ hơn (COMEBACK_SIZE) dùng cho buổi đầu sau khi nghỉ vài ngày.
+export function buildSession(save, now = Date.now(), size = SESSION_SIZE) {
   const seen = new Set(), out = [];
   const add = (it) => { const k = itemKey(it); if (!seen.has(k)) { seen.add(k); out.push(it); } };
-  dueItems(save, now, SESSION_DUE).forEach(add);
+  dueItems(save, now, Math.min(SESSION_DUE, size >> 1)).forEach(add);
   // 1 câu "nói cho máy phân biệt" ở nhóm yếu nhất có cặp từ
   const pw = [...REAL].filter((w) => w.pairs).sort((a, b) => need(b) - need(a))[0];
-  if (pw && out.length < SESSION_SIZE - 2) add(pairsayItem(pw, pickByTier(pw.pairs, 1, tierFor(save, pw.cat))[0]));
-  for (const it of weakItems()) { if (out.length >= SESSION_SIZE - 1) break; if (it.type !== "pairsay") add(it); }
+  if (pw && out.length < size - 2) add(pairsayItem(pw, pickByTier(pw.pairs, 1, tierFor(save, pw.cat))[0]));
+  const room = size - 1 - out.length; // chừa 1 chỗ cho câu tai nạn
+  pickTopic(save, Math.min(room, size === SESSION_SIZE && room > 2 ? 2 : 1), { now }).forEach(add);
+  for (const it of weakItems()) { if (out.length >= size - 1) break; if (it.type !== "pairsay") add(it); }
   const acc = accidentItem(pickAccident(save, new Set(out.filter((i) => i.type === "accident").map((i) => i.d.id))));
   if (!seen.has(itemKey(acc))) out.splice(Math.min(out.length, 3), 0, acc);
-  return out.slice(0, SESSION_SIZE);
+  return out.slice(0, size);
 }
 
 // Tuần ISO 8601, ví dụ "2026-W47" (tuần bắt đầu thứ Hai)

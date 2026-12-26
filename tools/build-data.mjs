@@ -4,7 +4,7 @@
 // build() cũng được test dùng để bảo đảm file sinh ra luôn khớp nguồn và nội dung hợp lệ.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { LISTS, ACCIDENTS, TWISTERS } from "./lists.mjs";
+import { LISTS, ACCIDENTS, TWISTERS, TOPICS } from "./lists.mjs";
 import { ipaOf, stressInfo, endingOf, sentenceWords, known, arpa, homophones } from "./cmu-ipa.js";
 import { FUNCTION_WORDS, tokensOf, isStrongToken } from "./function-words.mjs";
 
@@ -97,6 +97,11 @@ export function build() {
     return [text, vi, cat];
   });
   dup(twisters, (x) => x[0], "twisters");
+  // 💬 Câu dùng ngay: mọi từ phải có phiên âm (không cho tên riêng) để bộ chấm trên máy chấm được
+  for (const [id, list] of Object.entries(TOPICS)) {
+    dup(list, (x) => x[0], `topics.${id}`);
+    for (const [s] of list) for (const t of sentenceWords(s)) if (!known(t)) problems.push(`topics.${id}: "${t}" trong "${s}" không có trong CMUdict`);
+  }
   const code = `// TỆP SINH TỰ ĐỘNG – đừng sửa tay. Sửa tools/lists.mjs hoặc tools/meta.json rồi chạy: npm run build:data
 // IPA, đáp án đuôi -s/-ed và vị trí trọng âm lấy từ CMUdict (tools/cmu-ipa.js).
 // pairs: [từ A, từ B, IPA A, IPA B, bậc] · words: [từ, IPA, nghĩa, bậc] · sentences: [câu, nghĩa, bậc]
@@ -112,6 +117,9 @@ export const ACCIDENTS = ${JSON.stringify(accidents, null, 1)};
 
 // 🌀 Câu líu lưỡi: [câu, nghĩa, nhóm lỗi]
 export const TWISTERS = ${JSON.stringify(twisters, null, 1)};
+
+// 💬 Câu dùng ngay theo mục đích học: {mục đích: [[câu, nghĩa]]}
+export const TOPICS = ${JSON.stringify(TOPICS, null, 1)};
 `;
   // Phiên âm ARPAbet của mọi từ có trong nội dung: bộ chấm âm vị trên máy (engine/phone-score.js) cần chuỗi âm vị đích.
   const vocab = new Set();
@@ -122,6 +130,7 @@ export const TWISTERS = ${JSON.stringify(twisters, null, 1)};
   }
   for (const a of accidents) { addText(a.say); addText(a.wrong); }
   for (const tw of twisters) addText(tw[0]);
+  for (const list of Object.values(TOPICS)) for (const d of list) addText(d[0]);
   const map = {};
   for (const t of [...vocab].sort()) { const a = arpa(t); if (a) map[t] = a; }
   // Hai từ của một cặp luyện phân biệt thì không bao giờ coi là đồng âm (CMUdict có biến thể vùng gộp âm)

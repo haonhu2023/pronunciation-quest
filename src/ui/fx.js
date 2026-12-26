@@ -3,6 +3,7 @@ import { store, errCountToday } from "../engine/game.js";
 import { outfitIcon } from "../engine/shop.js";
 import { setting } from "../engine/events.js";
 import { onReward } from "./rewards.js";
+import { activeDays, isComeback, COMEBACK_SIZE } from "../engine/habit.js";
 import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, DRILL_LINES, GREETINGS, familyOf, greetStreak } from "../data/humor.js";
 import { t, fmt } from "../i18n/index.js";
 import { esc } from "../engine/util.js";
@@ -80,5 +81,7 @@ export function moHTML(text, mood = "") {
 export function moGreeting(now = new Date()) {
   const h = now.getHours(), s = store.save, G = GREETINGS[persona()];
   const hi = h < 11 ? t("Chào buổi sáng") : h < 14 ? t("Chào buổi trưa") : h < 18 ? t("Chào buổi chiều") : t("Chào buổi tối");
+  // Nghỉ vài ngày: không trách, nhắc phần không mất và việc nhỏ để bắt đầu lại
+  if (s.diag && isComeback(s, now.getTime())) return `${hi}! ${t("Mừng bạn quay lại! Bạn đã luyện {n} ngày, công sức đó vẫn còn nguyên. Hôm nay chỉ {k} câu thôi nhé.", { n: Math.max(1, activeDays(s)), k: COMEBACK_SIZE })}`;
   return `${hi}! ${!s.diag ? G.new : s.streak >= 3 ? greetStreak(persona(), s.streak) : G.plain}`;
 }

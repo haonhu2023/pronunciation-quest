@@ -4,6 +4,7 @@ export const SAVE_VERSION = 3;
 export const LEGACY_KEYS = ["pq-save-v2"];
 const FALLBACK_KEY = "pq-save-v3";
 const DB = "pronunciation-quest", STORE = "kv", ID = "save";
+export const VOICE_KEY = "voice"; // nhật ký giọng nói: {first, last}, mỗi bản {d, type, buf}
 
 export function defaultSave() {
   return {
@@ -175,6 +176,16 @@ export const flush = () => last;
 export async function wipe() {
   await last;
   const db = await openDb();
-  if (db) { try { await tx(db, "readwrite", (s) => s.delete(ID)); } catch (e) {} }
+  if (db) { try { await tx(db, "readwrite", (s) => { s.delete(VOICE_KEY); return s.delete(ID); }); } catch (e) {} }
   for (const k of [FALLBACK_KEY, ...LEGACY_KEYS]) { try { localStorage.removeItem(k); } catch (e) {} }
+}
+// Dữ liệu lớn không nằm trong bản lưu tiến độ (bản ghi giọng). kvSet trả về false nếu không ghi được; giá trị null = xóa.
+export async function kvGet(k) {
+  const db = await openDb();
+  try { return db ? await tx(db, "readonly", (s) => s.get(k)) : null; } catch (e) { return null; }
+}
+export async function kvSet(k, v) {
+  const db = await openDb();
+  if (!db) return false;
+  try { await tx(db, "readwrite", (s) => (v == null ? s.delete(k) : s.put(v, k))); return true; } catch (e) { return false; }
 }

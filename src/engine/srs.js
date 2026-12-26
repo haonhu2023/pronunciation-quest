@@ -1,5 +1,5 @@
 // Ôn tập ngắt quãng kiểu Leitner: mục nào sai sẽ quay lại sớm, mục đúng nhiều lần thì giãn dần.
-import { WORLDS, ACCIDENTS } from "../data/worlds.js";
+import { WORLDS, ACCIDENTS, TOPICS } from "../data/worlds.js";
 import { dayStr, addDays } from "./util.js";
 
 // Hộp 1..5 → số ngày tới lần ôn tiếp theo
@@ -36,6 +36,7 @@ function buildIndex() {
     (w.sentences || []).forEach((d) => add(w, "sent", d));
   }
   for (const a of ACCIDENTS) { const it = { type: "accident", d: a, cat: a.cat, w: a.cat }; index.set(itemKey(it), it); }
+  for (const [id, list] of Object.entries(TOPICS)) list.forEach((d) => add({ id, cat: "topic" }, "sent", d));
   return index;
 }
 export const lookup = (key) => (index || buildIndex()).get(key) || null;

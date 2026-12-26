@@ -8,7 +8,7 @@ import { challengeReady, challengeItems, finishChallenge, adaptTail } from "../e
 import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
 import { azure } from "./azure-client.js";
 import { local, MODEL_MB } from "./local-model.js";
-import { SR, useAz, canSpeak } from "./audio.js";
+import { SR, useAz, canSpeak, speak } from "./audio.js";
 import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
 import { play, RENDER, setMode } from "./play.js";
 import { buildSession, twisterOfWeek, warmupItems, errDrill, topErrors, DRILL_MIN } from "../engine/session.js";
@@ -22,7 +22,7 @@ import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
 import { shareCard, shareTwister, shareWeek } from "./share.js";
 import { pilotCardHTML, bindPilot } from "./pilot-ui.js";
-import { t, LANG, LANGS, L1, l1FromNav } from "../i18n/index.js";
+import { t, gloss, LANG, LANGS, L1, l1FromNav } from "../i18n/index.js";
 import { PROFILES } from "../data/profiles.js";
 import { questText } from "../engine/quests.js";
 import { errName } from "../engine/analyze.js";
@@ -37,6 +37,9 @@ import { FOCUS, PHONES, mouthSVG, phoneCaption } from "./mouth.js";
 import { dueItems, countDue, itemKey, PASS } from "../engine/srs.js";
 import { pathCardHTML, bindPathCard, setPathHome, pathScreen, startLevel } from "./path.js";
 import { currentLevel, totalLevels } from "../engine/path.js";
+import { TOPIC_IDS, TOPIC_ICON, TOPIC_SET, topicName, topicOf, topicItems, canSay, sayCount, pickTopic } from "../engine/topics.js";
+import { activeDays, isComeback, COMEBACK_SIZE } from "../engine/habit.js";
+import { renderDiary, inviteDiary } from "./voice-diary.js";
 import { leagueResultHTML, leagueTileHTML, bindLeagueCard } from "./league.js";
 
 // Việc hôm nay: mục tiêu phút + 3 nhiệm vụ, nằm ngay dưới nút chính. Bấm một nhiệm vụ là vào đúng chỗ để làm nó.
@@ -49,7 +52,7 @@ function todayHTML() {
   return `<div class="today">
     <div class="goal"><span>🎯 ${t("Mục tiêu {n} phút", { n: g.goalSecs / 60 })}</span><div class="track"><i style="width:${pct}%;background:${g.hit ? "var(--ok)" : "var(--pri)"}"></i></div><b>${g.hit ? "✅" : `${mins}/${g.goalSecs / 60}′`}</b></div>
     <ul class="quests">${q.list.map((it, k) => `<li class="${it.done ? "qdone" : ""}"><button type="button" class="qgo" data-q="${k}" ${it.done ? "disabled" : ""}><span>${it.done ? "✅" : "⬜"} ${esc(questText(it))}</span><small>${it.prog}/${it.goal}${it.done ? "" : " ›"}</small></button></li>`).join("")}</ul>
-    <div class="sub" style="margin:0">${q.bonus ? t("🎁 Đã nhận thưởng hoàn thành cả 3 nhiệm vụ") : t("Xong cả 3 nhiệm vụ: thưởng thêm 50 XP")}${store.save.freeze ? ` · 🧊 ${t("{n} đóng băng", { n: store.save.freeze })}` : ""}</div></div>`;
+    <div class="sub" style="margin:0">${q.bonus ? t("🎁 Đã nhận thưởng hoàn thành cả 3 nhiệm vụ") : t("Xong cả 3 nhiệm vụ: thưởng thêm 50 XP")}${store.save.freeze ? ` · 🧊 ${t("{n} đóng băng", { n: store.save.freeze })}` : ""}${activeDays(store.save) ? ` · 📆 ${t("đã luyện {n} ngày", { n: activeDays(store.save) })}` : ""}</div></div>`;
 }
 function startQuest(it) {
   const open = (cat) => { const i = WORLDS.findIndex((w) => w.cat === cat); return i >= 0 && unlocked(i) ? i : 0; };
@@ -91,9 +94,10 @@ function drillCard() {
 }
 // 🎮 Các trò chơi phụ, gom vào một lưới
 function modesCard() {
-  const b = store.save.best, { week } = twisterOfWeek(), tw = store.save.twist.week === week ? store.save.twist.best : 0;
+  const tp = topicOf(store.save), b = store.save.best, { week } = twisterOfWeek(), tw = store.save.twist.week === week ? store.save.twist.best : 0;
   return `<div class="card modes"><b>🎮 ${t("Chế độ chơi nhanh")}</b>
-    <div class="mgrid"><button class="mode" id="go-speed"><span>⚡</span><b>${t("Tốc độ")}</b><small>${t("60 giây · kỷ lục {n}", { n: b.speed || 0 })}</small></button>
+    <div class="mgrid"><button class="mode wide" id="go-topic"><span>${TOPIC_ICON[tp]}</span><b>${t("Câu dùng ngay")} · ${topicName(tp)}</b><small>${t("nói được {n}/{m} câu", { n: sayCount(store.save, tp), m: topicItems(tp).length })}</small></button>
+    <button class="mode" id="go-speed"><span>⚡</span><b>${t("Tốc độ")}</b><small>${t("60 giây · kỷ lục {n}", { n: b.speed || 0 })}</small></button>
     <button class="mode" id="go-surv"><span>❤️</span><b>${t("Sinh tồn")}</b><small>${t("3 mạng · kỷ lục {n}", { n: b.survival || 0 })}</small></button>
     <button class="mode twist" id="go-twist"><span>🌀</span><b>${t("Líu lưỡi tuần này")}</b><small>${tw ? t("kỷ lục {n}", { n: tw }) : t("chưa thử")}</small></button>
     ${leagueTileHTML()}</div></div>`;
@@ -114,17 +118,17 @@ export function home() {
   nav("home");
   const rec = recommended();
   const due = countDue(store.save);
-  const onboard = needsOnboarding();
+  const onboard = needsOnboarding(), back = isComeback(store.save);
   const open = WORLDS.map((w, i) => [w, i]).filter(([, i]) => unlocked(i)), shut = WORLDS.map((w, i) => [w, i]).filter(([, i]) => !unlocked(i));
   app().innerHTML = (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : (!store.save.diag ? `<div class="card hero"><h2>🩺 ${t("Bắt đầu bằng bài kiểm tra đầu vào")}</h2>
       <p>${L1 === "vi" ? t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length }) : t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người học tiếng Anh hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length })}</p>
       <button id="go-diag">${t("Kiểm tra ngay")}</button></div>`
-    : `<div class="card hero main"><button class="big" id="go-quick">▶️ ${t("Luyện 5 phút")}</button>
-      <p class="sub" style="margin:8px 0 10px;text-align:center">${t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: due })}</b> · ` : ""}${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
+    : `<div class="card hero main"><button class="big" id="go-quick">▶️ ${back ? t("Khởi động lại 2 phút") : t("Luyện 5 phút")}</button>
+      <p class="sub" style="margin:8px 0 10px;text-align:center">${back ? t("{n} câu", { n: COMEBACK_SIZE }) : t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: due })}</b> · ` : ""}${TOPIC_ICON[topicOf(store.save)]} ${topicName(topicOf(store.save))} · ${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
       ${todayHTML()}
       <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: due })}` : ""}</button></div></div>`) +
       pathCardHTML() + leagueResultHTML() + (store.save.diag && showWeekCard(store.save) ? weekHTML(weekReport(store.save, lastWeekEnd()), t("Tuần trước của bạn")) : "") + drillCard()) +
-    (daysSinceDiag() >= RETEST_DAYS ? `<div class="card retest">🩺 ${t("Đã {n} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.", { n: daysSinceDiag() })}
+    (daysSinceDiag() >= RETEST_DAYS && !back ? `<div class="card retest">🩺 ${t("Đã {n} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.", { n: daysSinceDiag() })}
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">${t("Kiểm tra lại (5 phút)")}</button></div></div>` : "") +
     (onboard ? "" : modesCard()) +
     `<h2>${t("Bản đồ cấp độ")}</h2><p class="sub">${t("Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem “Cơ sở”). Thế giới được đề xuất sẽ mở khóa sớm.")} <button class="link" id="go-res">${t("📚 Cơ sở")}</button></p>` +
@@ -133,7 +137,7 @@ export function home() {
     (canSpeak() ? "" : `<div class="warn">${t("Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.")}</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   g("#go-diag", startDiag);
-  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-drill", startDrill); g("#go-res", research); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
+  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-topic", () => { topicScreen(); scrollTo(0, 0); }); g("#go-drill", startDrill); g("#go-res", research); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
   setPathHome(home); bindPathCard();
   app().querySelectorAll(".qgo").forEach((b) => (b.onclick = () => startQuest(store.save.quests.list[+b.dataset.q])));
   bindLeagueCard(home);
@@ -249,7 +253,7 @@ export function startWarmup() {
 }
 // ▶️ Luyện 5 phút: thẻ đến hạn + điểm yếu + 1 tai nạn phát âm
 export function startQuick() {
-  const items = buildSession(store.save);
+  const back = isComeback(store.save), items = back ? buildSession(store.save, Date.now(), COMEBACK_SIZE) : buildSession(store.save);
   play({ items, mode: "quick", onExit: home, onFinish: (scores) => {
     const by = scoresByCat(items, scores);
     for (const c in by) recordSkill(c, avg(by[c]));
@@ -257,11 +261,39 @@ export function startQuick() {
     store.save.xp += gain; streak(); persist(store.save); header();
     track("review");
     celebrate();
-    app().innerHTML = `<div class="card" style="text-align:center"><h2>🏁 ${t("Xong 5 phút!")}</h2>
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>🏁 ${back ? t("Bạn đã quay lại rồi đó!") : t("Xong 5 phút!")}</h2>
       <div class="score ${a >= 75 ? "good" : a >= 55 ? "mid" : "low"}">${a}/100</div>${moHTML(moLine(a))}
       <p class="sub">+${gain} XP · ${t("{n} câu · câu sai sẽ quay lại ngày mai", { n: items.length })}</p>
       <div class="row"><button class="ghost" id="more">⚡ ${t("Thêm 60 giây Tốc độ?")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
     $("#more").onclick = () => speedMode(home); $("#back").onclick = home;
+    inviteDiary(app().firstElementChild, () => { profile(); const d = $("#diary"); if (d) d.scrollIntoView(); });
+  } });
+}
+// 💬 Câu dùng ngay: chọn mục đích học, xem những câu mình đã nói được, luyện 5 câu
+export function topicScreen() {
+  nav("home");
+  const id = topicOf(store.save), items = topicItems(id), n = sayCount(store.save, id);
+  app().innerHTML = `<button class="back" id="bk">← ${t("Bản đồ")}</button><div class="card"><h2>💬 ${t("Câu dùng ngay")}</h2>
+    <p class="sub">${t("Những câu bạn có thể nói ngay ngoài đời. Chọn đúng việc bạn cần; buổi Luyện 5 phút cũng lấy câu từ đây.")}</p>
+    <div class="seg" role="radiogroup" aria-label="${t("Bạn học để làm gì?")}">${TOPIC_IDS.map((v) => `<label><input type="radio" name="topic" value="${v}" ${v === id ? "checked" : ""}> ${TOPIC_ICON[v]} ${topicName(v)}</label>`).join("")}</div>
+    <p id="tpn"><b>${t("nói được {n}/{m} câu", { n, m: items.length })}</b></p><div class="progress"><i style="width:${(n / items.length) * 100}%"></i></div>
+    <button class="big" id="tpgo">🎙️ ${t("Luyện {n} câu", { n: TOPIC_SET })}</button></div>
+    <div class="card recap">${items.map((it) => `<button class="rcp" data-say="${esc(it.d[0])}"><span>🔊 <b>${esc(it.d[0])}</b>${gloss(it.d[1]) ? `<br><small>${esc(gloss(it.d[1]))}</small>` : ""}</span>${canSay(store.save, it) ? `<small class="w-ok">✓</small>` : ""}</button>`).join("")}</div>`;
+  $("#bk").onclick = home; $("#tpgo").onclick = startTopic;
+  app().querySelectorAll("input[name=topic]").forEach((r) => (r.onchange = () => { store.save.settings.topic = r.value; persist(store.save); topicScreen(); const c = app().querySelector("input[name=topic]:checked"); if (c) c.focus(); }));
+  app().querySelectorAll(".rcp").forEach((b) => (b.onclick = () => speak(b.dataset.say, 0.8)));
+}
+function startTopic() {
+  const id = topicOf(store.save), before = sayCount(store.save, id), items = pickTopic(store.save, TOPIC_SET, { fill: true });
+  play({ items, mode: "topic", onExit: topicScreen, onFinish: (scores) => {
+    const a = avg(scores), gain = 10 + Math.round(a / 5), n = sayCount(store.save, id);
+    store.save.xp += gain; streak(); persist(store.save); header();
+    if (n > before) celebrate();
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>💬 ${n > before ? t("Thêm {n} câu bạn nói được!", { n: n - before }) : t("Xong lượt này!")}</h2>
+      <div class="score good">${t("nói được {n}/{m} câu", { n, m: topicItems(id).length })}</div>
+      <p class="sub">${TOPIC_ICON[id]} ${topicName(id)} · +${gain} XP</p>
+      <div class="row"><button class="ghost" id="more">${t("Luyện tiếp")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
+    $("#more").onclick = startTopic; $("#back").onclick = home;
   } });
 }
 // 🌀 Thử thách líu lưỡi tuần này: đọc 1 câu, lưu kỷ lục tuần, chia sẻ thách bạn bè
@@ -351,6 +383,7 @@ export function profile(fromDiag) {
     <div class="tiles">${rows.map(({ w }) => progressTile(CAT_NAME[w.cat], w.icon, progressSince(w.cat), series(w.cat))).join("")}</div>
     <details class="tbl"><summary>${t("Xem bảng số liệu theo ngày")}</summary>${historyTable(store.save.hist, rows.map(({ w }) => w.cat), CAT_NAME)}</details>
     </div>
+    <div class="card" id="diary"></div>
     ${phRows.length ? `<div class="card"><h3>🔬 ${t("Âm vị yếu nhất (chấm từng âm)")}</h3><p class="sub">${t("Điểm trung bình của từng âm qua các lần đọc. Chỉ tính âm đã đọc ít nhất 3 lần.")}</p>
       ${phRows.map(([p, v, n]) => `<div class="bar"><span>/${esc(p)}/ <small class="sub">${t("{n} lần", { n })}</small></span><div class="track"><i style="width:${v}%;background:${v >= 80 ? "var(--ok)" : v >= 60 ? "var(--gold)" : "var(--bad)"}"></i></div><b>${v}</b></div>`).join("")}</div>` : ""}
     <div class="card"><h3>🏅 ${t("Huy hiệu")} <small class="sub">${Object.keys(store.save.badges).length}/${BADGES.length}</small></h3>
@@ -370,6 +403,7 @@ export function profile(fromDiag) {
       return `<div class="stage"><span>${k + 1}. ${w.icon} <b>${w.title}</b> <small class="sub">${w.level}</small></span><button data-w="${WORLDS.indexOf(w)}">${t("Luyện")}</button></div>`; }).join("") : `<p>${t("Bạn đã hoàn thành tất cả. Hãy thử Boss!")}</p>`}
       <div class="row"><button class="ghost" id="re">🔁 ${t("Kiểm tra lại")}</button><button id="map">${t("Về bản đồ")}</button></div></div>`;
   app().querySelectorAll("button[data-w]").forEach((b) => (b.onclick = () => worldScreen(+b.dataset.w)));
+  renderDiary($("#diary"));
   $("#re").onclick = startDiag; $("#map").onclick = home; $("#week").onclick = weekScreen;
   if ($("#go-drill")) $("#go-drill").onclick = startDrill;
   $("#share").onclick = async () => { const r = await shareCard(); if (r === "downloaded") toast(t("Đã lưu ảnh thành tích vào máy")); };
@@ -468,6 +502,7 @@ export function settings(msg) {
       <li>${t("<b>Giọng đọc khi chấm bằng Azure:</b> gửi tới Azure Speech để chấm rồi trả kết quả về; game không lưu bản ghi.")}</li>
       <li>${t("<b>Giọng đọc khi chấm trên máy:</b> xử lý ngay trong trình duyệt, không gửi đi đâu. Chỉ tệp mô hình được tải một lần từ Hugging Face.")}</li>
       <li>${t("<b>Ghi âm để so sánh</b> chỉ nằm trong bộ nhớ của trang, không gửi đi đâu, và bị xóa khi sang câu khác.")}</li>
+      <li>${t("<b>Nghe mình tiến bộ:</b> chỉ khi bạn bấm ghi, bản đầu tiên và bản mới nhất được giữ trên máy này; xóa được trong Hồ sơ hoặc bằng 🗑️ Xóa dữ liệu.")}</li>
       <li>${t("Bấm <b>🗑️ Xóa dữ liệu</b> ở trên để xóa toàn bộ tiến độ trên máy.")}</li></ul></details>`;
   // Đổi ngôn ngữ / hồ sơ: lưu rồi tải lại trang (mọi chữ được dịch một lần khi tải)
   for (const k of ["lang", "l1"]) app().querySelectorAll(`input[name=${k}]`).forEach((r) => (r.onchange = async () => {

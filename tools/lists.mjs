@@ -501,3 +501,63 @@ export const TWISTERS = [
   ["Lesser leather never weathered wetter weather better.", "Da kém chẳng bao giờ chịu mưa ướt tốt hơn.", "lrn"],
   ["Sheep shouldn't sleep in a shack.", "Cừu không nên ngủ trong lều.", "vowel"]
 ];
+
+// 💬 Câu dùng ngay: câu nói được ngoài đời, theo mục đích học. [câu, nghĩa]
+export const TOPICS = {
+  daily: [
+    ["Nice to meet you.", "Rất vui được gặp bạn."],
+    ["Could you say that again, please?", "Bạn nói lại giúp mình được không?"],
+    ["What does this word mean?", "Từ này nghĩa là gì?"],
+    ["I live with my family.", "Mình sống cùng gia đình."],
+    ["What do you do for a living?", "Bạn làm nghề gì?"],
+    ["Sorry, I'm running a bit late.", "Xin lỗi, mình đến trễ một chút."],
+    ["Would you like something to drink?", "Bạn muốn uống gì không?"],
+    ["I'm just looking, thanks.", "Mình chỉ xem thôi, cảm ơn."],
+    ["Do you have this in a larger size?", "Cái này có cỡ lớn hơn không?"],
+    ["Let's meet at the coffee shop at eight.", "Tám giờ gặp nhau ở quán cà phê nhé."],
+    ["That sounds like a great idea.", "Ý đó nghe hay đấy."],
+    ["Thanks for your help, I really appreciate it.", "Cảm ơn bạn đã giúp, mình rất trân trọng."]
+  ],
+  travel: [
+    ["Where is the check-in desk?", "Quầy làm thủ tục ở đâu?"],
+    ["I'd like a window seat, please.", "Cho tôi ghế cạnh cửa sổ."],
+    ["I'm here on vacation for one week.", "Tôi đến đây nghỉ một tuần."],
+    ["I have a reservation for two nights.", "Tôi đã đặt phòng hai đêm."],
+    ["How much is a ticket to the city center?", "Vé vào trung tâm thành phố bao nhiêu?"],
+    ["Which bus goes to the airport?", "Xe buýt nào đi sân bay?"],
+    ["Can I have the bill, please?", "Cho tôi xin hóa đơn."],
+    ["I'm allergic to peanuts.", "Tôi dị ứng đậu phộng."],
+    ["Could you take a picture of us?", "Bạn chụp giúp chúng tôi một tấm nhé?"],
+    ["I think I lost my passport.", "Tôi nghĩ mình làm mất hộ chiếu rồi."],
+    ["Is there a pharmacy near here?", "Gần đây có hiệu thuốc không?"],
+    ["Please take me to this address.", "Làm ơn chở tôi tới địa chỉ này."]
+  ],
+  work: [
+    ["Can everyone hear me clearly?", "Mọi người nghe rõ tôi không?"],
+    ["Let me share my screen.", "Để tôi chia sẻ màn hình."],
+    ["I'll send you the file this afternoon.", "Chiều nay tôi gửi bạn tệp đó."],
+    ["Could we move the meeting to Thursday?", "Dời cuộc họp sang thứ Năm được không?"],
+    ["What's the deadline for this project?", "Hạn chót của dự án này là khi nào?"],
+    ["I have a question about the budget.", "Tôi có câu hỏi về ngân sách."],
+    ["Let's go over the main points.", "Ta điểm qua các ý chính nhé."],
+    ["I'm afraid we need more time.", "Tôi e là chúng ta cần thêm thời gian."],
+    ["Thank you for your quick response.", "Cảm ơn bạn đã trả lời nhanh."],
+    ["We finished the first part last week.", "Tuần trước chúng tôi xong phần đầu."],
+    ["Could you explain that in more detail?", "Bạn giải thích kỹ hơn được không?"],
+    ["I'll follow up with you by email.", "Tôi sẽ trao đổi tiếp với bạn qua email."]
+  ],
+  study: [
+    ["Let me tell you a little about myself.", "Để tôi giới thiệu đôi chút về bản thân."],
+    ["I graduated from university last year.", "Tôi tốt nghiệp đại học năm ngoái."],
+    ["My biggest strength is that I learn fast.", "Điểm mạnh nhất của tôi là học nhanh."],
+    ["I worked there for three years.", "Tôi đã làm ở đó ba năm."],
+    ["I'm interested in this position because I love teaching.", "Tôi quan tâm vị trí này vì tôi yêu việc dạy học."],
+    ["That's a good question.", "Đó là một câu hỏi hay."],
+    ["Could I have a moment to think about it?", "Cho tôi suy nghĩ một chút được không?"],
+    ["In my opinion, both sides have a point.", "Theo tôi, cả hai bên đều có lý."],
+    ["I'd like to talk about my hometown.", "Tôi muốn nói về quê hương mình."],
+    ["There are several reasons for this.", "Có vài lý do cho việc này."],
+    ["I solved the problem by asking for help.", "Tôi giải quyết vấn đề bằng cách nhờ giúp đỡ."],
+    ["When can I expect to hear from you?", "Khi nào tôi có thể nhận được phản hồi?"]
+  ]
+};
