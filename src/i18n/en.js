@@ -757,7 +757,7 @@ export default {
   "/p/ đầu từ bật mạnh hơi, không rung cổ họng (để tờ giấy trước miệng sẽ rung).": "Word-initial /p/ has a strong puff of air and no voicing (a sheet of paper in front of your mouth will move).",
   "/b/ có rung cổ họng, bật nhẹ.": "/b/ is voiced, with a gentle release.",
   "🩺 Bắt đầu bằng 5 phút kiểm tra": "🩺 Start with a 5-minute test",
-  "18 câu ngắn để Mo biết bạn yếu ở đâu, rồi xếp lộ trình riêng. Cứ làm theo cảm nhận, đừng đoán bừa nhé!": "18 short questions so Mo knows where you're weak, then builds your own path. Go with your gut, no wild guessing!",
+  "{n} câu ngắn để Mo biết bạn yếu ở đâu, rồi xếp lộ trình riêng. Cứ làm theo cảm nhận, đừng đoán bừa nhé!": "{n} short questions so Mo knows where you're weak, then builds your own path. Go with your gut, no wild guessing!",
   "V, W, B, P, F lẫn nhau rất phổ biến: tiếng Tây Ban Nha không phân biệt b/v (very → 'berry'); người nói tiếng Đức, Hindi, Trung hay lẫn v/w (vest/west); tiếng Nhật, Hàn thường thay /v/ bằng /b/, tiếng Hàn còn thay /f/ bằng /p/ (coffee → 'copy'); tiếng Ả Rập không có /p/ nên park thành 'bark'. Lingua Franca Core coi các phụ âm này là cốt lõi để người nghe quốc tế hiểu bạn.": "Mixing up V, W, B, P and F is very common: Spanish doesn't distinguish b/v (very → “berry”); German, Hindi and Chinese speakers often mix v/w (vest/west); Japanese and Korean speakers often replace /v/ with /b/, and Korean speakers also /f/ with /p/ (coffee → “copy”); Arabic has no /p/, so park becomes “bark”. The Lingua Franca Core treats these consonants as core for international listeners.",
   "Rất ngon/rất tốt.": "👍 It's really good.",
   "Quả mọng… ngon. 🫐": "🫐 It's… a berry, and it's good.",

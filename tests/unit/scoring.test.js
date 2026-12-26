@@ -59,3 +59,9 @@ test("dấu nháy cong và chữ có dấu không làm mất điểm", async () 
   const { scoreSentence } = await import("../../src/engine/scoring.js");
   assert.equal(scoreSentence("I don't like the cafe", ["I don’t like the café"]).score, 100);
 });
+test("dạng viết tắt và viết đủ tính như nhau (can't / cannot, I will / I'll)", async () => {
+  const { scoreSentence } = await import("../../src/engine/scoring.js");
+  for (const [t, h] of [["We can't wait in the rain", "we cannot wait in the rain"], ["She doesn't like cold coffee", "she does not like cold coffee"], ["I will call you after the meeting", "I'll call you after the meeting"], ["Please don't lose the keys", "please do not lose the keys"]])
+    assert.equal(scoreSentence(t, [h]).score, 100, h);
+  assert.ok(scoreSentence("We can't wait in the rain", ["we can wait in the rain"]).score < 100); // nuốt /t/ cuối vẫn bị bắt
+});

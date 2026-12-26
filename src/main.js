@@ -13,6 +13,7 @@ import { shopScreen, setShopBack } from "./ui/shop.js";
 import { announce } from "./ui/rewards.js";
 import { home, startDiag, profile, research, settings } from "./ui/screens.js";
 import { setupInstall, setupUpdates } from "./ui/install.js";
+import { installBack } from "./ui/back.js";
 import { t, LANG } from "./i18n/index.js";
 
 // Chữ tĩnh trong index.html theo ngôn ngữ đang dùng
@@ -43,6 +44,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 if (synth) synth.getVoices();
 home();
+installBack(home);
 if (gift && !document.querySelector(".onboard")) announce(t("🪙 Cửa hàng mới mở! Mo tặng bạn {n} xu", { n: gift }), "gold");
 azure.autodetect().then((ok) => { if (ok) { toast(t("Đã bật chấm từng âm bằng Azure")); if (document.querySelector(".world")) home(); } });
 // Mô hình chấm trên máy đã tải từ trước? (đọc bộ nhớ đệm, không tải gì)

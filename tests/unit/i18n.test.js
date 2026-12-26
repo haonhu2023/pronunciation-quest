@@ -116,3 +116,10 @@ test("chọn ngôn ngữ theo máy và nạp từ điển theo yêu cầu", asyn
   assert.equal(i18n.t("{n} thẻ", { n: 3 }), "3 cards");
   i18n.setLang("vi");
 });
+
+test("số câu kiểm tra đầu vào trong hướng dẫn khớp với bài thật", async () => {
+  const fs = await import("node:fs"), { REAL } = await import("../../src/engine/game.js"), n = REAL.length * 2;
+  assert.match(fs.readFileSync("guide.html", "utf8"), new RegExp(`\\(${n} câu, khoảng`));
+  assert.match(fs.readFileSync("guide-en.html", "utf8"), new RegExp(`\\(${n} questions, about`));
+  assert.ok(!/body: "\d+ câu ngắn/.test(fs.readFileSync("src/ui/onboarding.js", "utf8")), "số câu phải tính từ REAL, không gõ tay");
+});

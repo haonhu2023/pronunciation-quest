@@ -17,11 +17,21 @@ export function scoreWord(target, alts) {
   const best = Math.max(...alts.map((a) => 1 - lev(norm(a), t) / Math.max(t.length, norm(a).length)));
   return { score: Math.round(Math.min(60, best * 70)), heard: alts[0] };
 }
+// Máy hay tự đổi giữa dạng viết tắt và viết đủ (can't ↔ cannot, I will ↔ I'll): đưa chữ máy nghe về đúng dạng của câu mẫu
+const SHORT = [["can't", "cannot"], ["can't", "can not"], ["won't", "will not"], ...["do", "does", "did", "is", "are", "was", "were", "have", "has", "had", "could", "would", "should"].map((v) => [`${v}n't`, `${v} not`]),
+  ["i'm", "i am"], ...["i", "you", "we", "they", "he", "she", "it"].flatMap((p) => [[`${p}'ll`, `${p} will`], ...(/^(you|we|they)$/.test(p) ? [[`${p}'re`, `${p} are`]] : /^(he|she|it)$/.test(p) ? [[`${p}'s`, `${p} is`]] : [])])];
+function matchForm(target, heard) {
+  let h = ` ${heard} `;
+  const t = ` ${target} `;
+  for (const [s, l] of SHORT) for (const [want, got] of [[s, l], [l, s]])
+    if (t.includes(` ${want} `) && !h.includes(` ${want} `)) h = h.replace(` ${got} `, ` ${want} `);
+  return h.trim();
+}
 export function scoreSentence(target, alts) {
-  const tw = norm(target).split(" ");
+  const nt = norm(target), tw = nt.split(" ");
   let best = { score: -1 };
   for (const a of alts) {
-    const aw = norm(a).split(" ");
+    const aw = matchForm(nt, norm(a)).split(" ");
     const L = Array.from({ length: tw.length + 1 }, () => Array(aw.length + 1).fill(0));
     for (let i = 1; i <= tw.length; i++) for (let j = 1; j <= aw.length; j++)
       L[i][j] = sameSound(tw[i - 1], aw[j - 1]) ? L[i - 1][j - 1] + 1 : Math.max(L[i - 1][j], L[i][j - 1]);

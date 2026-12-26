@@ -12,7 +12,7 @@ offline nhờ service worker. Chấm điểm: nhận dạng của trình duyệt
 
 ## Thư mục chính
 - `src/engine/` logic thuần, test được bằng Node (chấm điểm, lộ trình, SRS, lưu trữ, `phone-score.js`, `path.js` Đường chinh phục, `shop.js` xu/cửa hàng, `league.js` giải đấu tuần…).
-- `src/ui/` giao diện DOM (`play.js` màn chơi, `screens.js` các màn khác, `path.js` Đường chinh phục, `shop.js` cửa hàng, `league.js` giải đấu, `local-model.js` bộ chấm trên máy).
+- `src/ui/` giao diện DOM (`play.js` màn chơi, `screens.js` các màn khác, `path.js` Đường chinh phục, `shop.js` cửa hàng, `league.js` giải đấu, `back.js` nút Quay lại, `local-model.js` bộ chấm trên máy).
 - `src/data/` dữ liệu; `worlds.js` và `arpa.js` là **file sinh**, đừng sửa tay.
 - `src/i18n/en.js` từ điển tiếng Anh (khóa = chuỗi tiếng Việt); `es.js`, `pt.js`, `id.js` bản dịch máy (chưa người bản ngữ duyệt), nạp động theo ngôn ngữ.
 - `tools/` soạn nội dung (`lists.mjs`, `meta.json`) và script sinh dữ liệu/kiểm i18n.
@@ -40,6 +40,7 @@ Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`
 - Logic mới đặt ở `src/engine/` (thuần, có unit test); `src/ui/` chỉ nối DOM.
 - Nội dung sửa ở `tools/`, rồi `npm run build:data`; không sửa `src/data/worlds.js`, `src/data/arpa.js`.
 - Phiên bản: tăng `version` trong `package.json`, `VERSION` trong `sw.js` và `APP_VERSION` trong `src/ui/pilot-ui.js` cùng lúc (test bắt lệch).
+- Màn mới phải có nút quay lại id `bk` (hoặc `back`, `pmap` ở màn kết quả): `src/ui/back.js` bấm hộ nút này khi người chơi dùng nút Quay lại của Android.
 - Phiên bản thư viện ghim chính xác; không nâng cấp dependency khi chưa được đồng ý.
 - Tài liệu phải nói thật giới hạn (độ chính xác, dữ liệu chưa kiểm trên người Việt…).
 
