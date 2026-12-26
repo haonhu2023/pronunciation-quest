@@ -19,6 +19,57 @@ try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings
   if (st.lang ? st.lang !== "vi" : !/^vi/i.test(navigator.language || "")) r.lang = "en"; } catch (e) {}
 </script>
 <link rel="stylesheet" href="style.css">
+<!-- Nạp trước mọi module để mở app nhanh trên mạng chậm (test kiểm danh sách này khớp với import thật) -->
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/engine/game.js">
+<link rel="modulepreload" href="src/data/worlds.js">
+<link rel="modulepreload" href="src/data/profiles.js">
+<link rel="modulepreload" href="src/i18n/index.js">
+<link rel="modulepreload" href="src/engine/util.js">
+<link rel="modulepreload" href="src/engine/storage.js">
+<link rel="modulepreload" href="src/engine/shop.js">
+<link rel="modulepreload" href="src/engine/league.js">
+<link rel="modulepreload" href="src/engine/session.js">
+<link rel="modulepreload" href="src/data/humor.js">
+<link rel="modulepreload" href="src/engine/err-phone.js">
+<link rel="modulepreload" href="src/engine/srs.js">
+<link rel="modulepreload" href="src/engine/analyze.js">
+<link rel="modulepreload" href="src/engine/scoring.js">
+<link rel="modulepreload" href="src/data/arpa.js">
+<link rel="modulepreload" href="src/ui/azure-client.js">
+<link rel="modulepreload" href="src/ui/local-model.js">
+<link rel="modulepreload" href="src/engine/phone-score.js">
+<link rel="modulepreload" href="src/ui/recorder.js">
+<link rel="modulepreload" href="src/ui/audio.js">
+<link rel="modulepreload" href="src/ui/dom.js">
+<link rel="modulepreload" href="src/engine/voices.js">
+<link rel="modulepreload" href="src/ui/shop.js">
+<link rel="modulepreload" href="src/ui/fx.js">
+<link rel="modulepreload" href="src/engine/events.js">
+<link rel="modulepreload" href="src/engine/quests.js">
+<link rel="modulepreload" href="src/engine/achievements.js">
+<link rel="modulepreload" href="src/engine/path.js">
+<link rel="modulepreload" href="src/engine/pilot.js">
+<link rel="modulepreload" href="src/ui/rewards.js">
+<link rel="modulepreload" href="src/ui/screens.js">
+<link rel="modulepreload" href="src/engine/levels.js">
+<link rel="modulepreload" href="src/ui/play.js">
+<link rel="modulepreload" href="src/engine/azure-interpret.js">
+<link rel="modulepreload" href="src/engine/scorer.js">
+<link rel="modulepreload" href="src/ui/mouth.js">
+<link rel="modulepreload" href="src/engine/report.js">
+<link rel="modulepreload" href="src/engine/ics.js">
+<link rel="modulepreload" href="src/ui/modes.js">
+<link rel="modulepreload" href="src/engine/modes.js">
+<link rel="modulepreload" href="src/ui/share.js">
+<link rel="modulepreload" href="src/ui/pilot-ui.js">
+<link rel="modulepreload" href="src/engine/zip.js">
+<link rel="modulepreload" href="src/ui/onboarding.js">
+<link rel="modulepreload" href="src/ui/charts.js">
+<link rel="modulepreload" href="src/ui/path.js">
+<link rel="modulepreload" href="src/ui/league.js">
+<link rel="modulepreload" href="src/ui/install.js">
+<link rel="modulepreload" href="src/ui/back.js">
 </head>
 <body>
 <header class="top">
@@ -29,7 +80,7 @@ try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings
     <span title="Cấp người chơi" id="st-rank">🌱 Người mới</span>
   </div>
 </header>
-<nav><button data-go="home">🗺️ Bản đồ</button><button data-go="diag">🩺 Kiểm tra</button><button data-go="prof">📊 Hồ sơ</button><button data-go="res">📚 Cơ sở</button><button data-go="set">⚙️ Cài đặt</button></nav>
+<nav><button data-go="home">🗺️ Bản đồ</button><button data-go="prof">📊 Hồ sơ</button><button data-go="set">⚙️ Cài đặt</button></nav>
 <main id="app"><p class="sub" style="text-align:center;margin-top:40px">Đang tải…</p></main>
 <div id="bar" class="bar" role="region" aria-label="Thông báo" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

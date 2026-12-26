@@ -30,6 +30,7 @@ npm test                           # unit test (Node)
 npx playwright test --trace off    # e2e (tự chạy server cổng 8130); một file: thêm đường dẫn spec
 npm run test:all                   # cả hai
 npm run build:data                 # sau khi sửa tools/lists.mjs hoặc tools/meta.json
+node tools/store-shots.mjs         # chụp lại ảnh Google Play (store/) khi giao diện đổi
 node tools/i18n-keys.mjs en        # kiểm chuỗi thiếu bản dịch (phải "thiếu 0"); lặp lại với es, pt, id
 ```
 Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`.
@@ -55,6 +56,10 @@ Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`
 - Chuỗi dịch lúc nạp module (tên huy hiệu, món trong cửa hàng: `x.name = t(x.name)`) chỉ được `tools/i18n-keys.mjs` thấy khi module đó nằm trong danh sách import của công cụ.
 - Hiệu ứng lặp trên nút (phóng to/thu nhỏ) làm Playwright không bấm được; dùng hiệu ứng không đổi kích thước (box-shadow).
 - Test e2e cần chờ `window.__pq` sẵn sàng trước khi `page.evaluate` vào nó.
+- Thêm/bớt import trong `src/` (tính từ `main.js`) → cập nhật danh sách `modulepreload` trong `index.html` (có test bắt).
+- Từ điển chỉ nạp theo ngôn ngữ đang dùng; unit test cần tiếng Anh phải `await loadLang("en")` trước.
+- Trong e2e, tới màn "Cơ sở"/"Kiểm tra" và mở các phần gập ở Cài đặt/Hồ sơ bằng `goTo()` trong `tests/e2e/nav.js`.
+- Trang chính chỉ có MỘT nút chính; tính năng mới thêm vào lưới trò chơi hoặc nhiệm vụ, đừng thêm thẻ lớn.
 - Trang dùng COOP/COEP (do `sw.js`/`server.js` thêm) để chạy nhiều luồng; tài nguyên worker cũng phải có COEP.
 - Không bao giờ commit khóa ký Android (`*.keystore`, `PQ_UPLOAD_KEY*`); khóa chỉ nằm trong secret `PQ_UPLOAD_KEY`.
 - Sinh lại `android/` bằng Bubblewrap sẽ ghi đè `app/build.gradle`: phải áp lại `signingConfigs` và `versionCode`.

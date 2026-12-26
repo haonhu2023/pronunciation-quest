@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { goTo } from "./nav.js";
 import os from "node:os";
 import path from "node:path";
 import { mockBrowserSR, noSR, mockAzureSDK } from "./mocks.js";
@@ -87,7 +88,7 @@ test("sao lưu: xuất, xóa, nhập lại", async ({ page }) => {
   });
   await page.goto("/");
   await expect(page.locator("#st-xp")).toHaveText("345");
-  await page.locator('nav button[data-go="set"]').click();
+  await goTo(page, "set");
   const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#exp").click()]);
   // Đường dẫn ASCII: Chromium không nhận file khi đường dẫn có tiếng Việt (thư mục test-results đặt theo tên test)
   const file = path.join(os.tmpdir(), `pq-backup-${Date.now()}.json`);
@@ -119,7 +120,7 @@ test("giao diện điện thoại không bị tràn ngang", async ({ page }) => 
   await page.addInitScript(mockBrowserSR);
   await page.goto("/");
   for (const go of ["home", "diag", "prof", "res", "set"]) {
-    await page.locator(`nav button[data-go="${go}"]`).click();
+    await goTo(page, go);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), go).toBeTruthy();
   }
 });

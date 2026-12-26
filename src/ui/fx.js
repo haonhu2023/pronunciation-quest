@@ -3,7 +3,7 @@ import { store, errCountToday } from "../engine/game.js";
 import { outfitIcon } from "../engine/shop.js";
 import { setting } from "../engine/events.js";
 import { onReward } from "./rewards.js";
-import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, DRILL_LINES, GREETINGS, FREEZE_LINES, familyOf, greetStreak } from "../data/humor.js";
+import { PERSONAS, DEFAULT_PERSONA, SCORE_LINES, ERROR_LINES, DRILL_LINES, GREETINGS, familyOf, greetStreak } from "../data/humor.js";
 import { t, fmt } from "../i18n/index.js";
 import { esc } from "../engine/util.js";
 
@@ -82,4 +82,3 @@ export function moGreeting(now = new Date()) {
   const hi = h < 11 ? t("Chào buổi sáng") : h < 14 ? t("Chào buổi trưa") : h < 18 ? t("Chào buổi chiều") : t("Chào buổi tối");
   return `${hi}! ${!s.diag ? G.new : s.streak >= 3 ? greetStreak(persona(), s.streak) : G.plain}`;
 }
-export const freezeLine = () => FREEZE_LINES[persona()];

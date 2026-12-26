@@ -23,12 +23,12 @@ export function renderOnboarding(el, onDiag, onDone, k = 0, onTry = null) {
   el.innerHTML = `<div class="card hero onboard" aria-live="polite">
     <div class="dots" role="img" aria-label="${t("Bước {k}/{n}", { k: k + 1, n: STEPS.length })}">${STEPS.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</div>
     <h2>${s.title}</h2><p>${s.body.replace("{n}", REAL.length * 2)}</p>
-    ${k === 0 ? `<div class="seg" role="radiogroup" aria-label="Language">${Object.entries(LANGS).map(([v, n]) => `<label><input type="radio" name="oblang" value="${v}" ${LANG === v ? "checked" : ""}> 🌐 ${n}</label>`).join("")}</div>
-      <div class="seg" role="radiogroup" aria-label="${t("Tính cách của Mo")}">${Object.entries(PERSONAS).map(([v, n]) => `<label><input type="radio" name="obmo" value="${v}" ${mo === v ? "checked" : ""}> ${n}</label>`).join("")}</div>
-      ${onTry ? `<div class="row" style="justify-content:flex-start"><button class="ghost" id="ob-try">🎮 ${t("Chơi thử 1 phút")}</button></div>` : ""}` : ""}
-    <div class="row" style="justify-content:flex-start"><button id="go-diag">${t("Kiểm tra ngay")}</button>
+    ${k === 0 ? `<div class="seg" role="radiogroup" aria-label="${t("Tính cách của Mo")}">${Object.entries(PERSONAS).map(([v, n]) => `<label><input type="radio" name="obmo" value="${v}" ${mo === v ? "checked" : ""}> ${n}</label>`).join("")}</div>
+      ${onTry ? `<button class="big" id="ob-try">🎮 ${t("Chơi thử 1 phút")}</button>` : ""}` : ""}
+    <div class="row" style="justify-content:flex-start"><button ${k === 0 && onTry ? 'class="ghost" ' : ""}id="go-diag">${t("Kiểm tra ngay")}</button>
       ${last ? `<button class="ghost" id="ob-done">${t("Xem bản đồ trước")}</button>` : `<button class="ghost" id="ob-next">${t("Tiếp ›")}</button>`}
-      <button class="back" id="ob-skip" style="margin:0 0 0 auto">${t("Bỏ qua")}</button></div></div>`;
+      <button class="back" id="ob-skip" style="margin:0 0 0 auto">${t("Bỏ qua")}</button></div>
+    ${k === 0 ? `<div class="seg oblang" role="radiogroup" aria-label="Language">${Object.entries(LANGS).map(([v, n]) => `<label><input type="radio" name="oblang" value="${v}" ${LANG === v ? "checked" : ""}> ${n}</label>`).join("")}</div>` : ""}</div>`;
   el.querySelector("#go-diag").onclick = () => { markOnboarded(); onDiag(); };
   const done = () => { markOnboarded(); onDone(); };
   el.querySelector("#ob-skip").onclick = done;

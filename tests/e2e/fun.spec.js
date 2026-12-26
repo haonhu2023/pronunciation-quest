@@ -1,5 +1,6 @@
 // Vòng "cuốn hút & hài hước": Luyện 5 phút, Tai nạn phát âm, Mo hai tính cách, boss thoại, líu lưỡi tuần, nhắc lịch, chơi thử.
 import { test, expect } from "@playwright/test";
+import { goTo } from "./nav.js";
 import { mockPerfectSR, mockGarbageSR } from "./mocks.js";
 
 const seed = (extra = {}) => {
@@ -47,9 +48,9 @@ test("▶️ Luyện 5 phút: 8 câu có 1 tai nạn, xong thì tổng kết và
   await expect(page.locator("h2")).toHaveText("🏁 Xong 5 phút!");
   await expect(page.locator("#more")).toContainText("Tốc độ");
   await page.locator("#back").click();
-  await page.locator('nav button[data-go="prof"]').click();
+  await goTo(page, "prof");
   await expect(page.locator(".accpage.got")).toHaveCount(1);
-  await expect(page.locator("h3", { hasText: "Sổ tai nạn" })).toContainText("1/35");
+  await expect(page.locator("summary", { hasText: "Sổ tai nạn" })).toContainText("1/35");
 });
 
 test("🚑 Câu tai nạn: chọn sai vẫn hiện thẻ hài hước và nút xem khẩu hình", async ({ page }) => {
@@ -95,7 +96,7 @@ test("🚑 Đọc 'rice' mà máy nghe thành 'lice' thì hiện bong bóng tai 
 test("🦜 Đổi tính cách Mo trong Cài đặt thì câu thoại đổi theo", async ({ page }) => {
   await page.addInitScript(seed);
   await page.goto("/");
-  await page.locator('nav button[data-go="set"]').click();
+  await goTo(page, "set");
   await expect(page.locator('input[name=mo][value="khia"]')).toBeChecked(); // mặc định cà khịa
   await page.locator('input[name=mo][value="hien"]').check();
   await expect(page.locator("#toast")).toContainText("dịu dàng");
@@ -138,13 +139,12 @@ test("🌀 Líu lưỡi tuần: lưu kỷ lục, tải ảnh thách đấu", asy
   expect((await dl).suggestedFilename()).toBe("thach-dau-liu-luoi.png");
   await page.locator("#back").click();
   await expect(page.locator(".twist")).toContainText("kỷ lục 100");
-  await expect(page.locator("#go-twist")).toHaveText("🔁 Phá kỷ lục");
 });
 
 test("⏰ Cài đặt: tải lịch nhắc .ics theo giờ đã chọn", async ({ page }) => {
   await page.addInitScript(seed);
   await page.goto("/");
-  await page.locator('nav button[data-go="set"]').click();
+  await goTo(page, "set");
   await page.locator("#rtime").fill("07:30");
   const dl = page.waitForEvent("download");
   await page.locator("#rics").click();

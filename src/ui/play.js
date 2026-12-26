@@ -13,7 +13,7 @@ import { persist } from "../engine/storage.js";
 import { dayStr } from "../engine/util.js";
 import { feedback, moHTML, moLine } from "./fx.js";
 import { azure } from "./azure-client.js";
-import { speak, speakVaried, listen, synth, SR, useAz, canSpeak } from "./audio.js";
+import { speak, speakVaried, listen, synth, SR, canSpeak } from "./audio.js";
 import { $, app, toast, focusCard } from "./dom.js";
 import { canRecord, record, release, drawWave } from "./recorder.js";
 import { phonesFromError } from "../engine/err-phone.js";

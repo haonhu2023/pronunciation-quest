@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { goTo } from "./nav.js";
 import fs from "node:fs";
 import { makeZip } from "../../src/engine/zip.js";
 
@@ -68,12 +69,12 @@ test.describe("tiếng Anh", () => {
     // Thẻ thí điểm trong Cài đặt của game
     await page.goto("/");
     await page.locator("#ob-skip").click();
-    await page.locator('nav button[data-go="set"]').click();
-    await expect(page.locator("#pilot h3")).toHaveText("🧪 Join a pilot study");
+    await goTo(page, "set");
+    await expect(page.locator("#pilot > :is(h3, summary)")).toHaveText("🧪 Join a pilot study");
     await page.locator("#pcode").fill("EN-01");
     await page.locator("#pconsent").check();
     await page.locator("#pjoin").click();
-    await expect(page.locator("#pilot h3")).toContainText("Pilot · code EN-01");
+    await expect(page.locator("#pilot > :is(h3, summary)")).toContainText("Pilot · code EN-01");
     const dl = page.waitForEvent("download");
     await page.locator("#pexp").click();
     expect((await dl).suggestedFilename()).toMatch(/^pq-report-EN-01-\d{4}-\d\d-\d\d\.json$/);

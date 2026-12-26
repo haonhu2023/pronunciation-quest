@@ -78,7 +78,9 @@ nav button.on{background:var(--card2);color:var(--text)}
 .ph small{font-weight:600;font-size:11px}
 .ph.good{box-shadow:inset 0 -3px var(--ok)}.ph.mid{box-shadow:inset 0 -3px var(--gold)}.ph.low{box-shadow:inset 0 -3px var(--bad);color:var(--bad)}
 .chk{display:flex;gap:8px;align-items:center;margin:10px 0}
-.seg{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.seg label{margin:0;padding:6px 12px;border-radius:99px;background:var(--card2);color:var(--text);cursor:pointer}
+.seg label:has(input:checked){box-shadow:inset 0 0 0 2px var(--pri)}
 label{display:block;font-size:14px;color:var(--mut);margin:8px 0}
 label input:not([type=radio]):not([type=checkbox]){display:block;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid var(--card2);background:var(--bg);color:var(--text);font:inherit}
 code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:13px}
@@ -120,10 +122,11 @@ details.tbl summary{cursor:pointer;color:var(--pri);font-weight:600}
 .htbl th,.htbl td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--card2);white-space:nowrap}
 .htbl th:first-child,.htbl td:first-child{text-align:left}
 .retest{border:2px solid var(--gold)}
-.today .trow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .goal{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
 .quests{list-style:none;padding:0;margin:0 0 6px}
-.quests li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--card2);font-size:14px}
+.quests li{border-bottom:1px solid var(--card2)}
+.qgo{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 0;background:none;color:var(--text);font-weight:400;font-size:14px;text-align:left;border-radius:0}
+.qgo:disabled{opacity:1;cursor:default}
 .quests li small{color:var(--mut);white-space:nowrap}
 .quests li.qdone span{color:var(--mut);text-decoration:line-through}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -213,9 +216,8 @@ details.tbl summary{cursor:pointer;color:var(--pri);font-weight:600}
 .acccard.safe{border:2px solid var(--ok)}
 .accemo{font-size:40px;line-height:1}
 /* Vòng hài hước */
-.hero.main .big{display:block;width:100%;font-size:22px;padding:18px;border-radius:14px}
+.hero .big{display:block;width:100%;font-size:22px;padding:18px;border-radius:14px}
 button.small{padding:6px 10px;font-size:14px}
-.twist .sent{margin:6px 0}
 .bossay{background:var(--card2);border-radius:12px;padding:8px 12px;margin:8px auto 6px;font-size:14px;max-width:440px}
 .accbook{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
 .accpage{background:var(--bg);border-radius:10px;padding:6px 4px;text-align:center;color:var(--mut)}
@@ -224,7 +226,7 @@ button.small{padding:6px 10px;font-size:14px}
 .accpage b{display:block;font-size:13px}
 .accpage small{display:block;font-size:11px;line-height:1.3;color:var(--mut)}
 input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--card2);background:var(--bg);color:var(--text)}
-.twist .trow,.week .trow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.week .trow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 /* 🎯 Nói cho máy phân biệt */
 .pairw{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}
 .pairw .vs::after{content:"↔";color:var(--mut);font-size:.6em}
@@ -242,8 +244,8 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .wtap.ok{border-color:var(--ok)}.wtap.bad{border-color:var(--bad);color:var(--bad)}.wtap.miss{border:2px dashed var(--bad)}
 /* 🧗 Đường chinh phục */
 .pathcard{border:2px solid var(--gold)}
-.pathcard .pc-top,.lgcard .pc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.pathcard .big{display:block;width:100%;font-size:20px;padding:16px;border-radius:14px}
+.pathcard .pc-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pathcard .big{display:block;background:var(--card2);color:var(--text);width:100%;font-size:20px;padding:16px;border-radius:14px}
 .pbar{height:8px;border-radius:6px;background:var(--track);margin-top:10px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--gold)}
 .pchap.curch{border:2px solid var(--pri)}
@@ -271,7 +273,6 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 /* 🪙 Xu và cửa hàng */
 .coinchip{background:none;border:1px solid var(--line);color:var(--text);padding:2px 10px;border-radius:999px;font:inherit;cursor:pointer;min-height:0}
 .coinchip b{color:var(--gold-ink,var(--gold))}
-.shopcard{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .coinbal .big-coins{font-size:28px;margin-bottom:6px}
 .sitem{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--card2)}
 .sitem .sico{font-size:30px;width:40px;text-align:center}
@@ -291,9 +292,6 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .pwrap[data-pt="space"] .pnode.done{background:#6d28d9;border-color:#4c1d95;color:#fff}
 .pwrap[data-pt="space"] .pnode.cur{background:#be185d;color:#fff}
 /* 🏆 Giải đấu tuần */
-.lgz{font-size:.8em;margin-left:6px;padding:1px 6px;border-radius:8px;white-space:nowrap}
-.lgz.up{background:color-mix(in srgb,var(--ok) 20%,transparent)}
-.lgz.down{background:color-mix(in srgb,var(--bad) 20%,transparent)}
 .lglast{margin:8px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--pri) 12%,transparent)}
 .lglast.up{background:color-mix(in srgb,var(--ok) 18%,transparent)}
 .lglast.down{background:color-mix(in srgb,var(--bad) 14%,transparent)}
@@ -305,3 +303,10 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 .lgr{width:2em;text-align:right;font-variant-numeric:tabular-nums;opacity:.8}
 .lgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lgx{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Phần gập lại: nội dung ít dùng, bấm mới mở */
+.fold>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
+details.fold:not(.card)>summary{padding:10px 4px;color:var(--mut)}
+.fold[open]>summary{margin-bottom:10px}
+.link{background:none;color:var(--pri);padding:0;font-size:inherit;text-decoration:underline}
+nav{flex-wrap:nowrap}
+.oblang{margin:16px 0 0}.oblang label{font-size:13px;padding:4px 10px}

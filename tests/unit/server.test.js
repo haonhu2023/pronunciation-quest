@@ -26,6 +26,12 @@ test("HTTP: trang chủ, module, manifest đúng kiểu; file lạ 404", async (
   assert.match((await fetch(base + "/manifest.webmanifest")).headers.get("content-type"), /manifest/);
   assert.equal((await fetch(base + "/server.js")).status, 404);
 });
+test("nén gzip khi trình duyệt hỗ trợ, nội dung giữ nguyên; ảnh không nén lại", async () => {
+  const r = await fetch(base + "/src/main.js");
+  assert.equal(r.headers.get("content-encoding"), "gzip");
+  assert.equal(await r.text(), fs.readFileSync(path.join(ROOT, "src/main.js"), "utf8"));
+  assert.equal((await fetch(base + "/icons/icon-192.png")).headers.get("content-encoding"), null);
+});
 test("đường dẫn hỏng (//) trả lỗi, không làm sập máy chủ", async () => {
   const raw = (path) => new Promise((ok, no) => http.get({ host: "127.0.0.1", port: server.address().port, path }, (r) => { r.resume(); ok(r.statusCode); }).on("error", no));
   assert.equal(await raw("//"), 400);
@@ -51,6 +57,14 @@ test("service worker: danh sách lưu offline khớp với file thật", () => {
     assert.ok(resolveStatic("/" + f), `server.js không phục vụ ${f}`);
     assert.match(pages, new RegExp(`cp -r [^\n]*\\b${f.replace(".", "\\.")}\\b`), `pages.yml chưa chép ${f}`);
   }
+});
+test("index.html nạp trước đúng các module mà main.js cần (không thiếu, không thừa)", () => {
+  const seen = new Set();
+  const walk = (f) => { if (seen.has(f)) return; seen.add(f);
+    for (const m of fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/^\s*(?:import|export)[^;"]*?from\s+"(\.[^"]+)"/gm)) walk(path.posix.join(path.posix.dirname(f), m[1])); };
+  walk("src/main.js");
+  const pre = [...fs.readFileSync(path.join(ROOT, "index.html"), "utf8").matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(pre.sort(), [...seen].sort());
 });
 test("giới hạn token mỗi IP mỗi ngày (mặc định 100), sang ngày mới thì tính lại", async () => {
   const { overDaily } = await import("../../server.js");

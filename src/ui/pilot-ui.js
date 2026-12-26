@@ -12,16 +12,16 @@ import { canRecord, record, drawWave, release } from "./recorder.js";
 import { $, app, nav, toast, downloadBlob } from "./dom.js";
 import { t, gloss, LANG } from "../i18n/index.js";
 
-export const APP_VERSION = "3.21.2";
+export const APP_VERSION = "3.22.0";
 const P = () => store.save.pilot;
 
 export function pilotCardHTML() {
   const p = P();
-  if (!p.code) return `<div class="card" id="pilot"><h3>🧪 ${t("Tham gia thí điểm")}</h3>
+  if (!p.code) return `<details class="card fold" id="pilot"><summary>🧪 ${t("Tham gia thí điểm")}</summary>
     <p class="sub">${t("Chỉ khi thầy cô mời. Nhập <b>mã người tham gia</b> thầy cô cấp (ví dụ L10A-07), <b>không nhập tên</b>.")}</p>
     <label>${t("Mã người tham gia")}<input id="pcode" autocomplete="off" maxlength="24" placeholder="L10A-07"></label>
     <label class="chk"><input type="checkbox" id="pconsent"> ${t("Tôi đồng ý chia sẻ số liệu luyện tập ẩn danh (không tên, không âm thanh) với thầy cô cho mục đích nghiên cứu.")}</label>
-    <div class="row" style="justify-content:flex-start"><button id="pjoin">${t("Tham gia")}</button></div><div class="heard" id="pst" style="text-align:left"></div></div>`;
+    <div class="row" style="justify-content:flex-start"><button id="pjoin">${t("Tham gia")}</button></div><div class="heard" id="pst" style="text-align:left"></div></details>`;
   return `<div class="card" id="pilot"><h3>🧪 ${t("Thí điểm · mã")} <code>${esc(p.code)}</code></h3>
     <p class="sub">${t("Tham gia từ {d}. Làm bài kiểm tra đầu vào, luyện khoảng 10 phút/ngày, làm lại bài kiểm tra sau 14 và 28 ngày, rồi gửi báo cáo cho thầy cô.", { d: esc(p.joined) })}</p>
     <div class="row" style="justify-content:flex-start"><button id="pexp">⬇️ ${t("Xuất báo cáo thí điểm")}</button>

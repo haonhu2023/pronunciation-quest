@@ -2,7 +2,7 @@
 import { esc, starStr, dayStr, avg } from "../engine/util.js";
 import { toStars } from "../engine/scoring.js";
 import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, complete, need, recommended, unlocked,
-  touchStreak, recordSkill, stageItems, diagItems, weakItems, scoresByCat,
+  recordSkill, stageItems, diagItems, weakItems, scoresByCat,
   snapshot, series, progressSince, bestProgress, daysSinceDiag, RETEST_DAYS, tierFor, masteryOf } from "../engine/game.js";
 import { challengeReady, challengeItems, finishChallenge, adaptTail } from "../engine/levels.js";
 import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../engine/storage.js";
@@ -22,42 +22,43 @@ import { speedMode, survivalMode, bossBattle } from "./modes.js";
 import { celebrate, moHTML, moLine, moGreeting } from "./fx.js";
 import { shareCard, shareTwister, shareWeek } from "./share.js";
 import { pilotCardHTML, bindPilot } from "./pilot-ui.js";
-import { t, LANG, LANGS, L1, gloss, l1FromNav } from "../i18n/index.js";
+import { t, LANG, LANGS, L1, l1FromNav } from "../i18n/index.js";
 import { PROFILES } from "../data/profiles.js";
 import { questText } from "../engine/quests.js";
 import { errName } from "../engine/analyze.js";
 import { needsOnboarding, renderOnboarding, markOnboarded } from "./onboarding.js";
 import { BOSSES } from "../engine/modes.js";
 import { ensureQuests } from "../engine/quests.js";
-import { dayProgress, setting, DEFAULT_SETTINGS } from "../engine/events.js";
+import { dayProgress, setting } from "../engine/events.js";
 import { BADGES } from "../engine/achievements.js";
 import { azureUsed } from "../engine/scorer.js";
 import { progressTile, historyTable } from "./charts.js";
 import { FOCUS, PHONES, mouthSVG, phoneCaption } from "./mouth.js";
 import { dueItems, countDue, itemKey, PASS } from "../engine/srs.js";
-import { pathCardHTML, bindPathCard, setPathHome } from "./path.js";
-import { shopCardHTML, shopScreen, setShopBack } from "./shop.js";
-import { leagueCardHTML, bindLeagueCard } from "./league.js";
+import { pathCardHTML, bindPathCard, setPathHome, pathScreen, startLevel } from "./path.js";
+import { currentLevel, totalLevels } from "../engine/path.js";
+import { leagueResultHTML, leagueTileHTML, bindLeagueCard } from "./league.js";
 
-// Thẻ "Hôm nay": mục tiêu phút + 3 nhiệm vụ
-function todayCard() {
+// Việc hôm nay: mục tiêu phút + 3 nhiệm vụ, nằm ngay dưới nút chính. Bấm một nhiệm vụ là vào đúng chỗ để làm nó.
+function todayHTML() {
   const weak = [...REAL].sort((a, b) => need(b) - need(a))[0].cat;
   const q = ensureQuests(store.save, dayStr(Date.now()), weak);
   const g = dayProgress(store.save);
   const pct = Math.min(100, Math.round((g.secs / g.goalSecs) * 100));
   const mins = Math.floor(g.secs / 60);
-  return `<div class="card today"><div class="trow"><b>📋 ${t("Hôm nay")}</b><span class="sub">🧊 ${t("{n} đóng băng", { n: store.save.freeze || 0 })}</span></div>
+  return `<div class="today">
     <div class="goal"><span>🎯 ${t("Mục tiêu {n} phút", { n: g.goalSecs / 60 })}</span><div class="track"><i style="width:${pct}%;background:${g.hit ? "var(--ok)" : "var(--pri)"}"></i></div><b>${g.hit ? "✅" : `${mins}/${g.goalSecs / 60}′`}</b></div>
-    <ul class="quests">${q.list.map((it) => `<li class="${it.done ? "qdone" : ""}"><span>${it.done ? "✅" : "⬜"} ${esc(questText(it))}</span><small>${it.prog}/${it.goal}</small></li>`).join("")}</ul>
-    ${q.bonus ? `<div class="sub">${t("🎁 Đã nhận thưởng hoàn thành cả 3 nhiệm vụ")}</div>` : `<div class="sub">${t("Xong cả 3 nhiệm vụ: thưởng thêm 50 XP")}</div>`}</div>`;
+    <ul class="quests">${q.list.map((it, k) => `<li class="${it.done ? "qdone" : ""}"><button type="button" class="qgo" data-q="${k}" ${it.done ? "disabled" : ""}><span>${it.done ? "✅" : "⬜"} ${esc(questText(it))}</span><small>${it.prog}/${it.goal}${it.done ? "" : " ›"}</small></button></li>`).join("")}</ul>
+    <div class="sub" style="margin:0">${q.bonus ? t("🎁 Đã nhận thưởng hoàn thành cả 3 nhiệm vụ") : t("Xong cả 3 nhiệm vụ: thưởng thêm 50 XP")}${store.save.freeze ? ` · 🧊 ${t("{n} đóng băng", { n: store.save.freeze })}` : ""}</div></div>`;
 }
-// 🌀 Thử thách líu lưỡi tuần này
-function twisterCard() {
-  const { week, item } = twisterOfWeek();
-  const best = store.save.twist.week === week ? store.save.twist.best : 0;
-  return `<div class="card twist"><div class="trow"><b>🌀 ${t("Líu lưỡi tuần này")}</b><span class="sub">${best ? t("kỷ lục {n}", { n: best }) : t("chưa thử")}</span></div>
-    <div class="sent" style="font-size:19px">${esc(item.d[0])}</div>
-    <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-twist">${best ? t("🔁 Phá kỷ lục") : t("😏 Dám thử không?")}</button></div></div>`;
+function startQuest(it) {
+  const open = (cat) => { const i = WORLDS.findIndex((w) => w.cat === cat); return i >= 0 && unlocked(i) ? i : 0; };
+  const weak = recommended()[0];
+  const go = { speed: () => speedMode(home), survival: () => survivalMode(home), review: startReview,
+    level: () => (currentLevel(store.save) > totalLevels(store.save) ? pathScreen() : startLevel(currentLevel(store.save))),
+    weak: () => worldScreen(open(it.cat)),
+    stage: () => worldScreen(open((WORLDS.find((w) => w.id === weak) || WORLDS[0]).cat)) }[it.id];
+  (go || startQuick)(); // trả lời đúng, đọc câu, ghi âm so sánh: làm được ngay trong "Luyện 5 phút"
 }
 // 📈 Báo cáo tuần: dùng cho thẻ đầu tuần trên bản đồ và nút trong Hồ sơ
 function weekHTML(r, title) {
@@ -88,45 +89,53 @@ function drillCard() {
   return `<div class="card drill"><div>🩺 ${msg}</div>
     <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-drill">🎯 ${t("Luyện đúng lỗi của tôi")}</button></div></div>`;
 }
+// 🎮 Các trò chơi phụ, gom vào một lưới
 function modesCard() {
-  const b = store.save.best;
+  const b = store.save.best, { week } = twisterOfWeek(), tw = store.save.twist.week === week ? store.save.twist.best : 0;
   return `<div class="card modes"><b>🎮 ${t("Chế độ chơi nhanh")}</b>
     <div class="mgrid"><button class="mode" id="go-speed"><span>⚡</span><b>${t("Tốc độ")}</b><small>${t("60 giây · kỷ lục {n}", { n: b.speed || 0 })}</small></button>
-    <button class="mode" id="go-surv"><span>❤️</span><b>${t("Sinh tồn")}</b><small>${t("3 mạng · kỷ lục {n}", { n: b.survival || 0 })}</small></button></div></div>`;
+    <button class="mode" id="go-surv"><span>❤️</span><b>${t("Sinh tồn")}</b><small>${t("3 mạng · kỷ lục {n}", { n: b.survival || 0 })}</small></button>
+    <button class="mode twist" id="go-twist"><span>🌀</span><b>${t("Líu lưỡi tuần này")}</b><small>${tw ? t("kỷ lục {n}", { n: tw }) : t("chưa thử")}</small></button>
+    ${leagueTileHTML()}</div></div>`;
 }
+function worldCard(w, i, rec) {
+  const ok = unlocked(i);
+  const total = stagesOf(w).reduce((s, st) => s + stars(w.id, st), 0);
+  const r = rec.indexOf(w.id);
+  const sk = store.save.skill[w.cat];
+  return `<div class="card world ${ok ? "" : "locked"}" data-i="${i}">
+        <div class="ico">${ok ? w.icon : "🔒"}</div>
+        <div class="meta"><b>${w.title}</b> <small>· ${w.level}</small> ${r >= 0 ? `<span class="badge">🎯 ${t("Ưu tiên #{n}", { n: r + 1 })}</span>` : ""}<br>
+        <small>${w.sounds}${sk != null ? ` · ${t("kỹ năng {n}%", { n: sk })} · ${t("Thạo Bậc {m}/3", { m: masteryOf(store.save, w.cat) })}` : ""}</small></div>
+        <div class="stars"><small>${total}/9 ★</small></div></div>`;
+}
+// Trang chính: MỘT nút chính (Luyện 5 phút), việc hôm nay, đường chinh phục, trò phụ, rồi tới các thế giới (còn khóa thì gập lại)
 export function home() {
   nav("home");
   const rec = recommended();
   const due = countDue(store.save);
   const onboard = needsOnboarding();
-  app().innerHTML = (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : !store.save.diag ? `<div class="card hero"><h2>🩺 ${t("Bắt đầu bằng bài kiểm tra đầu vào")}</h2>
+  const open = WORLDS.map((w, i) => [w, i]).filter(([, i]) => unlocked(i)), shut = WORLDS.map((w, i) => [w, i]).filter(([, i]) => !unlocked(i));
+  app().innerHTML = (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : (!store.save.diag ? `<div class="card hero"><h2>🩺 ${t("Bắt đầu bằng bài kiểm tra đầu vào")}</h2>
       <p>${L1 === "vi" ? t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length }) : t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người học tiếng Anh hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length })}</p>
       <button id="go-diag">${t("Kiểm tra ngay")}</button></div>`
     : `<div class="card hero main"><button class="big" id="go-quick">▶️ ${t("Luyện 5 phút")}</button>
-      <p class="sub" style="margin:8px 0 0;text-align:center">${t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: due })}</b> · ` : ""}${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
-      <p class="sub" style="margin:8px 0 0">🎯 ${t("Lộ trình")}: ${rec.length ? rec.map((id, k) => `${k + 1}. ${WORLDS.find((w) => w.id === id).title}`).join(" · ") : t("đã hoàn thành mọi thế giới!")}</p>
-      <div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: due })}` : ""}</button><button class="ghost small" id="go-prof">${t("Xem hồ sơ")}</button></div></div>` +
-      pathCardHTML() + leagueCardHTML() + shopCardHTML() + (showWeekCard(store.save) ? weekHTML(weekReport(store.save, lastWeekEnd()), t("Tuần trước của bạn")) : "") + drillCard() + todayCard() + twisterCard() + modesCard()) +
+      <p class="sub" style="margin:8px 0 10px;text-align:center">${t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: due })}</b> · ` : ""}${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
+      ${todayHTML()}
+      <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: due })}` : ""}</button></div></div>`) +
+      pathCardHTML() + leagueResultHTML() + (store.save.diag && showWeekCard(store.save) ? weekHTML(weekReport(store.save, lastWeekEnd()), t("Tuần trước của bạn")) : "") + drillCard()) +
     (daysSinceDiag() >= RETEST_DAYS ? `<div class="card retest">🩺 ${t("Đã {n} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.", { n: daysSinceDiag() })}
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">${t("Kiểm tra lại (5 phút)")}</button></div></div>` : "") +
-    `<h2>${t("Bản đồ cấp độ")}</h2><p class="sub">${t("Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem “Cơ sở”). Thế giới được đề xuất sẽ mở khóa sớm.")}</p>` +
-    WORLDS.map((w, i) => {
-      const ok = unlocked(i);
-      const total = stagesOf(w).reduce((s, st) => s + stars(w.id, st), 0);
-      const r = rec.indexOf(w.id);
-      const sk = store.save.skill[w.cat];
-      return `<div class="card world ${ok ? "" : "locked"}" data-i="${i}">
-        <div class="ico">${ok ? w.icon : "🔒"}</div>
-        <div class="meta"><b>${w.title}</b> <small>· ${w.level}</small> ${r >= 0 ? `<span class="badge">🎯 ${t("Ưu tiên #{n}", { n: r + 1 })}</span>` : ""}<br>
-        <small>${w.sounds}${sk != null ? ` · ${t("kỹ năng {n}%", { n: sk })} · ${t("Thạo Bậc {m}/3", { m: masteryOf(store.save, w.cat) })}` : ""}</small></div>
-        <div class="stars"><small>${total}/9 ★</small></div></div>`;
-    }).join("") +
+    (onboard ? "" : modesCard()) +
+    `<h2>${t("Bản đồ cấp độ")}</h2><p class="sub">${t("Thứ tự theo mức ảnh hưởng tới việc người nghe hiểu bạn (xem “Cơ sở”). Thế giới được đề xuất sẽ mở khóa sớm.")} <button class="link" id="go-res">${t("📚 Cơ sở")}</button></p>` +
+    open.map(([w, i]) => worldCard(w, i, rec)).join("") +
+    (shut.length ? `<details class="fold" id="shut"><summary>🔒 ${t("{n} thế giới chưa mở", { n: shut.length })}</summary>${shut.map(([w, i]) => worldCard(w, i, rec)).join("")}</details>` : "") +
     (canSpeak() ? "" : `<div class="warn">${t("Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.")}</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   g("#go-diag", startDiag);
-  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-drill", startDrill); g("#go-prof", () => profile()); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
+  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-drill", startDrill); g("#go-res", research); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
   setPathHome(home); bindPathCard();
-  g("#go-shop", () => { setShopBack(home); shopScreen(); });
+  app().querySelectorAll(".qgo").forEach((b) => (b.onclick = () => startQuest(store.save.quests.list[+b.dataset.q])));
   bindLeagueCard(home);
   if ($("#wshare")) bindWeek(weekReport(store.save, lastWeekEnd()));
   app().querySelectorAll(".world:not(.locked)").forEach((el) => (el.onclick = () => worldScreen(+el.dataset.i)));
@@ -211,10 +220,11 @@ export function startStage(i, kind) {
 }
 export function startDiag() {
   nav("diag");
-  app().innerHTML = `<div class="card"><h2>🩺 ${t("Bài kiểm tra đầu vào")}</h2>
+  app().innerHTML = `<button class="back" id="bk">← ${t("Bản đồ")}</button><div class="card"><h2>🩺 ${t("Bài kiểm tra đầu vào")}</h2>
     <p>${t("Bài gồm {q} câu, mỗi nhóm lỗi 2 câu: nghe phân biệt cặp từ, đọc từ để máy chấm, phân loại đuôi -ed/-s và tìm trọng âm.", { q: REAL.length * 2 })}</p>
     <p class="sub">${t("Hãy làm ở nơi yên tĩnh, đeo tai nghe nếu có. Đừng đoán: nếu không chắc, cứ chọn theo cảm nhận để kết quả phản ánh đúng trình độ của bạn.")}</p>
     <div class="row"><button id="start">${t("Bắt đầu")}</button></div></div>`;
+  $("#bk").onclick = home;
   $("#start").onclick = () => play({ items: diagItems(canSpeak()), mode: "diag", onExit: home, onFinish: (scores, items) => {
     const by = scoresByCat(items, scores);
     for (const c in by) store.save.skill[c] = avg(by[c]);
@@ -344,15 +354,15 @@ export function profile(fromDiag) {
     ${phRows.length ? `<div class="card"><h3>🔬 ${t("Âm vị yếu nhất (chấm từng âm)")}</h3><p class="sub">${t("Điểm trung bình của từng âm qua các lần đọc. Chỉ tính âm đã đọc ít nhất 3 lần.")}</p>
       ${phRows.map(([p, v, n]) => `<div class="bar"><span>/${esc(p)}/ <small class="sub">${t("{n} lần", { n })}</small></span><div class="track"><i style="width:${v}%;background:${v >= 80 ? "var(--ok)" : v >= 60 ? "var(--gold)" : "var(--bad)"}"></i></div><b>${v}</b></div>`).join("")}</div>` : ""}
     <div class="card"><h3>🏅 ${t("Huy hiệu")} <small class="sub">${Object.keys(store.save.badges).length}/${BADGES.length}</small></h3>
-      <div class="badges">${BADGES.map((b) => { const got = store.save.badges[b.id];
+      <div class="badges">${[...BADGES].sort((a, b) => !!store.save.badges[b.id] - !!store.save.badges[a.id]).map((b) => { const got = store.save.badges[b.id];
         return `<div class="bdg ${got ? "got" : ""}" title="${esc(b.desc)}"><span>${got ? b.icon : "🔒"}</span><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div>`; }).join("")}</div>
       <p class="sub" style="margin-top:8px">${t("Kỷ lục: ⚡ Tốc độ {a} điểm · ❤️ Sinh tồn {b} câu", { a: store.save.best.speed || 0, b: store.save.best.survival || 0 })}</p>
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="share">📤 ${t("Chia sẻ thành tích")}</button><button class="ghost" id="week">📈 ${t("Tuần này")}</button></div></div>
-    <div class="card"><h3>📒 ${t("Sổ tai nạn")} <small class="sub">${Object.keys(store.save.accidents).length}/${ACCIDENTS.length}</small></h3>
+    <details class="card fold"><summary>📒 ${t("Sổ tai nạn")} <small class="sub">${Object.keys(store.save.accidents).length}/${ACCIDENTS.length}</small></summary>
       <p class="sub">${t("Mỗi lần gặp một “tai nạn phát âm” (trong Luyện 5 phút hoặc khi đọc), thẻ sẽ được mở ở đây.")}</p>
       <div class="accbook">${ACCIDENTS.map((a) => store.save.accidents[a.id]
         ? `<div class="accpage got" title="${esc(a.say)} → ${esc(a.wrong)}"><span>${a.emoji}</span><b>${esc(a.pair[0])} → ${esc(a.pair[1])}</b><small>${esc(t(a.badVi))}</small></div>`
-        : `<div class="accpage"><span>❔</span><b>???</b><small>${esc(CAT_NAME[a.cat])}</small></div>`).join("")}</div></div>
+        : `<div class="accpage"><span>❔</span><b>???</b><small>${esc(CAT_NAME[a.cat])}</small></div>`).join("")}</div></details>
     <div class="card"><h3>🩺 ${t("Lỗi máy phát hiện nhiều nhất")}</h3>${errs.length ? errs.map(([k, n]) => `<div class="stage"><span>${esc(errName(k))}</span><b>${t("{n} lần", { n })}</b></div>`).join("")
       : `<p class="sub">${t("Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.")}</p>`}
       ${errs.length ? `<div class="row" style="justify-content:flex-start"><button class="ghost" id="go-drill">🎯 ${t("Luyện đúng lỗi của tôi")}</button></div>` : ""}</div>
@@ -389,7 +399,7 @@ const SRC_ALL = [
 export function research() {
   nav("res");
   const vi = L1 === "vi";
-  app().innerHTML = `<div class="card"><h2>📚 ${t("Cơ sở xây dựng cấp độ")}</h2>
+  app().innerHTML = `<button class="back" id="bk">← ${t("Bản đồ")}</button><div class="card"><h2>📚 ${t("Cơ sở xây dựng cấp độ")}</h2>
     <p class="sub">${t("Hồ sơ đang dùng: <b>{p}</b> (đổi trong ⚙️ Cài đặt).", { p: t(PROFILES[L1].name) })}</p>
     <p>${vi ? t("Các cấp độ được xếp theo hai tiêu chí: <b>(1)</b> mức bằng chứng nghiên cứu rằng người Việt hay mắc lỗi đó, và <b>(2)</b> mức lỗi đó làm người nghe khó hiểu, dựa trên lý thuyết <i>tải chức năng</i>. Theo Munro & Derwing (2006), tập trung vào lỗi tải cao giúp người nghe hiểu bạn tốt hơn.")
       : t("Với người học quốc tế, các cấp độ được xếp theo <b>Lingua Franca Core</b> (Jenkins 2000): những âm thật sự cần để người nghe ở mọi nước hiểu bạn, kết hợp lý thuyết <i>tải chức năng</i> (Munro & Derwing 2006). Không cần nói giống người bản xứ, chỉ cần dễ hiểu.")}</p>
@@ -398,6 +408,7 @@ export function research() {
     REAL.map((w) => `<div class="card"><b>${w.icon} ${w.title}</b> <small class="sub">${w.level} · ${t("mức ưu tiên {n}%", { n: Math.round(PRIORITY[w.cat] * 100) })}</small><p style="margin:6px 0 0">${w.evidence}</p></div>`).join("") +
     `<div class="card"><h3>${t("Nguồn chính")}</h3><ul class="src">${[...(vi ? SRC_VI : SRC_INTL), ...SRC_ALL].map(([u, n]) =>
       `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">${n}</a>` : n}</li>`).join("")}</ul></div>`;
+  $("#bk").onclick = home; scrollTo(0, 0);
 }
 
 export function settings(msg) {
@@ -425,6 +436,9 @@ export function settings(msg) {
     <div class="seg">${[["normal", t("Chữ thường")], ["large", t("🔎 Chữ lớn")]].map(([v, t]) => `<label><input type="radio" name="text" value="${v}" ${(store.save.settings.text || "normal") === v ? "checked" : ""}> ${t}</label>`).join("")}</div></div>
     <div class="card"><h2>🎙️ ${t("Chấm điểm")}</h2>
     <p>${t("Đang dùng:")} <b>${useAz() ? t("Azure Pronunciation Assessment (chấm từng âm vị)") : local.enabled() ? t("Mô hình trên máy (chấm từng âm vị)") : SR ? t("Nhận dạng giọng nói của trình duyệt") : t("Tự đánh giá")}</b></p>
+    </div>
+    ${localCardHTML()}
+    <details class="card fold" id="azcard" ${c.on || msg ? "open" : ""}><summary>🔬 ${t("Nâng cao: chấm bằng Azure")}</summary>
     <label class="chk"><input type="checkbox" id="on" ${c.on ? "checked" : ""}> ${t("Dùng Azure để chấm phát âm")}</label>
     <div class="seg"><label><input type="radio" name="mode" value="token" ${c.mode === "token" ? "checked" : ""}> ${t("Token server (khuyên dùng)")}</label>
       <label><input type="radio" name="mode" value="key" ${c.mode === "key" ? "checked" : ""}> ${t("Nhập key trực tiếp")}</label></div>
@@ -437,11 +451,10 @@ export function settings(msg) {
     <label>${t("Giới hạn lượt chấm Azure mỗi ngày (kiểm soát chi phí)")}<input id="azl" type="number" min="0" max="500" value="${setting(store.save, "azLimit")}"></label>
     <p class="sub">${t("Hôm nay đã dùng {n} lượt. Chấm kết hợp: Azure chỉ dùng cho bài kiểm tra, Boss, nhóm lỗi còn yếu (dưới 60 điểm) và khi bạn bấm “🔬 Chấm kỹ”; còn lại dùng nhận dạng miễn phí của trình duyệt.", { n: azureUsed(store.save, dayStr(Date.now())) })}</p>
     <div class="row" style="justify-content:flex-start"><button id="sv">${t("Lưu")}</button><button class="ghost" id="ts">${t("Kiểm tra kết nối")}</button></div>
-    <div class="heard" id="st" style="text-align:left">${msg ? esc(msg) : ""}</div></div>
-    ${localCardHTML()}
-    <div class="card"><h3>${t("Lấy key Azure")}</h3><ol class="src"><li>${t("Vào portal.azure.com → tạo tài nguyên <b>Speech</b> (gói Free F0 có hạn mức miễn phí hằng tháng).")}</li>
+    <div class="heard" id="st" style="text-align:left">${msg ? esc(msg) : ""}</div>
+    <h3>${t("Lấy key Azure")}</h3><ol class="src"><li>${t("Vào portal.azure.com → tạo tài nguyên <b>Speech</b> (gói Free F0 có hạn mức miễn phí hằng tháng).")}</li>
       <li>${t("Mở tài nguyên → <b>Keys and Endpoint</b> → chép <b>KEY 1</b> và <b>Location/Region</b>.")}</li>
-      <li>${t("Chọn region gần bạn (ví dụ southeastasia) để giảm độ trễ.")}</li></ol></div>
+      <li>${t("Chọn region gần bạn (ví dụ southeastasia) để giảm độ trễ.")}</li></ol></details>
     <div class="card"><h3>💾 ${t("Dữ liệu của bạn")}</h3>
       <p class="sub">${t("Tiến độ chỉ lưu trên thiết bị này. Hãy xuất file sao lưu nếu muốn chuyển sang máy khác.")}</p>
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="exp">⬇️ ${t("Xuất sao lưu")}</button>
@@ -449,13 +462,13 @@ export function settings(msg) {
         <button class="ghost danger" id="wipe">🗑️ ${t("Xóa dữ liệu")}</button></div>
       <div class="heard" id="dst" style="text-align:left"></div></div>
     ${pilotCardHTML()}
-    <div class="card privacy"><h3>🔒 ${t("Quyền riêng tư")}</h3><ul class="src">
+    <details class="card fold privacy"><summary>🔒 ${t("Quyền riêng tư")}</summary><ul class="src">
       <li>${t("<b>Tiến độ</b> (điểm, lịch ôn, huy hiệu) chỉ lưu trên thiết bị này. Không có tài khoản, không gửi lên máy chủ nào.")}</li>
       <li>${t("<b>Giọng đọc khi chấm bằng trình duyệt:</b> Chrome/Edge gửi âm thanh tới dịch vụ nhận dạng của Google/Microsoft để chuyển thành chữ, theo chính sách của trình duyệt.")}</li>
       <li>${t("<b>Giọng đọc khi chấm bằng Azure:</b> gửi tới Azure Speech để chấm rồi trả kết quả về; game không lưu bản ghi.")}</li>
       <li>${t("<b>Giọng đọc khi chấm trên máy:</b> xử lý ngay trong trình duyệt, không gửi đi đâu. Chỉ tệp mô hình được tải một lần từ Hugging Face.")}</li>
       <li>${t("<b>Ghi âm để so sánh</b> chỉ nằm trong bộ nhớ của trang, không gửi đi đâu, và bị xóa khi sang câu khác.")}</li>
-      <li>${t("Bấm <b>🗑️ Xóa dữ liệu</b> ở trên để xóa toàn bộ tiến độ trên máy.")}</li></ul></div>`;
+      <li>${t("Bấm <b>🗑️ Xóa dữ liệu</b> ở trên để xóa toàn bộ tiến độ trên máy.")}</li></ul></details>`;
   // Đổi ngôn ngữ / hồ sơ: lưu rồi tải lại trang (mọi chữ được dịch một lần khi tải)
   for (const k of ["lang", "l1"]) app().querySelectorAll(`input[name=${k}]`).forEach((r) => (r.onchange = async () => {
     store.save.settings[k] = r.value;

@@ -10,12 +10,6 @@ import { t } from "../i18n/index.js";
 let goBack = () => {};
 export const setShopBack = (fn) => (goBack = fn);
 
-export function shopCardHTML() {
-  return `<div class="card shopcard"><div><b>🪙 ${t("Cửa hàng")}</b> <small class="sub">· ${t("{n} xu", { n: coinsOf(store.save) })}</small><br>
-    <small class="sub">${t("Trang phục cho Mo, giao diện đường đi, vé đóng băng, khiên Boss")}</small></div>
-    <button class="ghost small" id="go-shop">${t("Mở")}</button></div>`;
-}
-
 function itemHTML(it) {
   const s = store.save, sh = ensureShop(s), have = held(s, it.id), r = canBuy(s, it.id);
   let act;

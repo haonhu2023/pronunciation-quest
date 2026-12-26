@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { goTo } from "./nav.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -14,7 +15,7 @@ test("thí điểm: tham gia bằng mã (không tên), xuất báo cáo ẩn dan
   await page.addInitScript(() => { if (!sessionStorage.s) { sessionStorage.s = 1; localStorage.setItem("pq-save-v3", JSON.stringify({ v: 3, t: Date.now(), diag: "2026-11-20",
     skill: { th: 40 }, hist: [{ d: "2026-11-20", skill: { th: 40 } }], settings: { onboarded: true } })); } });
   await page.goto("/");
-  await page.locator('nav button[data-go="set"]').click();
+  await goTo(page, "set");
   await page.locator("#pcode").fill("Nguyễn Văn A");
   await page.locator("#pconsent").check();
   await page.locator("#pjoin").click();
@@ -30,7 +31,7 @@ test("thí điểm: tham gia bằng mã (không tên), xuất báo cáo ẩn dan
   await page.locator("#mic").click();
   await page.locator("#nx").click();
   await page.locator("#bk").click(); await page.locator("#bk").click();
-  await page.locator('nav button[data-go="set"]').click();
+  await goTo(page, "set");
   const [d1] = await Promise.all([page.waitForEvent("download"), page.locator("#pexp").click()]);
   expect(d1.suggestedFilename()).toMatch(/^pq-baocao-L10A-07-\d{4}-\d\d-\d\d\.json$/);
   const repFile = await save(page, d1);

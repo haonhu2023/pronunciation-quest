@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as i18n from "../../src/i18n/index.js";
+await i18n.loadLang("en");
 import EN from "../../src/i18n/en.js";
 import { collectKeys } from "../../tools/i18n-keys.mjs";
 
@@ -48,7 +49,7 @@ test("t(): tiếng Việt giữ nguyên, tiếng Anh tra từ điển, điền c
   assert.equal(i18n.t("{n} thẻ", { n: 3 }), "3 cards");
   assert.equal(i18n.t("TH → T"), "TH → T"); // không có chữ Việt: giữ nguyên
   assert.equal(i18n.gloss("Tôi mê cơm."), ""); // tiếng Anh không hiện nghĩa dịch
-  assert.deepEqual(i18n.tx({ a: ["Hôm nay", 1], icon: "🦖" }, ["icon"]), { a: ["Today", 1], icon: "🦖" });
+  assert.deepEqual(i18n.tx({ a: ["Ôn hôm nay", 1], icon: "🦖" }, ["icon"]), { a: ["Daily review", 1], icon: "🦖" });
 });
 
 test("tiếng Anh + hồ sơ quốc tế: thế giới, ưu tiên, Mo, boss, lỗi đều bằng tiếng Anh", async () => {

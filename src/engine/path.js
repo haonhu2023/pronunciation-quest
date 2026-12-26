@@ -28,7 +28,10 @@ export function chapterOrder(save) {
   const ok = Array.isArray(p.order) && p.order.length === ids.length && ids.every((id) => p.order.includes(id));
   if (!ok) {
     const need = (w) => (100 - ((save.skill || {})[w.cat] ?? 50)) * PRIORITY[w.cat];
-    p.order = (save.diag ? [...REAL].sort((a, b) => need(b) - need(a)) : REAL).map((w) => w.id);
+    const order = (save.diag ? [...REAL].sort((a, b) => need(b) - need(a)) : REAL).map((w) => w.id);
+    // Chưa kiểm tra và chưa đi bước nào: chưa chốt, để sau bài kiểm tra vẫn xếp được theo điểm yếu
+    if (!save.diag && !Object.keys(p.stars).length && !Object.keys(p.skip).length) return order;
+    p.order = order;
   }
   return p.order;
 }

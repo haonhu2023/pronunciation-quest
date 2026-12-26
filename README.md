@@ -44,13 +44,19 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
   theo tuần, giải và máy; XP tăng dần trong tuần, giải càng cao càng nhiều XP). Không phải người thật, giao diện ghi rõ.
   Nghỉ nhiều tuần chỉ tổng kết tuần cuối cùng đã chơi.
 
+**🏠 Trang chính (v3.22)**
+- Một nút chính "▶️ Luyện 5 phút", ngay dưới là mục tiêu phút và 3 nhiệm vụ ngày; **bấm một nhiệm vụ là vào đúng chỗ để làm**.
+- Tốc độ, Sinh tồn, Líu lưỡi tuần, Giải đấu gom vào một lưới. Thế giới còn khóa được gập lại.
+- Menu còn 3 mục. "Cơ sở" (nghiên cứu) mở từ tiêu đề bản đồ; bài kiểm tra mở từ trang chính hoặc Hồ sơ.
+- Cài đặt: phần Azure, thí điểm và quyền riêng tư gập lại, bấm mới mở.
+
 **🪙 Xu và cửa hàng (v3.18)**
 - **Kiếm xu bằng luyện tập**:
   - qua level lần đầu +5, mỗi sao mới +2 (chơi lại chỉ được xu phần sao tăng thêm);
   - rương +20, rương Boss +40;
   - mỗi nhiệm vụ ngày +5, xong cả 3 +15, đạt mục tiêu phút +10.
   Người chơi cũ được quà chào mừng một lần: 50 xu + 2 xu mỗi sao đã có trên Đường chinh phục (tối đa 300).
-- **Cửa hàng** (nút 🪙 trên đầu trang, thẻ trên trang chính, nút trong màn Đường chinh phục):
+- **Cửa hàng** (nút 🪙 trên đầu trang, nút trong màn Đường chinh phục):
   - 6 trang phục cho Vẹt Mo (60–300 xu), hiện trên Mo ở mọi lời thoại;
   - 3 giao diện Đường chinh phục: Rừng, Biển, Vũ trụ (150–250 xu);
   - ❄️ vé đóng băng chuỗi (100 xu, giữ tối đa 2 như trước);
@@ -59,12 +65,12 @@ Tiến độ lưu trên máy (IndexedDB). Vào **⚙️ Cài đặt → Dữ li�
 
 **🧗 Đường chinh phục (v3.17)**
 - Một con đường **120 level** (12 chương × 10 level, mỗi chương là một nhóm lỗi), mỗi level 5 câu, khoảng 1 phút. Thẻ lớn
-  "▶️ Level N" trên trang chính (sau bài kiểm tra đầu vào); bấm "Xem đường đi" để thấy các nút level xếp zíc-zắc.
+  "▶️ Level N" trên trang chính (có ngay cả khi chưa làm bài kiểm tra đầu vào); bấm "Xem đường đi" để thấy các nút level xếp zíc-zắc.
 - Level 1–3 bậc dễ, 4–6 bậc vừa, 7–9 bậc khó, **level 10 là Boss** của chương (dùng lại Boss có sẵn, sao theo số khiên còn lại).
 - **Sao**: trung bình từ 60 được 1★ và mở level kế tiếp, từ 75 được 2★, từ 90 được 3★. Chơi lại không mất sao đã có.
 - **Rương 🎁** ở level 5 và 10 (nhận một lần): +40 XP; rương Boss +80 XP và 1 lượt đóng băng chuỗi (giữ tối đa 2).
 - **Thông minh**:
-  - thứ tự chương theo bài kiểm tra đầu vào (nhóm "cần nhất" = (100 − điểm) × mức ưu tiên đi trước), chốt lần đầu để kiểm tra lại không xáo trộn đường đã đi;
+  - thứ tự chương theo bài kiểm tra đầu vào (nhóm "cần nhất" = (100 − điểm) × mức ưu tiên đi trước), chốt sau bài kiểm tra hoặc khi qua level đầu tiên để kiểm tra lại không xáo trộn đường đã đi;
   - mỗi level có 1 câu là **thẻ ôn đến hạn**, không có thì là câu nhắm đúng **lỗi gần nhất** của bạn;
   - độ khó tự chỉnh ngay trong level;
   - **⏩ Nhảy cóc**: kỹ năng nhóm từ 80 và chương chưa có sao thì được làm 5 câu khó; trung bình từ 80 là cả chương tính là qua (vẫn quay lại lấy sao được).
@@ -316,7 +322,7 @@ src/ui/                  giao diện: màn hình, trình chơi, âm thanh, clien
                          recorder.js (ghi âm), mouth.js (sơ đồ khẩu hình), charts.js (thẻ tiến bộ),
                          modes.js (Tốc độ/Sinh tồn/Boss), rewards.js (thông báo thưởng), fx.js (âm thanh, rung, Vẹt Mo),
                          share.js (thẻ chia sẻ), onboarding.js, install.js (cài app, bản mới), pilot-ui.js
-src/ui/shop.js           màn cửa hàng, thẻ cửa hàng trên trang chính
+src/ui/shop.js           màn cửa hàng
 src/ui/league.js         thẻ giải đấu, bảng xếp hạng tuần, thẻ tổng kết
 src/ui/path.js           thẻ Đường chinh phục, màn đường đi, chơi level, màn kết quả
 src/ui/local-model.js    tải/lưu mô hình, chạy onnxruntime-web, ghi âm → chấm trên máy

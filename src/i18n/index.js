@@ -1,12 +1,12 @@
 // Đa ngôn ngữ kiểu gettext: câu tiếng Việt trong code chính là khóa; ngôn ngữ khác tra từ điển.
 // Ngôn ngữ được chọn MỘT lần khi tải trang (đổi ngôn ngữ = tải lại trang), nên dịch được cả hằng số cấp module.
-import EN from "./en.js";
 
 export const LANGS = { vi: "Tiếng Việt", en: "English", es: "Español", pt: "Português", id: "Bahasa Indonesia" };
-// en nạp sẵn (cũng là bản dự phòng); es/pt/id chỉ nạp file của ngôn ngữ đang dùng (mỗi file ~140 KB)
-const DICTS = { en: EN };
+// Chỉ nạp từ điển đang dùng (mỗi file ~140 KB); tiếng Việt không cần từ điển, ngôn ngữ khác kèm tiếng Anh làm dự phòng
+const DICTS = {};
 export async function loadLang(l) {
-  if (l !== "vi" && !DICTS[l] && LANGS[l]) DICTS[l] = (await import(`./${l}.js`)).default;
+  if (l === "vi" || !LANGS[l]) return;
+  await Promise.all([...new Set([l, "en"])].map(async (k) => { DICTS[k] = DICTS[k] || (await import(`./${k}.js`)).default; }));
 }
 // Ngôn ngữ giao diện theo ngôn ngữ của máy
 export function langFromNav(nav = "") {
@@ -55,14 +55,14 @@ export const fmt = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (vars[
 // Chữ không có dấu tiếng Việt (TH → T, /θ/, tên riêng…) giữ nguyên ở mọi ngôn ngữ
 const VI_RE = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
 // …trừ vài chữ tiếng Việt tình cờ không có dấu: vẫn phải dịch (nếu không giao diện tiếng Anh hiện "🔊 Nghe", "Tham gia")
-export const VI_PLAIN = new Set(["Nghe", "Tham gia", "nhanh", "Sau", "{n}/3 sao", "{a}/{n} level · {s}★", "Qua level {n}!", "{n} xu", "xu", "Tai nghe"]);
+export const VI_PLAIN = new Set(["Nghe", "Tham gia", "nhanh", "Sau", "{n}/3 sao", "{a}/{n} level · {s}★", "Qua level {n}!", "xu", "Tai nghe"]);
 export const hasVi = (s) => VI_RE.test(s) || VI_PLAIN.has(s);
 export function t(s, vars) {
   let r = s;
   if (LANG !== "vi" && hasVi(s)) {
     const d = DICTS[LANG], has = (o) => o && Object.prototype.hasOwnProperty.call(o, s);
     if (has(d)) r = d[s];
-    else { MISSING.add(s); if (has(EN)) r = EN[s]; } // thiếu bản dịch: dùng tiếng Anh thay vì để tiếng Việt
+    else { MISSING.add(s); if (has(DICTS.en)) r = DICTS.en[s]; } // thiếu bản dịch: dùng tiếng Anh thay vì để tiếng Việt
   }
   return fmt(r, vars);
 }

@@ -32,15 +32,15 @@ function bindLast(again) {
   if (b) b.onclick = () => { const L = ensureLeague(store.save); if (L.last) L.last.seen = true; persist(store.save); again(); };
 }
 
-export function leagueCardHTML() {
+// Kết quả tuần trước (hiện tới khi bấm "Đã xem") và ô giải đấu trong lưới trò chơi ở trang chính
+export function leagueResultHTML() {
   checkRollover();
-  const s = store.save, L = ensureLeague(s), me = standings(s).find((x) => x.you), d = daysLeft(Date.now());
-  const z = zoneOf(me.rank, L.tier);
-  return `<div class="card lgcard"><div class="pc-top"><b>${tierName(L.tier)}</b><small class="sub">${t("còn {n} ngày", { n: d })}</small></div>
-    ${lastHTML(L)}
-    <p style="margin:6px 0 0">${t("Hạng {r}/{n}", { r: me.rank, n: SIZE })} · ${t("{x} XP tuần này", { x: me.xp })}
-      ${z === "up" ? `<span class="lgz up">▲ ${t("vùng lên hạng")}</span>` : z === "down" ? `<span class="lgz down">▼ ${t("vùng xuống hạng")}</span>` : ""}</p>
-    <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="ghost small" id="go-league">📊 ${t("Xem bảng xếp hạng")}</button></div></div>`;
+  const h = lastHTML(ensureLeague(store.save));
+  return h && `<div class="card">${h}</div>`;
+}
+export function leagueTileHTML() {
+  const s = store.save, L = ensureLeague(s), me = standings(s).find((x) => x.you), z = zoneOf(me.rank, L.tier), [ico, ...name] = tierName(L.tier).split(" ");
+  return `<button class="mode lgcard" id="go-league"><span>${ico}</span><b>${name.join(" ")}</b><small>${t("Hạng {r}/{n}", { r: me.rank, n: SIZE })}${z === "up" ? " ▲" : z === "down" ? " ▼" : ""} · ${t("còn {n} ngày", { n: daysLeft(Date.now()) })}</small></button>`;
 }
 export function bindLeagueCard(home) {
   const b = $("#go-league");

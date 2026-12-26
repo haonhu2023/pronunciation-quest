@@ -1,5 +1,6 @@
 // Giao diện Tây Ban Nha / Bồ Đào Nha (Brazil) / Indonesia: tự chọn theo ngôn ngữ của máy, không sót chữ tiếng Việt.
 import { test, expect } from "@playwright/test";
+import { goTo } from "./nav.js";
 import { mockPerfectSR } from "./mocks.js";
 
 // Chỉ chữ riêng của tiếng Việt (á é ó ã… cũng có trong tiếng Tây Ban Nha/Bồ Đào Nha)
@@ -21,7 +22,7 @@ for (const [locale, lang, map, quick] of [["es-ES", "es", "🗺️ Mapa", "▶�
       await expect(page.locator("nav")).toContainText(map);
       expect(await leftovers(page)).toEqual([]);
       await page.locator("#ob-skip").click();
-      await page.locator('nav button[data-go="set"]').click();
+      await goTo(page, "set");
       await expect(page.locator(`input[name=lang][value="${lang}"]`)).toBeChecked();
     });
     test("các màn hình chính không còn chữ tiếng Việt", async ({ page }) => {
@@ -31,7 +32,7 @@ for (const [locale, lang, map, quick] of [["es-ES", "es", "🗺️ Mapa", "▶�
       await expect(page.locator("#go-quick")).toContainText(quick);
       expect(await leftovers(page)).toEqual([]);
       for (const go of ["prof", "res", "set", "diag"]) {
-        await page.locator(`nav button[data-go="${go}"]`).click();
+        await goTo(page, go);
         await expect(page.locator("#app h2").first()).toBeVisible();
         expect(await leftovers(page), go).toEqual([]);
       }
@@ -44,7 +45,7 @@ test.describe("đổi ngôn ngữ trong Cài đặt", () => {
   test("chọn Bahasa Indonesia thì tải lại bằng tiếng Indonesia", async ({ page }) => {
     await page.addInitScript(seed);
     await page.goto("/");
-    await page.locator('nav button[data-go="set"]').click();
+    await goTo(page, "set");
     await page.locator('input[name=lang][value="id"]').check();
     await expect(page.locator("html")).toHaveAttribute("lang", "id");
     await expect(page.locator("nav")).toContainText("🗺️ Peta");

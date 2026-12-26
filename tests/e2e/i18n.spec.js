@@ -1,5 +1,6 @@
 // Đa ngôn ngữ: máy dùng tiếng Anh thì app hiện tiếng Anh + hồ sơ quốc tế; đổi ngôn ngữ/hồ sơ trong Cài đặt.
 import { test, expect } from "@playwright/test";
+import { goTo } from "./nav.js";
 import { mockPerfectSR } from "./mocks.js";
 
 const VI = /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i;
@@ -23,7 +24,7 @@ test.describe("máy tiếng Anh", () => {
     await expect(page.locator(".onboard")).toContainText("hardest to understand");
     expect(await leftovers(page)).toEqual([]);
     await page.locator("#ob-skip").click();
-    await page.locator('nav button[data-go="set"]').click();
+    await goTo(page, "set");
     await expect(page.locator('input[name=lang][value="en"]')).toBeChecked();
     await expect(page.locator('input[name=l1][value="intl"]')).toBeChecked();
   });
@@ -35,13 +36,13 @@ test.describe("máy tiếng Anh", () => {
     await expect(page.locator("#go-quick")).toHaveText("▶️ 5-minute practice");
     expect(await leftovers(page)).toEqual([]);
     for (const go of ["prof", "res", "set", "diag"]) {
-      await page.locator(`nav button[data-go="${go}"]`).click();
+      await goTo(page, go);
       await expect(page.locator("#app h2").first()).toBeVisible();
       expect(await leftovers(page), go).toEqual([]);
     }
-    await page.locator('nav button[data-go="res"]').click();
+    await goTo(page, "res");
     await expect(page.locator("#app")).toContainText("Lingua Franca Core");
-    await page.locator('nav button[data-go="prof"]').click();
+    await goTo(page, "prof");
     await expect(page.locator("#app")).toContainText("Dropped final sound");
     await expect(page.locator(".accpage.got")).toContainText("I love… lice.");
     // Thế giới + boss
@@ -84,7 +85,7 @@ test.describe("máy tiếng Anh: hướng dẫn", () => {
   test("Cài đặt dẫn tới trang hướng dẫn tiếng Anh; hai trang hướng dẫn trỏ sang nhau", async ({ page }) => {
     await page.addInitScript(seed);
     await page.goto("/");
-    await page.locator('nav button[data-go="set"]').click();
+    await goTo(page, "set");
     await page.locator('a[href="guide-en.html"]').click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("h2")).toHaveText("📖 Guide");
@@ -140,9 +141,9 @@ for (const [locale, l1, top, text] of [["ja-JP", "east", "L – R – N", "ㄹ"]
       await page.addInitScript(seed, { skill: {}, settings: { lang: "en" } });
       await page.goto("/");
       await expect(page.locator(".world", { hasText: "Priority #1" })).toContainText(top);
-      await page.locator('nav button[data-go="set"]').click();
+      await goTo(page, "set");
       await expect(page.locator(`input[name=l1][value="${l1}"]`)).toBeChecked();
-      await page.locator('nav button[data-go="res"]').click();
+      await goTo(page, "res");
       await expect(page.locator("#app")).toContainText(text);
       expect(await leftovers(page)).toEqual([]);
     });
@@ -153,15 +154,15 @@ test("đổi sang English trong Cài đặt: tải lại, giao diện tiếng An
   await page.addInitScript(seed);
   await page.goto("/");
   await expect(page.locator("nav")).toContainText("🗺️ Bản đồ");
-  await page.locator('nav button[data-go="set"]').click();
+  await goTo(page, "set");
   await page.locator('input[name=lang][value="en"]').click({ noWaitAfter: true });
   await expect(page.locator("nav")).toContainText("⚙️ Settings");
-  await page.locator('nav button[data-go="set"]').click();
+  await goTo(page, "set");
   await expect(page.locator('input[name=l1][value="intl"]')).toBeChecked();
   // Giữ tiếng Anh nhưng chọn hồ sơ người Việt: phần "Vì sao cần luyện" nói về người Việt
   await page.locator('input[name=l1][value="vi"]').click({ noWaitAfter: true });
   await page.waitForFunction(() => window.__pq && JSON.parse(localStorage.getItem("pq-save-v3")).settings.l1 === "vi" && !document.querySelector("input[name=l1]"));
-  await page.locator('nav button[data-go="res"]').click();
+  await goTo(page, "res");
   await expect(page.locator("#app")).toContainText("Vietnamese learners");
   const st = await page.evaluate(() => JSON.parse(localStorage.getItem("pq-save-v3")).settings);
   expect(st).toMatchObject({ lang: "en", l1: "vi", l1Chosen: true });
@@ -170,7 +171,7 @@ test("đổi sang English trong Cài đặt: tải lại, giao diện tiếng An
 test("tiếng Việt + hồ sơ quốc tế: thứ tự ưu tiên đổi (TH thấp nhất), lời giải thích theo Lingua Franca Core", async ({ page }) => {
   await page.addInitScript(seed, { settings: { l1: "intl", l1Chosen: true } });
   await page.goto("/");
-  await page.locator('nav button[data-go="res"]').click();
+  await goTo(page, "res");
   await expect(page.locator("#app")).toContainText("Người học quốc tế");
   await expect(page.locator(".card", { hasText: "👅 Âm TH" })).toContainText("mức ưu tiên 40%");
   await expect(page.locator(".card", { hasText: "👅 Âm TH" })).toContainText("Lingua Franca Core");

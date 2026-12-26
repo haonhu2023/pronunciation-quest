@@ -16,6 +16,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const PORT = +process.env.PORT || 8000;
@@ -104,6 +105,11 @@ export const server = http.createServer(async (req, res) => {
     const head = { "Content-Type": TYPES[path.extname(abs)], "Cache-Control": "no-cache" };
     // Trang "cách ly" để bộ chấm trên máy chạy nhiều luồng (giống header mà sw.js thêm khi chạy trên GitHub Pages)
     if (abs.endsWith(".html") || abs.includes(`${path.sep}vendor${path.sep}`)) Object.assign(head, { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "credentialless" });
+    // Nén chữ (js, css, html…) như GitHub Pages: tải lần đầu nhẹ hơn ~3 lần
+    if (/text|json|svg/.test(head["Content-Type"]) && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+      Object.assign(head, { "Content-Encoding": "gzip", Vary: "Accept-Encoding" });
+      return zlib.gzip(buf, (e, z) => { if (e) { res.writeHead(500); return res.end(); } res.writeHead(200, head); res.end(z); });
+    }
     res.writeHead(200, head);
     res.end(buf);
   });

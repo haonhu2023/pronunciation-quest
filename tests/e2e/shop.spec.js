@@ -30,14 +30,14 @@ test("🪙 Người chơi cũ nhận quà chào mừng theo sao; nút xu trên �
 test("🪙 Mua mũ cho Mo: trừ xu, đeo ngay, Mo trên trang chính đội mũ; bỏ đeo được", async ({ page }) => {
   await page.addInitScript(seed, RICH);
   await page.goto("/");
-  await page.locator("#go-shop").click();
+  await page.locator("#st-coins").click();
   await page.locator('[data-buy="mo_cap"]').click();
   await expect(page.locator("#st-coins")).toContainText("340");
   await expect(page.locator('.sitem[data-id="mo_cap"] [data-unequip]')).toContainText("Đang đeo");
   await expect(page.locator(".mo .outfit").first()).toHaveText("🎓");
   await page.locator("#bk").click();
   await expect(page.locator(".mo.greet .outfit")).toHaveText("🎓");
-  await page.locator("#go-shop").click();
+  await page.locator("#st-coins").click();
   await page.locator('.sitem[data-id="mo_cap"] [data-unequip]').click();
   await expect(page.locator(".mo .outfit")).toHaveCount(0);
   const s = await save(page);
@@ -60,7 +60,7 @@ test("🛡️ Khiên Boss: vào trận tự dùng 1 khiên, trận có 4 khiên"
   await page.addInitScript(mockPerfectSR);
   await page.addInitScript(seed, { ...RICH, prog: { final: { listen: 1, words: 1, sent: 1 } } });
   await page.goto("/");
-  await page.locator("#go-shop").click();
+  await page.locator("#st-coins").click();
   await page.locator('[data-buy="shield"]').click();
   await expect(page.locator('.sitem[data-id="shield"]')).toContainText("1/3");
   await page.locator("#bk").click();
