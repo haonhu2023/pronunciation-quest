@@ -31,6 +31,9 @@ test("từng người: ngày hoạt động, phút/ngày, 2 nhóm yếu nhất v
   assert.equal(a.weakGain, 16); // (20 + 12) / 2
   assert.equal(participant(B).weakGain, null);
 });
+test("số ngày theo dõi: xuất báo cáo buổi sáng ở Việt Nam (giờ UTC còn là hôm trước) không bị thiếu một ngày", () => {
+  assert.equal(participant({ ...C, exported: day(6) + "T23:30:00Z", daylog: [log(0), log(7)] }).observed, 7);
+});
 test("nhóm: giữ chân chỉ tính người theo dõi đủ ngày; trước/sau; mục tiêu thành công", () => {
   const s = summarize([A, B, C]);
   assert.equal(s.n, 3);

@@ -1,6 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveStatic, server } from "../../server.js";
@@ -24,6 +25,11 @@ test("HTTP: trang chủ, module, manifest đúng kiểu; file lạ 404", async (
   assert.match((await fetch(base + "/src/main.js")).headers.get("content-type"), /javascript/);
   assert.match((await fetch(base + "/manifest.webmanifest")).headers.get("content-type"), /manifest/);
   assert.equal((await fetch(base + "/server.js")).status, 404);
+});
+test("đường dẫn hỏng (//) trả lỗi, không làm sập máy chủ", async () => {
+  const raw = (path) => new Promise((ok, no) => http.get({ host: "127.0.0.1", port: server.address().port, path }, (r) => { r.resume(); ok(r.statusCode); }).on("error", no));
+  assert.equal(await raw("//"), 400);
+  assert.equal(await raw("/"), 200);
 });
 test("token: chưa cấu hình key thì báo configured:false (không phải lỗi HTTP)", async () => {
   const r = await fetch(base + "/api/speech-token");

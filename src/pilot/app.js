@@ -4,7 +4,7 @@ import { errName } from "../engine/analyze.js";
 import { parseReport, AUDIO_KIND } from "../engine/pilot.js";
 import { readZip, textOf } from "../engine/zip.js";
 import { summarize, agreement, toCSV, OK_RATING, MAX_FALSE_ALARM } from "../engine/cohort.js";
-import { esc } from "../engine/util.js";
+import { esc, dayStr } from "../engine/util.js";
 import { t, LANG } from "../i18n/index.js";
 
 // Chữ tĩnh trong pilot.html theo ngôn ngữ đang dùng
@@ -19,11 +19,23 @@ function $0(s) { return document.querySelector(s); }
 
 const $ = (s) => document.querySelector(s);
 const reports = new Map();   // code → báo cáo (file mới hơn thay file cũ cùng mã)
-const audios = new Map();    // code → {manifest, urls: {file: objectURL}}
+const audios = new Map();    // "code/created" → {manifest, urls: {file: objectURL}}: mỗi lần đọc (trước, sau) là một mục riêng
 const RKEY = "pq-ratings";
 let ratings = {};
 try { ratings = JSON.parse(localStorage.getItem(RKEY) || "{}"); } catch (e) {}
 const saveRatings = () => { try { localStorage.setItem(RKEY, JSON.stringify(ratings)); } catch (e) {} };
+const sessionOf = (m) => `${m.code}/${m.created || ""}`;
+const whenOf = (m) => { const x = Date.parse(m.created); return Number.isNaN(x) ? "" : dayStr(x); };
+// Bản cũ của trang lưu điểm theo "code/file" (không phân biệt lần đọc): chuyển cho lần đọc đầu tiên được nạp của người đó
+function adoptOldRatings(m) {
+  for (const it of m.items) {
+    const old = `${m.code}/${it.file}`, now = `${sessionOf(m)}/${it.file}`;
+    if (ratings[old] == null) continue;
+    if (ratings[now] == null) ratings[now] = ratings[old];
+    delete ratings[old];
+  }
+  saveRatings();
+}
 const pct = (x) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 const num = (x, unit = "") => (x == null ? "–" : `${x}${unit}`);
 const goalIcon = (ok) => (ok == null ? t("⏳ chưa đủ dữ liệu") : ok ? t("✅ đạt mục tiêu") : t("❌ chưa đạt"));
@@ -47,10 +59,14 @@ async function addFiles(list) {
           const x = files.find((y) => y.name === it.file);
           if (x) urls[it.file] = URL.createObjectURL(new Blob([x.data], { type: /\.m4a$/.test(it.file) ? "audio/mp4" : /\.ogg$/.test(it.file) ? "audio/ogg" : "audio/webm" }));
         }
-        audios.set(m.code, { manifest: m, urls });
+        const key = sessionOf(m), prev = audios.get(key);
+        if (prev) Object.values(prev.urls).forEach((u) => URL.revokeObjectURL(u));
+        adoptOldRatings(m);
+        audios.set(key, { manifest: m, urls });
         msgs.push(`✅ ${f.name}: ${t("bài đọc của {c} ({n} câu)", { c: m.code, n: m.items.length })}`);
       } else {
-        const r = parseReport(await f.text());
+        const r = parseReport(await f.text()), had = reports.get(r.code);
+        if (had && String(had.exported || "") > String(r.exported || "")) { msgs.push(`ℹ️ ${f.name}: ${t("đã có báo cáo mới hơn của {c}, bỏ qua file này", { c: r.code })}`); continue; }
         reports.set(r.code, r);
         msgs.push(`✅ ${f.name}: ${t("báo cáo của {c}", { c: r.code })}`);
       }
@@ -129,14 +145,15 @@ function renderRating() {
   const el = $("#rating");
   if (!audios.size) { el.innerHTML = ""; return; }
   const items = [];
-  for (const [code, a] of audios) for (const it of a.manifest.items) items.push({ code, ...it, url: a.urls[it.file], rating: ratings[`${code}/${it.file}`] ?? null });
+  const sessions = [...audios].sort(([a], [b]) => (a < b ? -1 : 1)); // theo mã, rồi theo ngày đọc
+  for (const [key, a] of sessions) for (const it of a.manifest.items) items.push({ ...it, code: a.manifest.code, when: whenOf(a.manifest), rating: ratings[`${key}/${it.file}`] ?? null });
   const ag = agreement(items);
   el.innerHTML = `<div class="card"><h2>👂 ${t("Chấm độ dễ hiểu")}</h2>
     <p class="sub">${t("Nghe từng câu và chấm <b>1–9</b>: 1 = không hiểu được, 9 = hiểu ngay, rất rõ. Chấm theo cảm nhận của người nghe, không nhìn điểm máy. Điểm chấm được lưu trên trình duyệt này.")}</p>
-    ${[...audios].map(([code, a]) => `<h3>${t("Mã")} ${esc(code)}</h3>${a.manifest.items.map((it) => { const k = `${code}/${it.file}`;
-      return `<div class="rate" data-k="${esc(k)}"><div class="rtext"><b>${it.i}.</b> ${esc(it.text)} <small class="sub">· ${esc(CAT_NAME[it.cat] || t("Tổng hợp"))}</small></div>
+    ${sessions.map(([key, a]) => `<h3>${t("Mã")} ${esc(a.manifest.code)} <small class="sub">· ${esc(whenOf(a.manifest))}</small></h3>${a.manifest.items.map((it) => { const k = `${key}/${it.file}`;
+      return `<div class="rate" data-k="${esc(k)}"><div class="rtext"><b>${+it.i}.</b> ${esc(it.text)} <small class="sub">· ${esc(CAT_NAME[it.cat] || t("Tổng hợp"))}</small></div>
         ${a.urls[it.file] ? `<audio controls preload="none" src="${a.urls[it.file]}"></audio>` : `<span class="sub">${t("thiếu file âm thanh")}</span>`}
-        <div class="scale" role="radiogroup" aria-label="${t("Mức dễ hiểu câu {i}", { i: it.i })}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<label><input type="radio" name="${esc(k)}" value="${n}" ${ratings[k] === n ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>`; }).join("")}`).join("")}
+        <div class="scale" role="radiogroup" aria-label="${t("Mức dễ hiểu câu {i}", { i: +it.i })}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<label><input type="radio" name="${esc(k)}" value="${n}" ${ratings[k] === n ? "checked" : ""}><span>${n}</span></label>`).join("")}</div></div>`; }).join("")}`).join("")}
     </div>
     <div class="card" id="agree"><h3>🎯 ${t("Máy chấm có khớp người nghe không?")}</h3>
       <p class="sub">${t("Người nghe chấm ≥ {r} coi là “dễ hiểu”. Máy “báo sai” khi điểm dưới ngưỡng. <b>Báo nhầm</b> = máy báo sai câu người nghe thấy dễ hiểu (gây nản, mục tiêu < {m}%). <b>Bỏ sót</b> = máy cho qua câu khó hiểu.", { r: OK_RATING, m: MAX_FALSE_ALARM * 100 })}</p>
@@ -150,7 +167,7 @@ function renderRating() {
     ratings[inp.name] = +inp.value; saveRatings();
     const keep = scrollY; renderRating(); scrollTo(0, keep);
   }));
-  $("#csv2").onclick = () => download(toCSV([["ma", "cau", "nhom", "cau_doc", "bo_cham", "diem_may", "diem_nguoi_nghe", "loi_may_phat_hien"],
-    ...items.map((it) => [it.code, it.i, it.cat, it.text, it.scorer, it.score, ratings[`${it.code}/${it.file}`] ?? "", (it.errs || []).join("; ")])]), "thi-diem-diem-nguoi-nghe.csv");
+  $("#csv2").onclick = () => download(toCSV([["ma", "ngay_doc", "cau", "nhom", "cau_doc", "bo_cham", "diem_may", "diem_nguoi_nghe", "loi_may_phat_hien"],
+    ...items.map((it) => [it.code, it.when, it.i, it.cat, it.text, it.scorer, it.score, it.rating ?? "", (it.errs || []).join("; ")])]), "thi-diem-diem-nguoi-nghe.csv");
 }
 window.__pilot = { reports, audios }; // để kiểm thử

@@ -12,7 +12,7 @@ import { canRecord, record, drawWave, release } from "./recorder.js";
 import { $, app, nav, toast, downloadBlob } from "./dom.js";
 import { t, gloss, LANG } from "../i18n/index.js";
 
-export const APP_VERSION = "3.21.1";
+export const APP_VERSION = "3.21.2";
 const P = () => store.save.pilot;
 
 export function pilotCardHTML() {
@@ -81,10 +81,12 @@ function recordSession(onExit) {
       ctl = { alive: () => card.isConnected };
       $("#rec").classList.add("rec"); $("#fb").textContent = t("Đang ghi âm…");
       // Ghi âm và chấm chạy song song (trên một số điện thoại, bộ chấm có thể không nhận được âm thanh: khi đó điểm máy để trống)
-      const scoring = scorer === "azure" ? azure.assess(text, true) : scorer === "browser" ? listen({ alive: ctl.alive }) : Promise.resolve(null);
+      const sr = { alive: ctl.alive, stop: false }; // ghi âm xong thì kết thúc luôn lượt nhận dạng, để câu sau không vướng lượt trước
+      const scoring = scorer === "azure" ? azure.assess(text, true) : scorer === "browser" ? listen(sr) : Promise.resolve(null);
       let rec;
       try { rec = await record({ maxMs: 9000, ctl }); }
-      catch (e) { if (!card.isConnected) return; $("#rec").classList.remove("rec"); ctl = null; $("#fb").innerHTML = `<span class="w-bad">${t("Không ghi âm được: hãy cho phép micro.")}</span>`; return; }
+      catch (e) { sr.stop = true; if (!card.isConnected) return; $("#rec").classList.remove("rec"); ctl = null; $("#fb").innerHTML = `<span class="w-bad">${t("Không ghi âm được: hãy cho phép micro.")}</span>`; return; }
+      sr.stop = true;
       const r = await Promise.race([scoring, new Promise((res) => setTimeout(() => res(null), 4000))]);
       if (!card.isConnected) return; // đã rời bài đọc
       $("#rec").classList.remove("rec");

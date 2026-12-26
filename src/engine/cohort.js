@@ -15,7 +15,8 @@ const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
 
 const active = (e) => e.answers > 0 || e.secs > 0;
 const startDay = (r) => r.joined || (r.daylog.find(active) || r.daylog[0] || {}).d || r.diag;
-const endDay = (r) => (r.exported ? r.exported.slice(0, 10) : (r.daylog[r.daylog.length - 1] || {}).d);
+// exported theo giờ UTC, daylog theo giờ máy: lấy ngày muộn hơn để không thiếu một ngày khi xuất vào buổi sáng ở Việt Nam
+const endDay = (r) => [r.exported ? r.exported.slice(0, 10) : "", (r.daylog[r.daylog.length - 1] || {}).d || ""].sort()[1] || undefined;
 
 // Điểm trước (mốc đầu) và sau (mốc cuối cách mốc đầu ≥ minGap ngày) của một nhóm
 export function prePost(r, cat, minGap = 7) {

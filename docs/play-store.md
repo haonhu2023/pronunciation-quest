@@ -11,8 +11,8 @@ sinh ra, nằm ở `android/` (cấu hình gốc: `android/twa-manifest.json`).
 ## Giới hạn
 - TWA cần Chrome (hoặc trình duyệt hỗ trợ TWA) trên điện thoại; không có thì app mở dạng tab tùy chỉnh.
 - Chấm bằng nhận dạng giọng nói của Chrome cần mạng. Bộ chấm trên máy tải ~242 MB.
-- Giao diện chỉ có tiếng Việt và tiếng Anh.
-- Chưa build và chạy thử trên điện thoại thật: môi trường phát triển không tải được Android SDK; gói được build trên GitHub Actions.
+- Giao diện có tiếng Việt, Anh, Tây Ban Nha, Bồ Đào Nha, Indonesia (ba tiếng sau là bản dịch máy, chưa có người bản ngữ duyệt).
+- Gói được build trên GitHub Actions; chưa chạy thử trên điện thoại thật.
 
 ## 1. Repo xác minh tên miền (một lần)
 Android chỉ ẩn thanh địa chỉ khi tên miền xác nhận app qua `https://haonhu2023.github.io/.well-known/assetlinks.json`.

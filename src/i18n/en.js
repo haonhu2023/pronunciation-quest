@@ -832,6 +832,7 @@ export default {
   "❌ chưa đạt": "❌ not met",
   "không phải bài đọc thí điểm": "not a pilot reading",
   "bài đọc của {c} ({n} câu)": "reading from {c} ({n} sentences)",
+  "đã có báo cáo mới hơn của {c}, bỏ qua file này": "there is already a newer report from {c}, skipping this file",
   "báo cáo của {c}": "report from {c}",
   "Đang có {a} báo cáo, {b} bài đọc.": "{a} reports and {b} readings loaded.",
   "Chưa có ai làm lại bài kiểm tra sau ≥ 7 ngày nên chưa có điểm trước/sau.": "Nobody has retaken the test after ≥ 7 days yet, so there are no before/after scores.",

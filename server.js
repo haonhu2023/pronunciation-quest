@@ -77,7 +77,8 @@ export function resolveStatic(urlPath) {
 }
 
 export const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://x");
+  let url;
+  try { url = new URL(req.url, "http://x"); } catch (e) { res.writeHead(400); return res.end("Bad request"); } // ví dụ "//": không để lỗi làm sập máy chủ
   if (url.pathname === "/api/speech-token") {
     res.setHeader("Cache-Control", "no-store");
     if (ALLOWED_ORIGIN) { res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN); res.setHeader("Vary", "Origin"); }

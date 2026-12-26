@@ -13,7 +13,7 @@ function fold(line) {
   out.push(cur);
   return out.join("\r\n");
 }
-const esc = (s) => String(s).replace(/[\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+const esc = (s) => String(s).replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
 // time "HH:MM" theo giờ địa phương (dạng "floating": nhắc đúng giờ ở bất kỳ múi giờ nào)
 export function makeIcs({ time = "20:00", title = tr("Luyện phát âm 5 phút 🦜"), url = "", start = new Date(), uid = "" } = {}) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(time);
