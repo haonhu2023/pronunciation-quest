@@ -307,6 +307,11 @@ input[type=time]{font:inherit;padding:8px;border-radius:8px;border:1px solid var
 /* Màn kết quả: các câu chưa đạt, bấm để nghe lại */
 .recap h3{margin:0 0 6px}
 .rcp{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 0;background:none;color:var(--text);font-weight:400;text-align:left;border-radius:0;border-top:1px solid var(--card2)}
+/* 🔧 Sửa ngay: hình miệng + cách tự kiểm, nằm giữa điểm và nút */
+.fix{color:var(--text);display:flex;align-items:center;gap:10px;text-align:left;margin:10px 0;padding:8px 10px;border-radius:12px;background:var(--card2)}
+.fix svg{flex:0 0 96px;width:96px;height:auto}.fix>div{min-width:0;font-size:15px}
+.fix .fixsay{margin-top:6px;background:var(--card)}
+.cue{color:var(--text);margin-top:4px;font-size:15px;font-weight:600}
 /* Phần gập lại: nội dung ít dùng, bấm mới mở */
 .fold>summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
 details.fold:not(.card)>summary{padding:10px 4px;color:var(--mut)}

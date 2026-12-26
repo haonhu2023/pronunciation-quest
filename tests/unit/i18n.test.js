@@ -1,6 +1,7 @@
 // Đa ngôn ngữ: từ điển tiếng Anh phủ đủ mọi câu, chỗ trống {x} khớp, nội dung chạy đúng ở tiếng Anh + hồ sơ quốc tế.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { TOPICS } from "../../src/data/worlds.js";
 import * as i18n from "../../src/i18n/index.js";
 await i18n.loadLang("en");
 import EN from "../../src/i18n/en.js";
@@ -87,12 +88,13 @@ test("tiếng Anh + hồ sơ quốc tế: thế giới, ưu tiên, Mo, boss, l�
 // Tây Ban Nha, Bồ Đào Nha, Indonesia: dịch máy (chưa có người bản ngữ duyệt) nhưng phải phủ đủ và đúng khuôn.
 // Chữ á é í ó ú ã â ê ô à cũng có trong tiếng Việt, nên chỉ coi là "còn tiếng Việt" khi gặp chữ riêng của tiếng Việt.
 const VI_ONLY = /[ăđơưạảẹẻẽịỉĩọỏụủũỳỷỹỵắằẳẵặấầẩẫậếềểễệốồổỗộớờởỡợứừửữựìòù]/i;
+const glosses = new Set(Object.values(TOPICS).flat().map((d) => d[1])); // nghĩa câu dùng ngay: tiếng Anh không cần
 for (const L of ["es", "pt", "id"]) {
   test(`từ điển ${L} đủ câu, giữ chỗ trống/thẻ HTML, không còn tiếng Việt, không thừa`, async () => {
     const D = (await import(`../../src/i18n/${L}.js`)).default;
     const keys = await collectKeys(L);
     assert.deepEqual([...keys].filter((k) => !(k in D)), [], `chạy node tools/i18n-keys.mjs ${L}`);
-    assert.deepEqual(Object.keys(D).filter((k) => !(k in EN)), [], "khóa không có trong en.js");
+    assert.deepEqual(Object.keys(D).filter((k) => !(k in EN) && !glosses.has(k)), [], "khóa không có trong en.js");
     const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
     const tags = (s) => (s.match(/<\/?\w+/g) || []).sort().join();
     for (const [vi, s] of Object.entries(D)) {

@@ -3,6 +3,12 @@
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 
+## 🔧 Sửa ngay (v3.25)
+Đọc chưa đạt thì ngoài tên lỗi, thẻ **Sửa ngay** có: hình miệng của âm đúng, **một cách tự kiểm** (tay lên cổ, soi gương, hơi vào lòng bàn tay, vỗ tay theo âm tiết)
+và nút nghe chậm **riêng từ bị sai**. Lời nhắc vẫn hiện trong lúc đọc lại; **Thử lại** là nút chính, một chạm là đọc luôn. Lỗi không có cách tự kiểm chắc chắn thì không hiện thẻ.
+Hồ sơ có mục **Từ từng đọc sai, nay đã nhớ**: chỉ tính từ vẫn đọc đúng khi ôn lại sau nhiều ngày. Câu dùng ngay có nghĩa tiếng Tây Ban Nha, Bồ Đào Nha, Indonesia (dịch máy).
+Giới hạn: lời tự kiểm soạn theo mô tả ngữ âm phổ thông, chưa được giáo viên ngữ âm duyệt; tên lỗi phụ thuộc việc máy nghe đúng.
+
 ## 💬 Học đúng thứ mình cần, và dễ quay lại (v3.24)
 Dựa trên ba nhu cầu của thuyết tự quyết (Ryan & Deci, 2000: tự chủ, thấy mình có năng lực, gắn kết), thay vì thêm phần thưởng:
 - **Câu dùng ngay:** người chơi chọn học để làm gì (giao tiếp hằng ngày, du lịch, công việc, phỏng vấn/du học), mỗi mục 12 câu nói được ngoài đời.
@@ -311,6 +317,7 @@ src/engine/              logic thuần (test được bằng Node)
   game.js                trạng thái, lộ trình, mở khóa, tạo câu hỏi
   storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
   srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
+  fix.js                 cách tự kiểm cho từng lỗi, từ đã nhớ
   topics.js              câu dùng ngay theo mục đích học
   habit.js               tổng ngày luyện, ngày nghỉ, lúc mời ghi giọng
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc

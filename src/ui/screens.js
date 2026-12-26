@@ -39,6 +39,7 @@ import { pathCardHTML, bindPathCard, setPathHome, pathScreen, startLevel } from 
 import { currentLevel, totalLevels } from "../engine/path.js";
 import { TOPIC_IDS, TOPIC_ICON, TOPIC_SET, topicName, topicOf, topicItems, canSay, sayCount, pickTopic } from "../engine/topics.js";
 import { activeDays, isComeback, COMEBACK_SIZE } from "../engine/habit.js";
+import { fixedWords } from "../engine/fix.js";
 import { renderDiary, inviteDiary } from "./voice-diary.js";
 import { leagueResultHTML, leagueTileHTML, bindLeagueCard } from "./league.js";
 
@@ -374,7 +375,7 @@ export function profile(fromDiag) {
   const rows = REAL.map((w) => ({ w, sk: store.save.skill[w.cat] ?? null })).sort((a, b) => need(b.w) - need(a.w));
   const errs = Object.entries(store.save.errs).sort((a, b) => b[1] - a[1]).slice(0, 6);
   const phRows = Object.entries(store.save.ph).filter(([, o]) => o.n >= 3).map(([p, o]) => [p, Math.round(o.sum / o.n), o.n]).sort((a, b) => a[1] - b[1]).slice(0, 8);
-  const rec = recommended();
+  const rec = recommended(), fixed = fixedWords(store.save);
   const best = bestProgress();
   const fmt = (d) => { const [, m, dd] = d.split("-"); return `${+dd}/${+m}`; };
   app().innerHTML = `<div class="card"><h2>📊 ${t("Hồ sơ phát âm")} ${fromDiag ? `– ${t("kết quả kiểm tra")}` : ""}</h2>
@@ -396,6 +397,8 @@ export function profile(fromDiag) {
       <div class="accbook">${ACCIDENTS.map((a) => store.save.accidents[a.id]
         ? `<div class="accpage got" title="${esc(a.say)} → ${esc(a.wrong)}"><span>${a.emoji}</span><b>${esc(a.pair[0])} → ${esc(a.pair[1])}</b><small>${esc(t(a.badVi))}</small></div>`
         : `<div class="accpage"><span>❔</span><b>???</b><small>${esc(CAT_NAME[a.cat])}</small></div>`).join("")}</div></details>
+    ${fixed.length ? `<div class="card" id="fixed"><h3>🌱 ${t("Từ từng đọc sai, nay đã nhớ")} <small class="sub">${fixed.length}</small></h3>
+      <p>${fixed.slice(0, 12).map((x) => `<b class="w-ok">✓ ${esc(x)}</b>`).join(" &nbsp; ")}${fixed.length > 12 ? " …" : ""}</p><p class="sub" style="margin:0">${t("Chỉ tính từ vẫn đọc đúng khi ôn lại sau nhiều ngày.")}</p></div>` : ""}
     <div class="card"><h3>🩺 ${t("Lỗi máy phát hiện nhiều nhất")}</h3>${errs.length ? errs.map(([k, n]) => `<div class="stage"><span>${esc(errName(k))}</span><b>${t("{n} lần", { n })}</b></div>`).join("")
       : `<p class="sub">${t("Chưa có dữ liệu. Các lỗi sẽ được ghi lại khi bạn luyện đọc.")}</p>`}
       ${errs.length ? `<div class="row" style="justify-content:flex-start"><button class="ghost" id="go-drill">🎯 ${t("Luyện đúng lỗi của tôi")}</button></div>` : ""}</div>

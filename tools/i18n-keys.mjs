@@ -27,8 +27,9 @@ export async function collectKeys(lang = "en") {
   // Chuỗi dịch lúc hiển thị từ dữ liệu: tên lỗi, nghĩa câu Tai nạn, tên hồ sơ
   const { SUBS, ERR_KEYS } = await import(pathToFileURL(join(ROOT, "src/engine/analyze.js")));
   // Nội dung thế giới lấy từ bản worlds.js chưa bị bản địa hóa (profiles.js sửa trực tiếp mảng WORLDS khi tải)
-  const { ACCIDENTS, WORLDS } = await import(pathToFileURL(join(ROOT, "src/data/worlds.js")) + `?raw=${Date.now()}`);
+  const { ACCIDENTS, WORLDS, TOPICS } = await import(pathToFileURL(join(ROOT, "src/data/worlds.js")) + `?raw=${Date.now()}`);
   for (const w of WORLDS) for (const k of ["title", "sounds", "tip", "evidence"]) if (i18n.hasVi(w[k])) keys.add(w[k]);
+  if (lang !== "en") for (const d of Object.values(TOPICS).flat()) keys.add(d[1]); // nghĩa câu dùng ngay
   keys.add("Cấp {n}");
   const { PROFILES } = await import(pathToFileURL(join(ROOT, "src/data/profiles.js")));
   for (const k of [...ERR_KEYS, ...SUBS.map((s) => s[2]), ...ACCIDENTS.flatMap((a) => [a.okVi, a.badVi]), ...Object.values(PROFILES).flatMap((p) => [p.name, ...Object.values(p.evidence || {})])])

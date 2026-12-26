@@ -37,6 +37,11 @@ export function phonesFromError(key, ipa = "", lost = "") {
     let [target, produced] = BY_KEY[key];
     const swap = { "θ": "ð", "ð": "θ" }[target];
     if (swap && ipa.includes(swap) && !ipa.includes(target)) target = swap;
+    // Nguyên âm dài/ngắn: pool, book là cặp /uː/–/ʊ/, không phải /iː/–/ɪ/ (theo phiên âm của từ)
+    if (/^Nguyên âm (dài|ngắn) →/.test(key) && !/i/.test(ipa)) {
+      if (target === "iː" && /u/.test(ipa)) return { target: "uː", produced: "ʊ" };
+      if (target === "ɪ" && !/(^|[^aeɔ])ɪ/.test(ipa) && /(^|[^ao])ʊ/.test(ipa)) return { target: "ʊ", produced: "uː" };
+    }
     return { target, produced };
   }
   let m = key.match(/^\/(.+?)\/ → \/(.+?)\/$/);

@@ -11,7 +11,7 @@ offline nhờ service worker. Chấm điểm: nhận dạng của trình duyệt
 - Test unit: `node --test`. Không có linter/formatter trong dự án.
 
 ## Thư mục chính
-- `src/engine/` logic thuần, test được bằng Node (chấm điểm, lộ trình, SRS, lưu trữ, `phone-score.js`, `path.js` Đường chinh phục, `shop.js` xu/cửa hàng, `league.js` giải đấu tuần, `topics.js` câu dùng ngay, `habit.js` thói quen/quay lại…).
+- `src/engine/` logic thuần, test được bằng Node (chấm điểm, lộ trình, SRS, lưu trữ, `phone-score.js`, `path.js` Đường chinh phục, `shop.js` xu/cửa hàng, `league.js` giải đấu tuần, `topics.js` câu dùng ngay, `fix.js` cách tự kiểm khi đọc sai, `habit.js` thói quen/quay lại…).
 - `src/ui/` giao diện DOM (`play.js` màn chơi, `screens.js` các màn khác, `path.js` Đường chinh phục, `shop.js` cửa hàng, `league.js` giải đấu, `voice-diary.js` nghe mình tiến bộ, `back.js` nút Quay lại, `local-model.js` bộ chấm trên máy).
 - `src/data/` dữ liệu; `worlds.js` và `arpa.js` là **file sinh**, đừng sửa tay.
 - `src/i18n/en.js` từ điển tiếng Anh (khóa = chuỗi tiếng Việt); `es.js`, `pt.js`, `id.js` bản dịch máy (chưa người bản ngữ duyệt), nạp động theo ngôn ngữ.

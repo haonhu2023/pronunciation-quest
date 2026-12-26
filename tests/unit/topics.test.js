@@ -63,6 +63,7 @@ test("ngày nghỉ và tổng ngày luyện: nghỉ không làm mất tổng s�
   s.last = "2026-12-27"; assert.equal(daysAway(s, now), 0); // đổi múi giờ
   s.daylog = [{ answers: 3 }, { answers: 0 }, { answers: 1 }]; assert.equal(activeDays(s), 2);
   s.hist = [{}, {}, {}]; assert.equal(activeDays(s), 3);
+  s.streak = 6; assert.equal(activeDays(s), 6); // không mâu thuẫn với chuỗi
 });
 test("nhật ký giọng: giữ mãi bản đầu, thay bản mới nhất; chỉ mời đúng lúc", () => {
   const r = (d) => ({ d }), now = D("2026-12-26");

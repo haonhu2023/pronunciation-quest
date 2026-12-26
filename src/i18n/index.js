@@ -77,5 +77,5 @@ export function tx(o, skip = []) {
   }
   return o;
 }
-// Trong tiếng Việt, hiện nghĩa tiếng Việt; ngôn ngữ khác không cần nghĩa dịch của câu tiếng Anh
-export const gloss = (vi) => (LANG === "vi" ? vi : "");
+// Nghĩa của câu tiếng Anh: tiếng Việt có đủ; ngôn ngữ khác hiện khi từ điển có (câu dùng ngay), không thì để trống; giao diện tiếng Anh không cần
+export const gloss = (vi) => (LANG === "vi" ? vi : LANG !== "en" && DICTS[LANG] && Object.prototype.hasOwnProperty.call(DICTS[LANG], vi) ? DICTS[LANG][vi] : "");

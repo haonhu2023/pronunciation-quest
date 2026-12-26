@@ -37,7 +37,7 @@ test("Boss: đọc sai 3 lần thì mất hết khiên và thua", async ({ page 
   await page.addInitScript(seed);
   await openBoss(page);
   // Mỗi câu được đọc tối đa 2 lần trước khi tính điểm
-  for (let k = 0; k < 3; k++) { await page.locator("#mic").click(); await page.locator("#rt").click(); await page.locator("#mic").click(); await page.locator("#nx").click(); }
+  for (let k = 0; k < 3; k++) { await page.locator("#mic").click(); await page.locator("#rt").click(); await page.locator("#nx").click(); }
   await expect(page.locator("h2")).toContainText("thắng lần này");
 });
 

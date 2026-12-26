@@ -14,6 +14,7 @@ try {
     const p = await b.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, locale: lang === "vi" ? "vi-VN" : "en-US" });
     await p.clock.setFixedTime(new Date("2026-12-21T09:00:00")); // thứ Hai, buổi sáng: giải đấu còn đủ 7 ngày
     await p.addInitScript((lang) => {
+      window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => this.onresult({ results: [[{ transcript: "tink" }]] }), 30); } }; // máy nghe giả cho ảnh 5
       if (localStorage.getItem("pq-save-v3")) return;
       const day = "2026-12-21", stars = Object.fromEntries([3, 3, 3, 3, 2, 3, 3, 2, 3, 3, 3, 2, 3].map((n, i) => [i + 1, n]));
       const q = (id, metric, goal, prog) => ({ id, metric, goal, prog, done: prog >= goal, text: id });
@@ -35,7 +36,12 @@ try {
     await p.locator("#go-path").click(); await p.locator(".curch").evaluate((e) => scrollTo(0, e.offsetTop - 150)); await shot(2);
     await p.locator("#bk").click(); await p.locator("#go-league").click(); await p.evaluate(() => scrollTo(0, 0)); await shot(3);
     await p.locator("#st-coins").click(); await p.evaluate(() => scrollTo(0, 0)); await shot(4);
-    await p.locator('nav button[data-go="home"]').click(); await p.locator("#go-level-n").click(); await shot(5);
+    await p.locator('nav button[data-go="home"]').click(); // ảnh 5: đọc sai và được chỉ cách sửa
+    await p.evaluate(async () => {
+      const { play } = await import("/src/ui/play.js"), { WORLDS } = await import("/src/data/worlds.js");
+      play({ items: [{ type: "word", d: WORLDS.find((w) => w.id === "th").words.find((d) => d[0] === "think"), cat: "th", w: "th" }], onExit() {}, onFinish() {} });
+    });
+    await p.locator("#mic").click(); await p.locator(".fix").waitFor(); await p.evaluate(() => scrollTo(0, 170)); await shot(5);
     await p.close();
   }
 } finally { await b.close(); srv.kill(); }
