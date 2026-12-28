@@ -3,6 +3,10 @@
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 
+## 🐣 Lần đầu dùng (v3.29)
+Xong bài kiểm tra thì hiện kết luận ngắn (tối đa 3 nhóm nên sửa trước, nhóm đã ổn) và một nút luyện ngay; bảng số đầy đủ ở **Xem chi tiết**. Mỗi nhóm chỉ đo 2 câu nên là ước lượng.
+Micro bị chặn, không có micro, hoặc hai lần không nghe rõ: app chỉ cách sửa theo loại máy và luôn cho tự đánh giá để đi tiếp. Tên mục trong cài đặt có thể khác tùy máy và phiên bản trình duyệt.
+
 ## 🔗 Chia sẻ link (v3.28)
 Link dán lên Facebook, Zalo… có tiêu đề, mô tả và ảnh xem trước (`share.jpg`). Mở link ngay trong ứng dụng đó thì app nhắc chuyển sang Chrome/Safari, vì micro ở trình duyệt nhúng thường không chạy và tiến độ không chuyển đi được.
 Giới hạn: nhận ra ứng dụng qua chuỗi userAgent nên có thể sót; một số ứng dụng chặn nút "Mở bằng Chrome", khi đó dùng "Chép link". Mới thử bằng userAgent giả lập, chưa thử trên từng ứng dụng thật.

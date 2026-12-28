@@ -61,7 +61,7 @@ export async function renderDiary(el) {
     ctl = null;
     if (!el.isConnected) return;
     await renderDiary(el);
-    if (bad) { const m = el.querySelector("#vdm"); if (m) { m.className = "heard w-bad"; m.textContent = bad; } }
+    if (bad) { const m = el.querySelector("#vdm"); if (m) { m.className = "heard err"; m.textContent = bad; } }
   };
 }
 // Lời mời nhỏ dưới màn tổng kết, chỉ hiện đúng lúc (xem engine/habit.js)

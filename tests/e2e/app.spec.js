@@ -19,6 +19,7 @@ async function doDiag(page) {
   await page.locator("#go-diag").click();
   await page.locator("#start").click();
   for (let k = 0; k < 24; k++) await answer(page);
+  await page.locator("#dmore").click(); // kết luận ngắn trước, bảng số sau nút này
   await expect(page.locator(".tile").first()).toBeVisible();
 }
 

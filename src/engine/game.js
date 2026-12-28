@@ -106,6 +106,11 @@ export function logPhonemes(stats) {
 export const stars = (wid, s) => (S().prog[wid] && S().prog[wid][s]) || 0;
 export const complete = (w) => stagesOf(w).every((s) => stars(w.id, s) >= 1);
 export const need = (w) => (100 - (S().skill[w.cat] ?? 50)) * PRIORITY[w.cat];
+// Tóm tắt sau bài kiểm tra: tối đa 3 nhóm nên sửa trước (dưới 75 điểm, theo mức ảnh hưởng) và 3 nhóm đã ổn
+export function diagSummary() {
+  const sk = S().skill, has = REAL.filter((w) => sk[w.cat] != null);
+  return { focus: has.filter((w) => sk[w.cat] < 75).sort((a, b) => need(b) - need(a)).slice(0, 3), strong: has.filter((w) => sk[w.cat] >= 75).sort((a, b) => sk[b.cat] - sk[a.cat]).slice(0, 3) };
+}
 export const recommended = () => (S().diag ? [...REAL].filter((w) => !complete(w)).sort((a, b) => need(b) - need(a)).slice(0, 3).map((w) => w.id) : []);
 export function unlocked(i) {
   const w = WORLDS[i];

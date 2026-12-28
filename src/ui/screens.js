@@ -1,7 +1,7 @@
 // Các màn hình: bản đồ, thế giới, kiểm tra đầu vào, hồ sơ, cơ sở nghiên cứu, cài đặt.
 import { esc, starStr, dayStr, avg } from "../engine/util.js";
 import { toStars } from "../engine/scoring.js";
-import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, complete, need, recommended, unlocked,
+import { WORLDS, PRIORITY, REAL, CAT_NAME, store, stagesOf, stageInfo, stars, complete, need, recommended, diagSummary, unlocked,
   recordSkill, stageItems, diagItems, weakItems, scoresByCat,
   snapshot, series, progressSince, bestProgress, daysSinceDiag, RETEST_DAYS, tierFor, masteryOf } from "../engine/game.js";
 import { challengeReady, challengeItems, finishChallenge, adaptTail } from "../engine/levels.js";
@@ -235,14 +235,27 @@ export function startDiag() {
     <div class="row"><button id="start">${t("Bắt đầu")}</button></div></div>`;
   $("#bk").onclick = home;
   $("#start").onclick = () => play({ items: diagItems(canSpeak()), mode: "diag", onExit: home, onFinish: (scores, items) => {
-    const by = scoresByCat(items, scores);
+    const by = scoresByCat(items, scores), first = !store.save.diag;
     for (const c in by) store.save.skill[c] = avg(by[c]);
     store.save.diag = dayStr(Date.now());
     snapshot();
     store.save.xp += 30; streak(); persist(store.save);
     track("diag");
-    profile(true);
+    diagResult(first);
   } });
+}
+// Ngay sau bài kiểm tra: một kết luận ngắn và MỘT việc để làm tiếp; bảng số đầy đủ nằm sau nút "Xem chi tiết"
+function diagResult(first) {
+  const { focus, strong } = diagSummary();
+  app().innerHTML = `<div class="card" id="dres"><h2 style="text-align:center">🩺 ${t("Xong! Mo hiểu bạn rồi")}</h2>
+    ${focus.length ? `<p><b>${t("Nên sửa trước, vì dễ làm người nghe hiểu nhầm nhất:")}</b></p>${focus.map((w) => `<div class="dfoc"><span>${w.icon}</span><div><b>${CAT_NAME[w.cat]}</b><small>${w.sounds}</small></div></div>`).join("")}`
+      : `<p>🎉 ${t("Bạn làm tốt ở mọi nhóm! Giờ luyện câu dài hơn để nói thật tự nhiên.")}</p>`}
+    <button class="big" id="dgo">▶️ ${first ? t("Luyện 5 phút đầu tiên") : t("Luyện 5 phút")}</button>
+    ${strong.length ? `<p>💪 ${t("Đã ổn: {l}", { l: strong.map((w) => CAT_NAME[w.cat]).join(" · ") })}</p>` : ""}
+    <p class="sub">${t("Mỗi nhóm mới đo 2 câu nên đây là ước lượng; càng luyện càng chính xác.")}</p>
+    <div class="row"><button class="ghost" id="dmore">📊 ${t("Xem chi tiết")}</button><button class="ghost" id="back">${t("Về bản đồ")}</button></div></div>`;
+  scrollTo(0, 0);
+  $("#dgo").onclick = startQuick; $("#dmore").onclick = () => { profile(true); scrollTo(0, 0); }; $("#back").onclick = home;
 }
 // 🎮 Chơi thử 1 phút: 3 câu Tai nạn phát âm rồi mời làm bài kiểm tra
 export function startWarmup() {
@@ -571,7 +584,7 @@ export function settings(msg) {
   $("#ts").onclick = async () => {
     azure.set(read()); $("#st").textContent = t("Đang kiểm tra...");
     try { $("#st").innerHTML = `<span class="w-ok">✅ ${esc(await azure.test())}</span>`; }
-    catch (e) { $("#st").innerHTML = `<span class="w-bad">❌ ${esc(e.message)}</span>`; }
+    catch (e) { $("#st").innerHTML = `<span class="err">❌ ${esc(e.message)}</span>`; }
   };
   bindPilot(() => settings());
   bindLocal();
@@ -590,7 +603,7 @@ export function settings(msg) {
       if (!confirm(t("Thay tiến độ hiện tại bằng file sao lưu ({n} XP)?", { n: s.xp }))) return;
       store.save = s; persist(s); await flush(); header();
       $("#dst").innerHTML = `<span class="w-ok">✅ ${t("Đã nhập sao lưu: {n} XP", { n: s.xp })}</span>`;
-    } catch (err) { $("#dst").innerHTML = `<span class="w-bad">❌ ${esc(err.message)}</span>`; }
+    } catch (err) { $("#dst").innerHTML = `<span class="err">❌ ${esc(err.message)}</span>`; }
     e.target.value = "";
   };
   $("#wipe").onclick = async () => {
@@ -644,14 +657,14 @@ function bindLocal() {
     if (!$("#lcard")) { if (err) toast(`❌ ${err}`); return; }
     if (!err) return settings();
     $("#ldl").disabled = false;
-    $("#lst").innerHTML = `<span class="w-bad">❌ ${esc(err)}</span>`;
+    $("#lst").innerHTML = `<span class="err">❌ ${esc(err)}</span>`;
   };
   if (on) on.onchange = () => { local.set({ on: on.checked }); toast(on.checked ? t("Đã bật chấm trên máy") : t("Đã tắt chấm trên máy, dùng chấm của trình duyệt")); };
   if (tr) tr.onclick = async () => {
     st.textContent = t("Đang nạp mô hình chấm (lần đầu mất vài giây)...");
     const t0 = performance.now();
     try { await local.warm(); st.innerHTML = `<span class="w-ok">✅ ${t("Mô hình sẵn sàng ({s} giây).", { s: ((performance.now() - t0) / 1000).toFixed(1) })}</span>`; }
-    catch (e) { st.innerHTML = `<span class="w-bad">❌ ${esc(e.message || String(e))}</span>`; }
+    catch (e) { st.innerHTML = `<span class="err">❌ ${esc(e.message || String(e))}</span>`; }
   };
   if (del) del.onclick = async () => {
     if (!confirm(t("Xóa mô hình khỏi máy? Muốn dùng lại sẽ phải tải lại {n} MB.", { n: MODEL_MB }))) return;

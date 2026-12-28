@@ -274,7 +274,7 @@ export const RENDER = {
   // 🎯 Nói cho máy phân biệt: đọc liền cả hai từ của một cặp, máy phải nghe ra đúng từng từ
   pairsay(item, card, done) {
     const [a, b, ia, ib] = item.d;
-    let tries = 0, best = 0, fix = null; // fix: cách tự kiểm của lỗi vừa mắc, giữ trên màn hình trong lần đọc lại
+    let tries = 0, best = 0, deaf = 0, fix = null; // fix: cách tự kiểm của lỗi vừa mắc, giữ trên màn hình trong lần đọc lại
     card.innerHTML = `<div class="sub" style="text-align:center">🎯 ${t("Nói cho máy phân biệt: đọc lần lượt cả hai từ")}</div>
       <div class="bigword pairw"><span>${esc(a)}</span> <span class="vs" aria-hidden="true"></span> <span>${esc(b)}</span></div>
       <div class="ipa">${esc(ia)} · ${esc(ib)}</div>
@@ -316,7 +316,7 @@ export const RENDER = {
       if (!card.isConnected) return; // đã rời màn: bỏ kết quả
       mic.classList.remove("rec");
       if (srFailed(r, fb, bindSelf)) return;
-      if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
+      if (!r.alts || !r.alts.length) { notHeard(++deaf, fb, bindSelf); return; }
       tries++;
       const s = scorePair(a, b, r.alts);
       logErr(s.err);
@@ -410,7 +410,7 @@ function shadowUI(el, text, isSent) {
       out.querySelector("#pmo").onclick = () => speak(text, 0.9);
       out.querySelector("#pab").onclick = async () => { await speak(text, 0.9); await playMe(); };
     } catch (e) {
-      out.innerHTML = `<span class="w-bad">${e && e.name === "NotAllowedError" ? t("Hãy cho phép micro cho trang này để ghi âm.") : t("Không ghi âm được trên thiết bị này.")}</span>`;
+      out.innerHTML = `<span class="err">${e && e.name === "NotAllowedError" ? t("Hãy cho phép micro cho trang này để ghi âm.") : t("Không ghi âm được trên thiết bị này.")}</span>`;
     }
     ctl = null; btn.textContent = "🎙️ " + t("Ghi lại"); btn.classList.remove("recording");
   };
@@ -423,23 +423,37 @@ function chooseScorer(item, force) {
 }
 // Nhận dạng của trình duyệt báo lỗi: nói rõ nguyên nhân thay vì "không nghe rõ". Chrome gửi giọng lên máy chủ để nhận
 // dạng nên khi mất mạng sẽ báo "network": khi đó mời tự đánh giá (ghi âm vẫn chạy offline). Trả về true nếu đã xử lý.
+// Micro không dùng được: nói rõ cách sửa VÀ luôn có lối đi tiếp (ghi âm hoặc tự đánh giá), không để người học kẹt ở một câu
+const stuck = (msg, fb, bindSelf, help = "") => {
+  fb.innerHTML = `<div class="err">${msg}</div>${help ? `<p>${help}</p>` : ""}${help === null ? "" : `<p class="sub">${t("Chưa sửa được ngay? Đọc to, so với mẫu rồi tự đánh giá để đi tiếp:")}</p>`}${selfButtons()}`;
+  bindSelf(fb);
+  const sh = fb.parentElement && fb.parentElement.querySelector("#shadow"); if (sh) sh.hidden = false;
+  return true;
+};
+const micHelp = () => {
+  const { userAgent: ua } = navigator;
+  if (/iphone|ipad|ipod/i.test(ua)) return t("Trên iPhone: bấm biểu tượng cạnh địa chỉ trang → Cài đặt trang web → Micro → Cho phép.");
+  if (matchMedia("(display-mode: standalone)").matches) return t("Mở Cài đặt của máy → Ứng dụng → app này (hoặc Chrome) → Quyền → Micro → Cho phép.");
+  return t("Bấm biểu tượng ổ khóa hoặc cài đặt cạnh địa chỉ trang → Quyền → Micro → Cho phép, rồi bấm micro lại.");
+};
+const isDenied = (e) => /^(service-)?not-allowed$|NotAllowed/.test(e || "");
+// Không nghe rõ: lần đầu chỉ mời đọc lại; từ lần thứ hai mở lối tự đánh giá
+function notHeard(n, fb, bindSelf) {
+  const msg = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé.");
+  if (n < 2) fb.textContent = msg; else stuck(msg, fb, bindSelf, t("Thử đưa micro lại gần, tắt nhạc, hoặc rút tai nghe Bluetooth."));
+}
 function srFailed(r, fb, bindSelf) {
   const e = r.error;
-  if (e === "not-allowed" || e === "service-not-allowed") { fb.innerHTML = `<span class="w-bad">${t("Hãy cho phép micro cho trang này rồi thử lại.")}</span>`; return true; }
-  if (e === "audio-capture") { fb.innerHTML = `<span class="w-bad">${t("Không tìm thấy micro. Kiểm tra micro hoặc tai nghe rồi thử lại.")}</span>`; return true; }
-  if (e === "network") {
-    fb.innerHTML = `<div class="w-bad">${t("Chấm bằng giọng cần mạng (trình duyệt gửi giọng lên máy chủ để nhận dạng). Đang ngoại tuyến: ghi âm, nghe lại so với mẫu rồi tự đánh giá nhé.")}</div>${selfButtons()}`;
-    bindSelf(fb);
-    const sh = fb.parentElement && fb.parentElement.querySelector("#shadow"); if (sh) sh.hidden = false;
-    return true;
-  }
+  if (isDenied(e)) return stuck(t("Hãy cho phép micro cho trang này rồi thử lại."), fb, bindSelf, micHelp());
+  if (e === "audio-capture") return stuck(t("Không tìm thấy micro. Kiểm tra micro hoặc tai nghe rồi thử lại."), fb, bindSelf);
+  if (e === "network") return stuck(t("Chấm bằng giọng cần mạng (trình duyệt gửi giọng lên máy chủ để nhận dạng). Đang ngoại tuyến: ghi âm, nghe lại so với mẫu rồi tự đánh giá nhé."), fb, bindSelf, null); // lời nhắn đã mời tự đánh giá
   return false;
 }
 const selfRow = () => `<button class="ghost" data-self="40">😬 ${t("Chưa tốt")}</button><button class="ghost" data-self="75">🙂 ${t("Khá")}</button><button class="ghost ok" data-self="100">😎 ${t("Chuẩn")}</button>`;
 const selfButtons = () => `<div class="row">${selfRow()}</div>`;
 function speakItem(item, card, done, isSent) {
   const text = item.d[0];
-  let tries = 0, best = 0, force = false, fix = null;
+  let tries = 0, best = 0, deaf = 0, force = false, fix = null;
   const planned = chooseScorer(item, false);
   card.innerHTML = (isSent ? `<div class="sent">${esc(text)}</div><div class="vi">${esc(gloss(item.d[1]))}</div>`
       : `<div class="bigword">${esc(text)}</div><div class="ipa">${esc(item.d[1])}</div><div class="vi">${esc(gloss(item.d[2]))}</div>`) +
@@ -490,13 +504,13 @@ function speakItem(item, card, done, isSent) {
       mic.classList.remove("rec");
       if (which === "azure" && !r.error) { countAzure(store.save, dayStr(Date.now())); persist(store.save); } // lượt Azure đã dùng thì vẫn tính
       if (!card.isConnected) return; // đã rời màn: bỏ kết quả
-      if (r.error) { fb.innerHTML = `<span class="w-bad">${esc(r.error)}</span>${SR ? ` <button class="ghost" id="fbk">${t("Dùng chấm của trình duyệt")}</button>` : ""}`;
+      if (r.error) { stuck(esc(r.error), fb, bindSelf, r.error === t("Hãy cho phép micro cho trang này rồi thử lại.") ? micHelp() : ""); fb.insertAdjacentHTML("beforeend", `${SR ? ` <button class="ghost" id="fbk">${t("Dùng chấm của trình duyệt")}</button>` : ""}`);
         const f = fb.querySelector("#fbk"); if (f) f.onclick = () => {
           if (which === "local") { local.set({ on: false }); toast(t("Đã tắt chấm trên máy, dùng chấm của trình duyệt")); }
           else { azure.set({ on: false }); toast(t("Đã tắt Azure, dùng chấm của trình duyệt")); }
           fb.textContent = t("Bấm micro và đọc lại"); }; return; }
       const a = r.json && interpret(r.json, isSent);
-      if (r.nomatch || !a || !a.words.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
+      if (r.nomatch || !a || !a.words.length) { notHeard(++deaf, fb, bindSelf); return; }
       tries++;
       logErrs(a.errs);
       logPhonemes(a.phStats);
@@ -510,7 +524,7 @@ function speakItem(item, card, done, isSent) {
     if (!card.isConnected) return; // đã rời màn: bỏ kết quả
     mic.classList.remove("rec");
     if (srFailed(r, fb, bindSelf)) return;
-    if (!r.alts || !r.alts.length) { fb.textContent = t("Không nghe rõ. Bấm micro và đọc lại, to và rõ hơn nhé."); return; }
+    if (!r.alts || !r.alts.length) { notHeard(++deaf, fb, bindSelf); return; }
     tries++;
     if (isSent) {
       const s = scoreSentence(text, r.alts);

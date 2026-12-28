@@ -12,7 +12,7 @@ import { canRecord, record, drawWave, release } from "./recorder.js";
 import { $, app, nav, toast, downloadBlob } from "./dom.js";
 import { t, gloss, LANG } from "../i18n/index.js";
 
-export const APP_VERSION = "3.28.0";
+export const APP_VERSION = "3.29.0";
 const P = () => store.save.pilot;
 
 export function pilotCardHTML() {
@@ -33,8 +33,8 @@ export function bindPilot(rerender) {
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   g("#pjoin", () => {
     const code = $("#pcode").value.trim().toUpperCase();
-    if (!validCode(code)) { $("#pst").innerHTML = `<span class="w-bad">${t("Mã gồm 2–24 ký tự: chữ không dấu, số, gạch ngang. Không dùng tên.")}</span>`; return; }
-    if (!$("#pconsent").checked) { $("#pst").innerHTML = `<span class="w-bad">${t("Cần đồng ý chia sẻ số liệu ẩn danh để tham gia.")}</span>`; return; }
+    if (!validCode(code)) { $("#pst").innerHTML = `<span class="err">${t("Mã gồm 2–24 ký tự: chữ không dấu, số, gạch ngang. Không dùng tên.")}</span>`; return; }
+    if (!$("#pconsent").checked) { $("#pst").innerHTML = `<span class="err">${t("Cần đồng ý chia sẻ số liệu ẩn danh để tham gia.")}</span>`; return; }
     store.save.pilot = { code, consent: true, joined: dayStr(Date.now()) };
     persist(store.save); toast(t("Đã tham gia thí điểm với mã {c}", { c: code })); rerender();
   });
@@ -85,7 +85,7 @@ function recordSession(onExit) {
       const scoring = scorer === "azure" ? azure.assess(text, true) : scorer === "browser" ? listen(sr) : Promise.resolve(null);
       let rec;
       try { rec = await record({ maxMs: 9000, ctl }); }
-      catch (e) { sr.stop = true; if (!card.isConnected) return; $("#rec").classList.remove("rec"); ctl = null; $("#fb").innerHTML = `<span class="w-bad">${t("Không ghi âm được: hãy cho phép micro.")}</span>`; return; }
+      catch (e) { sr.stop = true; if (!card.isConnected) return; $("#rec").classList.remove("rec"); ctl = null; $("#fb").innerHTML = `<span class="err">${t("Không ghi âm được: hãy cho phép micro.")}</span>`; return; }
       sr.stop = true;
       const r = await Promise.race([scoring, new Promise((res) => setTimeout(() => res(null), 4000))]);
       if (!card.isConnected) return; // đã rời bài đọc
