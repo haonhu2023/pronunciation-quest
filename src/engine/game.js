@@ -6,7 +6,8 @@ import { shuffle, pick, dayStr, addDays } from "./util.js";
 import { ERR_LOG_MAX } from "./storage.js";
 
 export const CAT_NAME = tx({ final: "Âm cuối", ending: "Đuôi -s/-ed", cluster: "Cụm phụ âm", lrn: "L–R–N", sh: "S–SH–Z–J", vowel: "Nguyên âm dài/ngắn", vb: "V–W–B–P–F", th: "Âm TH", stress: "Trọng âm", rhythm: "Nhấn câu", diph: "Nguyên âm đôi", voice: "Âm cuối hữu/vô thanh" });
-export const RANKS = tx([[0, "🌱 Người mới"], [150, "🥉 Tập sự"], [400, "🥈 Khá"], [900, "🥇 Giỏi"], [1800, "💎 Chuẩn bản xứ"]]);
+// Danh hiệu tính theo XP = độ CHĂM, không phải trình độ: đừng đặt tên nghe như trình độ (từng là "Chuẩn bản xứ" sau 30 ngày luyện)
+export const RANKS = tx([[0, "🌱 Người mới"], [150, "🥉 Tập sự"], [400, "🥈 Chăm chỉ"], [900, "🥇 Bền bỉ"], [1800, "💎 Huyền thoại"]]);
 const FIRST = tx({
   listen: { icon: "👂", name: "Nghe & phân biệt", desc: "Nghe 1 từ, chọn đúng trong cặp từ gần giống" },
   sort: { icon: "🧮", name: "Phân loại đuôi", desc: "Nghe từ, chọn cách đọc đúng của đuôi -s / -ed" },

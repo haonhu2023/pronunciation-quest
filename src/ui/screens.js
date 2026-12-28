@@ -10,6 +10,7 @@ import { azure } from "./azure-client.js";
 import { local, MODEL_MB } from "./local-model.js";
 import { SR, useAz, canSpeak, speak } from "./audio.js";
 import { inAppHTML, bindInApp } from "./inapp.js";
+import { feedbackScreen, inviteFeedback } from "./feedback.js";
 import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
 import { play, RENDER, setMode } from "./play.js";
 import { buildSession, dueQuota, twisterOfWeek, warmupItems, errDrill, topErrors, DRILL_MIN } from "../engine/session.js";
@@ -284,7 +285,7 @@ export function startQuick() {
       <p class="sub">+${gain} XP · ${t("{n} câu · câu sai sẽ quay lại ngày mai", { n: items.length })}</p>
       <div class="row"><button class="ghost" id="more">⚡ ${t("Thêm 60 giây Tốc độ?")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
     $("#more").onclick = () => speedMode(home); $("#back").onclick = home;
-    inviteDiary(app().firstElementChild, () => { profile(); const d = $("#diary"); if (d) d.scrollIntoView(); });
+    inviteDiary(app().firstElementChild, () => { profile(); const d = $("#diary"); if (d) d.scrollIntoView(); }).then(() => { if (!$("#dinv") && $("#more")) inviteFeedback(app().firstElementChild, home); });
   } });
 }
 // 💬 Câu dùng ngay: chọn mục đích học, xem những câu mình đã nói được, luyện 5 câu
@@ -538,6 +539,7 @@ export function settings(msg) {
     <h3>${t("Lấy key Azure")}</h3><ol class="src"><li>${t("Vào portal.azure.com → tạo tài nguyên <b>Speech</b> (gói Free F0 có hạn mức miễn phí hằng tháng).")}</li>
       <li>${t("Mở tài nguyên → <b>Keys and Endpoint</b> → chép <b>KEY 1</b> và <b>Location/Region</b>.")}</li>
       <li>${t("Chọn region gần bạn (ví dụ southeastasia) để giảm độ trễ.")}</li></ol></details>
+    <div class="card"><button class="ghost" id="fbset">💬 ${t("Góp ý cho app")}</button></div>
     <div class="card"><h3>💾 ${t("Dữ liệu của bạn")}</h3>
       <p class="sub">${t("Tiến độ chỉ lưu trên thiết bị này. Hãy xuất file sao lưu nếu muốn chuyển sang máy khác.")}</p>
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="exp">⬇️ ${t("Xuất sao lưu")}</button>
@@ -560,6 +562,7 @@ export function settings(msg) {
     if (k === "l1") store.save.settings.l1Chosen = true;
     persist(store.save); await flush(); location.reload();
   }));
+  $("#fbset").onclick = () => feedbackScreen(() => settings());
   app().querySelectorAll("input[name=mo]").forEach((r) => (r.onchange = () => {
     store.save.settings.mo = r.value; persist(store.save); toast(r.value === "khia" ? t("😏 Mo đã bật chế độ cà khịa. Chuẩn bị tinh thần nhé!") : t("😇 Mo sẽ dịu dàng hơn từ giờ."));
   }));

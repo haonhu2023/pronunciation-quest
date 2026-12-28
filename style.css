@@ -106,7 +106,7 @@ button.recording{background:var(--bad);color:#fff;animation:pulse 1s infinite}
 .mcompare .mfig svg{width:100%;height:auto}
 .voice{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin-top:6px}
 .best{margin:6px 0 12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .tile{background:var(--bg);border-radius:12px;padding:10px 10px 6px;outline:none}
 .tile:focus-visible{box-shadow:0 0 0 2px var(--pri)}
 .tile .tl{font-size:13px;color:var(--mut)}
@@ -329,3 +329,6 @@ nav{flex-wrap:nowrap}
 .inapp{border:2px solid var(--gold)}.inapp p{margin:6px 0 10px}
 .inapp .btn{display:inline-block;background:var(--pri);color:var(--on-pri);font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none}
 #ia-url{width:100%;margin-top:10px;box-sizing:border-box}#ia-url[hidden]{display:none}
+/* 💬 Góp ý */
+.fbq{display:block;font-weight:600;margin:14px 0 6px}#app textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--mut);border-radius:10px;padding:10px;resize:vertical}
+#fbout{white-space:pre-wrap;user-select:all;background:var(--card2);border-radius:10px;padding:10px;font:inherit;font-size:14px}#fbout[hidden]{display:none}

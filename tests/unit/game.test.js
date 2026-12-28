@@ -55,5 +55,5 @@ test("dữ liệu hợp lệ: mọi thế giới đủ nội dung, đáp án n�
 });
 test("cấp bậc theo XP", () => {
   assert.equal(rankOf(0), "🌱 Người mới");
-  assert.equal(rankOf(950), "🥇 Giỏi");
+  assert.equal(rankOf(950), "🥇 Bền bỉ");
 });

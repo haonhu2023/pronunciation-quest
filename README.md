@@ -3,6 +3,10 @@
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 
+## 💬 Góp ý (v3.30)
+Cài đặt → **Góp ý cho app**: 3 câu hỏi, gửi bằng bảng chia sẻ của máy (Zalo, email…), chép chữ, hoặc đăng GitHub (công khai). App không tự gửi gì; thông tin kèm theo (phiên bản, loại máy, số ngày và số câu đã luyện) hiện rõ và bỏ chọn được. Sau 3 ngày luyện, app mời góp ý đúng một lần.
+Danh hiệu theo XP (Tập sự → Chăm chỉ → Bền bỉ → Huyền thoại) đo **độ chăm**, không phải trình độ.
+
 ## 🐣 Lần đầu dùng (v3.29)
 Xong bài kiểm tra thì hiện kết luận ngắn (tối đa 3 nhóm nên sửa trước, nhóm đã ổn) và một nút luyện ngay; bảng số đầy đủ ở **Xem chi tiết**. Mỗi nhóm chỉ đo 2 câu nên là ước lượng.
 Micro bị chặn, không có micro, hoặc hai lần không nghe rõ: app chỉ cách sửa theo loại máy và luôn cho tự đánh giá để đi tiếp. Tên mục trong cài đặt có thể khác tùy máy và phiên bản trình duyệt.
@@ -332,6 +336,7 @@ src/engine/              logic thuần (test được bằng Node)
   storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
   srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
   fix.js                 cách tự kiểm cho từng lỗi, từ đã nhớ
+  feedback.js            💬 soạn góp ý để người dùng tự gửi
   inapp.js               nhận ra trình duyệt nhúng (Facebook, Zalo…)
   usage.js               🛠️ Sửa câu sai (lỗi dùng từ, ngữ pháp)
   topics.js              câu dùng ngay theo mục đích học
