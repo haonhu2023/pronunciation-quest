@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { USAGE } from "../../src/data/worlds.js";
 import { ARPA } from "../../src/data/arpa.js";
-import { USAGE_GROUPS, usageItems, pickUsage, usageRight, usageDiff } from "../../src/engine/usage.js";
+import { USAGE_GROUPS, usageItems, pickUsage, usageRight, usageDiff, usageBuilds, usageTiles } from "../../src/engine/usage.js";
 import { defaultSave, normalize } from "../../src/engine/storage.js";
 import { store } from "../../src/engine/game.js";
 import { review, itemKey, lookup } from "../../src/engine/srs.js";
@@ -45,4 +45,15 @@ test("Luyện 5 phút: 1 câu sửa lỗi, tối đa 2 khi đến hạn; buổi 
   for (let k = 0; k < 20; k++) { const l = buildSession(s, now); assert.equal(l.length, 8); assert.equal(n(l), 1); assert.equal(n(buildSession(s, now, 4)), 0); }
   for (const it of usageItems().slice(0, 20)) review(s, it, 0, D("2026-12-10"));
   for (let k = 0; k < 20; k++) { const l = buildSession(s, now); assert.equal(l.length, 8); assert.equal(n(l), 2); }
+});
+test("ghép câu: lần đầu chọn, đã đúng thì ghép, ghép sai lại chọn; luôn đủ từ và có từ thừa", () => {
+  const s = defaultSave(), it = usageItems()[0];
+  assert.equal(usageBuilds(s, it), false);
+  review(s, it, 100, D("2026-12-01")); assert.equal(usageBuilds(s, it), true);
+  review(s, it, 0, D("2026-12-04")); assert.equal(usageBuilds(s, it), false);
+  for (const { d: [good, bad] } of usageItems()) for (let k = 0; k < 10; k++) {
+    const tiles = usageTiles(good, bad), left = [...tiles];
+    for (const w of good.split(" ")) { const i = left.indexOf(w); assert.ok(i >= 0, `${good}: thiếu ${w}`); left.splice(i, 1); }
+    assert.ok(left.length >= 1, good); assert.ok(!tiles.join(" ").startsWith(good));
+  }
 });

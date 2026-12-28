@@ -21,7 +21,7 @@ import { phonesFromError } from "../engine/err-phone.js";
 import { ACCIDENTS } from "../data/worlds.js";
 import { compareHTML, resolvePhone, mouthSVG } from "./mouth.js";
 import { fixFor, wordIpa } from "../engine/fix.js";
-import { usageDiff } from "../engine/usage.js";
+import { usageDiff, usageBuilds, usageTiles } from "../engine/usage.js";
 import { t, gloss } from "../i18n/index.js";
 
 // Ghi nhận một câu trả lời ở bất kỳ chế độ nào: lịch ôn tập, nhiệm vụ/huy hiệu, thời gian luyện.
@@ -240,26 +240,35 @@ export const RENDER = {
       track("accident", { id: a.id });
     }));
   },
-  // 🛠️ Sửa câu sai: chọn câu đúng, xem lý do, rồi đọc to. Điểm là điểm CHỌN câu (biết dùng đúng); đọc to để nhớ, lỗi phát âm vẫn được ghi.
+  // 🛠️ Sửa câu sai: lần đầu chọn câu đúng, đã đúng rồi thì lần sau tự ghép câu; xem lý do, rồi đọc to. Điểm là điểm chọn/ghép (biết dùng đúng); đọc to để nhớ, lỗi phát âm vẫn được ghi.
   usage(item, card, done) {
     const [good, bad, vi, why] = item.d, [pre, g, b, post] = usageDiff(good, bad), mean = gloss(vi);
     const mark = (x, cls) => [esc(pre), x && `<span class="${cls}">${esc(x)}</span>`, esc(post)].filter(Boolean).join(" ");
+    const build = usageBuilds(store.save, item);
     card.innerHTML = `${mean ? `<div class="sub" style="text-align:center">${t("Bạn muốn nói:")}</div><div class="want">${esc(mean)}</div>` : ""}
-      <p class="sub" id="ask" style="text-align:center">${t("Câu nào đúng?")}</p>
-      <div class="col">${shuffle([["ok", good], ["bad", bad]]).map(([k, s]) => `<button class="opt wide" data-k="${k}">${esc(s)}</button>`).join("")}</div>
+      <div id="ask"><p class="sub" style="text-align:center">${build ? t("Lần này tự ghép câu nhé. Có thể có từ thừa!") : t("Câu nào đúng?")}</p>
+      ${build ? `<div class="wtaps line" id="ln" role="group" aria-label="${t("Câu của bạn")}"></div><div class="wtaps" id="bank" role="group" aria-label="${t("Các từ để chọn")}">${usageTiles(good, bad).map((w) => `<button class="wtap">${esc(w)}</button>`).join("")}</div>
+        <div class="row"><button id="ck" disabled>${t("Kiểm tra")}</button></div>`
+      : `<div class="col">${shuffle([["ok", good], ["bad", bad]]).map(([k, s]) => `<button class="opt wide" data-k="${k}">${esc(s)}</button>`).join("")}</div>`}</div>
       <div class="heard" id="fb" aria-live="polite"></div>`;
-    card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
-      const ok = btn.dataset.k === "ok", score = ok ? 100 : 0;
+    // said: câu người chơi tự ghép (chỉ khi ghép sai), để thấy đúng chỗ mình sai
+    const result = (ok, said) => {
+      const score = ok ? 100 : 0, fb = card.querySelector("#fb");
       feedback(ok);
-      card.querySelector(".col").hidden = card.querySelector("#ask").hidden = true; // thẻ kết quả đã có cả hai câu
-      const fb = card.querySelector("#fb");
+      card.querySelector("#ask").hidden = true; // thẻ kết quả đã có đủ câu
       fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Đúng!") : t("❌ Chưa đúng")}</div>
-        <div class="use"><div>✅ ${mark(g, "w-ok")}</div><div class="no">❌ <s>${mark(b, "w-bad")}</s></div><p>💡 ${esc(t(why))}</p></div>
+        <div class="use"><div>✅ ${mark(g, "w-ok")}</div><div class="no">❌ <s>${said ? esc(said) : mark(b, "w-bad")}</s></div><p>💡 ${esc(t(why))}</p></div>
         <div class="row"><button id="say">🎙️ ${t("Đọc to câu đúng")}</button><button class="ghost" id="nx">${t("Tiếp tục →")}</button></div>`;
       fb.querySelector("#nx").onclick = () => done(score);
       fb.querySelector("#say").onclick = () => { RENDER.sent({ type: "sent", d: [good, vi], cat: item.cat, w: item.w }, card, () => done(score)); focusCard(card); };
       speak(good, 0.9);
-    }));
+    };
+    card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => result(btn.dataset.k === "ok")));
+    if (!build) return;
+    const ln = card.querySelector("#ln"), bank = card.querySelector("#bank"), ck = card.querySelector("#ck");
+    // Chạm từ để đưa lên câu, chạm lại để trả xuống
+    card.querySelectorAll(".wtap").forEach((w) => (w.onclick = () => { (w.parentElement === bank ? ln : bank).appendChild(w); w.focus({ preventScroll: true }); ck.disabled = !ln.children.length; }));
+    ck.onclick = () => { const said = [...ln.children].map((w) => w.textContent).join(" "), ok = said === good; result(ok, ok ? "" : said); };
   },
   word(item, card, done) { speakItem(item, card, done, false); },
   // 🎯 Nói cho máy phân biệt: đọc liền cả hai từ của một cặp, máy phải nghe ra đúng từng từ

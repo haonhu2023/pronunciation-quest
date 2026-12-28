@@ -5,7 +5,7 @@ Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trê
 
 ## 🛠️ Sửa câu sai (v3.27)
 40 lỗi **dùng từ và ngữ pháp** hay gặp (dùng từ, động từ, giới từ, danh từ và mạo từ; mỗi nhóm 10): chọn câu đúng → xem lý do một dòng → đọc to câu đúng để máy chấm.
-Câu chọn sai được hỏi lại cuối buổi và quay lại theo lịch ôn; Luyện 5 phút có 1 câu loại này (tối đa 2 khi đến hạn). Điểm là điểm **chọn câu**, không phải điểm đọc.
+Câu chọn sai được hỏi lại cuối buổi và quay lại theo lịch ôn; Luyện 5 phút có 1 câu loại này (tối đa 2 khi đến hạn). Đã chọn đúng thì lần sau phải **tự ghép câu** từ các từ rời (có từ thừa), vì hai lựa chọn thì đoán bừa cũng đúng một nửa. Điểm là điểm chọn/ghép câu, không phải điểm đọc.
 Giới hạn: đây là danh sách lỗi phổ biến, **không phải khóa ngữ pháp**; soạn theo hiểu biết chung, không lấy từ kho dữ liệu lỗi, chưa được giáo viên duyệt. App không tự phát hiện lỗi ngữ pháp trong câu bạn tự nói. Bản es/pt/id là dịch máy.
 
 ## 🔧 Sửa ngay (v3.25)

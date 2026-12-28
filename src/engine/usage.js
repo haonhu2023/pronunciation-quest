@@ -2,6 +2,7 @@
 // Dữ liệu: tools/lists.mjs (USAGE) → [câu đúng, câu sai, nghĩa, vì sao].
 import { USAGE } from "../data/worlds.js";
 import { canSay, pickFrom } from "./topics.js";
+import { shuffle } from "./util.js";
 
 export const USAGE_GROUPS = Object.keys(USAGE); // word, verb, prep, noun
 // Xen kẽ các nhóm để một lượt không toàn giới từ
@@ -19,4 +20,13 @@ export function usageDiff(good, bad) {
   while (i < Math.min(a.length, b.length) && a[i] === b[i]) i++;
   while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
   return [a.slice(0, i), a.slice(i, a.length - j), b.slice(i, b.length - j), a.slice(a.length - j)].map((x) => x.join(" "));
+}
+// Hai lựa chọn thì đoán bừa cũng đúng một nửa. Vì vậy câu đã chọn đúng thì lần sau phải TỰ GHÉP; ghép sai thì lại được chọn trước.
+export const usageBuilds = (save, it) => canSay(save, it);
+// Các từ để ghép: đủ câu đúng + từ gây nhiễu lấy từ câu sai (câu sai chỉ thiếu từ hoặc đảo từ thì thêm "of")
+export function usageTiles(good, bad) {
+  const [, g, b] = usageDiff(good, bad), have = g.split(" "), extra = b.split(" ").filter((w) => w && !have.includes(w));
+  let out;
+  do out = shuffle([...good.split(" "), ...(extra.length ? extra : ["of"])]); while (out.join(" ").startsWith(good)); // không để sẵn đáp án
+  return out;
 }

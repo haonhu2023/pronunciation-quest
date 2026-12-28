@@ -1250,6 +1250,9 @@ export default {
   "Từ từng đọc sai, nay đã nhớ": "Words you used to miss and now remember",
   "Chỉ tính từ vẫn đọc đúng khi ôn lại sau nhiều ngày.": "Only counts words you still said correctly when reviewing days later.",
   // 🛠️ Sửa câu sai
+  "Lần này tự ghép câu nhé. Có thể có từ thừa!": "Now build the sentence yourself. There may be extra words!",
+  "Câu của bạn": "Your sentence",
+  "Các từ để chọn": "Words to choose from",
   "Sửa câu sai": "Fix the sentence",
   "Câu nào đúng?": "Which sentence is right?",
   "Bạn muốn nói:": "You want to say:",

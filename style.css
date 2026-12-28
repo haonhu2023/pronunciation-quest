@@ -320,7 +320,7 @@ details.fold:not(.card)>summary{padding:10px 4px;color:var(--mut)}
 nav{flex-wrap:nowrap}
 .oblang{margin:16px 0 0}.oblang label{font-size:13px;padding:4px 10px}
 /* 🛠️ Sửa câu sai */
-.col[hidden]{display:none}
+#ask .line{min-height:58px;padding:6px;border-bottom:2px dashed var(--mut)}
 .want{text-align:center;font-size:18px;font-weight:700;margin:4px 0 12px}
 .use{color:var(--text);background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;text-align:left;font-size:18px;overflow-wrap:anywhere}
 .use span{font-weight:700}.use .no{margin-top:6px;font-size:16px}.use p{margin:10px 0 0;font-size:15px}
