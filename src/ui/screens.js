@@ -39,6 +39,7 @@ import { pathCardHTML, bindPathCard, setPathHome, pathScreen, startLevel } from 
 import { currentLevel, totalLevels } from "../engine/path.js";
 import { TOPIC_IDS, TOPIC_ICON, TOPIC_SET, topicName, topicOf, topicItems, canSay, sayCount, pickTopic } from "../engine/topics.js";
 import { activeDays, isComeback, COMEBACK_SIZE } from "../engine/habit.js";
+import { USAGE_GROUPS, usageItems, usageRight, pickUsage } from "../engine/usage.js";
 import { fixedWords } from "../engine/fix.js";
 import { renderDiary, inviteDiary } from "./voice-diary.js";
 import { leagueResultHTML, leagueTileHTML, bindLeagueCard } from "./league.js";
@@ -98,6 +99,7 @@ function modesCard() {
   const tp = topicOf(store.save), b = store.save.best, { week } = twisterOfWeek(), tw = store.save.twist.week === week ? store.save.twist.best : 0;
   return `<div class="card modes"><b>🎮 ${t("Chế độ chơi nhanh")}</b>
     <div class="mgrid"><button class="mode wide" id="go-topic"><span>${TOPIC_ICON[tp]}</span><b>${t("Câu dùng ngay")} · ${topicName(tp)}</b><small>${t("nói được {n}/{m} câu", { n: sayCount(store.save, tp), m: topicItems(tp).length })}</small></button>
+    <button class="mode wide" id="go-usage"><span>🛠️</span><b>${t("Sửa câu sai")}</b><small>${t("làm đúng {n}/{m} câu", { n: usageRight(store.save), m: usageItems().length })}</small></button>
     <button class="mode" id="go-speed"><span>⚡</span><b>${t("Tốc độ")}</b><small>${t("60 giây · kỷ lục {n}", { n: b.speed || 0 })}</small></button>
     <button class="mode" id="go-surv"><span>❤️</span><b>${t("Sinh tồn")}</b><small>${t("3 mạng · kỷ lục {n}", { n: b.survival || 0 })}</small></button>
     <button class="mode twist" id="go-twist"><span>🌀</span><b>${t("Líu lưỡi tuần này")}</b><small>${tw ? t("kỷ lục {n}", { n: tw }) : t("chưa thử")}</small></button>
@@ -138,7 +140,7 @@ export function home() {
     (canSpeak() ? "" : `<div class="warn">${t("Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.")}</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   g("#go-diag", startDiag);
-  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-topic", () => { topicScreen(); scrollTo(0, 0); }); g("#go-drill", startDrill); g("#go-res", research); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
+  if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-topic", () => { topicScreen(); scrollTo(0, 0); }); g("#go-usage", () => { usageScreen(); scrollTo(0, 0); }); g("#go-drill", startDrill); g("#go-res", research); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
   setPathHome(home); bindPathCard();
   app().querySelectorAll(".qgo").forEach((b) => (b.onclick = () => startQuest(store.save.quests.list[+b.dataset.q])));
   bindLeagueCard(home);
@@ -295,6 +297,33 @@ function startTopic() {
       <p class="sub">${TOPIC_ICON[id]} ${topicName(id)} · +${gain} XP</p>
       <div class="row"><button class="ghost" id="more">${t("Luyện tiếp")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
     $("#more").onclick = startTopic; $("#back").onclick = home;
+  } });
+}
+// 🛠️ Sửa câu sai: lỗi dùng từ/ngữ pháp hay gặp. Danh sách chỉ hiện câu ĐÃ gặp (không lộ đáp án), kèm lý do để đọc lại
+const USAGE_SET = 5;
+const GROUP_NAME = { word: () => t("Dùng từ"), verb: () => t("Động từ"), prep: () => t("Giới từ"), noun: () => t("Danh từ và mạo từ") };
+export function usageScreen() {
+  nav("home");
+  const items = usageItems(), n = usageRight(store.save), met = items.filter((it) => store.save.srs[itemKey(it)]);
+  app().innerHTML = `<button class="back" id="bk">← ${t("Bản đồ")}</button><div class="card"><h2>🛠️ ${t("Sửa câu sai")}</h2>
+    <p class="sub">${t("{n} lỗi dùng từ và ngữ pháp mà người học nhiều nước hay mắc. Chọn câu đúng, xem lý do, rồi đọc to.", { n: items.length })}</p>
+    <p id="usn"><b>${t("làm đúng {n}/{m} câu", { n, m: items.length })}</b></p><div class="progress"><i style="width:${(n / items.length) * 100}%"></i></div>
+    <button class="big" id="usgo">🛠️ ${t("Luyện {n} câu", { n: USAGE_SET })}</button></div>` +
+    (met.length ? `<div class="card recap"><h3>📒 ${t("Câu bạn đã gặp")}</h3>${USAGE_GROUPS.map((g) => [g, met.filter((it) => it.w === g)]).filter(([, l]) => l.length).map(([g, l]) => `<p class="sub">${GROUP_NAME[g]()}</p>` +
+      l.map((it) => `<button class="rcp" data-say="${esc(it.d[0])}"><span>🔊 <b>${esc(it.d[0])}</b><br><small>${esc(t(it.d[3]))}</small></span>${canSay(store.save, it) ? `<small class="w-ok">✓</small>` : ""}</button>`).join("")).join("")}</div>` : "");
+  $("#bk").onclick = home; $("#usgo").onclick = startUsage;
+  app().querySelectorAll(".rcp").forEach((b) => (b.onclick = () => speak(b.dataset.say, 0.8)));
+}
+function startUsage() {
+  const before = usageRight(store.save), items = pickUsage(store.save, USAGE_SET, { fill: true });
+  play({ items, mode: "usage", onExit: usageScreen, onFinish: (scores) => {
+    const gain = 10 + Math.round(avg(scores) / 5), n = usageRight(store.save);
+    store.save.xp += gain; streak(); persist(store.save); header();
+    if (n > before) celebrate();
+    app().innerHTML = `<div class="card" style="text-align:center"><h2>🛠️ ${n > before ? t("Thêm {n} câu bạn làm đúng!", { n: n - before }) : t("Xong lượt này!")}</h2>
+      <div class="score good">${t("làm đúng {n}/{m} câu", { n, m: usageItems().length })}</div><p class="sub">+${gain} XP</p>
+      <div class="row"><button class="ghost" id="more">${t("Luyện tiếp")}</button><button id="back">${t("Về bản đồ")}</button></div></div>`;
+    $("#more").onclick = startUsage; $("#back").onclick = home;
   } });
 }
 // 🌀 Thử thách líu lưỡi tuần này: đọc 1 câu, lưu kỷ lục tuần, chia sẻ thách bạn bè

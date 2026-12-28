@@ -4,7 +4,7 @@
 // build() cũng được test dùng để bảo đảm file sinh ra luôn khớp nguồn và nội dung hợp lệ.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { LISTS, ACCIDENTS, TWISTERS, TOPICS } from "./lists.mjs";
+import { LISTS, ACCIDENTS, TWISTERS, TOPICS, USAGE } from "./lists.mjs";
 import { ipaOf, stressInfo, endingOf, sentenceWords, known, arpa, homophones } from "./cmu-ipa.js";
 import { FUNCTION_WORDS, tokensOf, isStrongToken } from "./function-words.mjs";
 
@@ -102,6 +102,12 @@ export function build() {
     dup(list, (x) => x[0], `topics.${id}`);
     for (const [s] of list) for (const t of sentenceWords(s)) if (!known(t)) problems.push(`topics.${id}: "${t}" trong "${s}" không có trong CMUdict`);
   }
+  // 🛠️ Sửa câu sai: mỗi câu đúng có phiên âm để đọc to được chấm; câu sai phải khác câu đúng
+  dup(Object.values(USAGE).flat(), (x) => x[0], "usage");
+  for (const [g, list] of Object.entries(USAGE)) for (const [ok, bad, vi, why] of list) {
+    if (!vi || !why || ok === bad) problems.push(`usage.${g}: "${ok}" thiếu nghĩa/lý do hoặc trùng câu sai`);
+    for (const t of sentenceWords(ok)) if (!known(t)) problems.push(`usage.${g}: "${t}" trong "${ok}" không có trong CMUdict`);
+  }
   const code = `// TỆP SINH TỰ ĐỘNG – đừng sửa tay. Sửa tools/lists.mjs hoặc tools/meta.json rồi chạy: npm run build:data
 // IPA, đáp án đuôi -s/-ed và vị trí trọng âm lấy từ CMUdict (tools/cmu-ipa.js).
 // pairs: [từ A, từ B, IPA A, IPA B, bậc] · words: [từ, IPA, nghĩa, bậc] · sentences: [câu, nghĩa, bậc]
@@ -120,6 +126,9 @@ export const TWISTERS = ${JSON.stringify(twisters, null, 1)};
 
 // 💬 Câu dùng ngay theo mục đích học: {mục đích: [[câu, nghĩa]]}
 export const TOPICS = ${JSON.stringify(TOPICS, null, 1)};
+
+// 🛠️ Sửa câu sai: {nhóm: [[câu đúng, câu sai, nghĩa, vì sao]]}
+export const USAGE = ${JSON.stringify(USAGE, null, 1)};
 `;
   // Phiên âm ARPAbet của mọi từ có trong nội dung: bộ chấm âm vị trên máy (engine/phone-score.js) cần chuỗi âm vị đích.
   const vocab = new Set();
@@ -131,6 +140,7 @@ export const TOPICS = ${JSON.stringify(TOPICS, null, 1)};
   for (const a of accidents) { addText(a.say); addText(a.wrong); }
   for (const tw of twisters) addText(tw[0]);
   for (const list of Object.values(TOPICS)) for (const d of list) addText(d[0]);
+  for (const d of Object.values(USAGE).flat()) addText(d[0]);
   const map = {};
   for (const t of [...vocab].sort()) { const a = arpa(t); if (a) map[t] = a; }
   // Hai từ của một cặp luyện phân biệt thì không bao giờ coi là đồng âm (CMUdict có biến thể vùng gộp âm)

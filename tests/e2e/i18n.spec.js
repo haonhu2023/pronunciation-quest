@@ -69,7 +69,8 @@ test.describe("máy tiếng Anh", () => {
         const t = await page.evaluate(() => window.__pq.lastTarget);
         await page.locator(`.opt[data-k="${t}"]`).click();
         await expect(page.locator(".score")).toHaveText("✅ Sharp ears!");
-      } else if (await page.locator("#mic").count()) await page.locator("#mic").click();
+      } else if (it.type === "usage") await page.locator('.opt[data-k="ok"]').click();
+      else if (await page.locator("#mic").count()) await page.locator("#mic").click();
       else if (it.type === "listen") await page.locator(`.opt[data-w="${await page.evaluate(() => window.__pq.lastTarget)}"]`).click();
       else if (it.type === "sort") await page.locator(`.opt[data-o="${it.d[1]}"]`).click();
       else await page.locator(`.opt[data-k="${it.d[2]}"]`).click();

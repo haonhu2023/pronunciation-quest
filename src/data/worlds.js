@@ -6816,3 +6816,255 @@ export const TOPICS = {
   ]
  ]
 };
+
+// 🛠️ Sửa câu sai: {nhóm: [[câu đúng, câu sai, nghĩa, vì sao]]}
+export const USAGE = {
+ "word": [
+  [
+   "I really like it.",
+   "I very like it.",
+   "Mình rất thích cái này.",
+   "“Very” không đứng trước động từ. Trước động từ dùng “really”."
+  ],
+  [
+   "I made a mistake.",
+   "I did a mistake.",
+   "Mình đã mắc một lỗi.",
+   "Đi với “mistake” luôn là “make”: make a mistake."
+  ],
+  [
+   "I did my homework.",
+   "I made my homework.",
+   "Mình đã làm bài tập về nhà.",
+   "Việc phải làm (homework, housework, exercise) đi với “do”."
+  ],
+  [
+   "Please turn on the light.",
+   "Please open the light.",
+   "Bật đèn giúp mình với.",
+   "Đèn và thiết bị điện: “turn on” / “turn off”. “Open” dùng cho cửa, hộp, sách."
+  ],
+  [
+   "Can I borrow your pen?",
+   "Can I lend your pen?",
+   "Mình mượn bút của bạn được không?",
+   "“Borrow” là mượn của người khác. “Lend” là cho người khác mượn."
+  ],
+  [
+   "She told me the truth.",
+   "She said me the truth.",
+   "Cô ấy đã nói thật với mình.",
+   "“Tell” đi thẳng với người nghe: tell me. “Say” thì không: say something to me."
+  ],
+  [
+   "The film was so boring.",
+   "The film was so bored.",
+   "Bộ phim chán quá.",
+   "Thứ gây ra cảm giác dùng “-ing” (boring). Người có cảm giác dùng “-ed” (I'm bored)."
+  ],
+  [
+   "Let's take a photo.",
+   "Let's make a photo.",
+   "Mình chụp một tấm ảnh đi.",
+   "Chụp ảnh là “take a photo”."
+  ],
+  [
+   "I missed the bus.",
+   "I lost the bus.",
+   "Mình bị lỡ xe buýt.",
+   "Lỡ xe, lỡ chuyến là “miss”. “Lose” là làm mất đồ."
+  ],
+  [
+   "What do you think about it?",
+   "How do you think about it?",
+   "Bạn nghĩ sao về việc đó?",
+   "Hỏi ý kiến dùng “What do you think”, không dùng “How”."
+  ]
+ ],
+ "verb": [
+  [
+   "I agree with you.",
+   "I am agree with you.",
+   "Mình đồng ý với bạn.",
+   "“Agree” đã là động từ nên không cần “am/is/are”."
+  ],
+  [
+   "She doesn't like coffee.",
+   "She don't like coffee.",
+   "Cô ấy không thích cà phê.",
+   "Với he, she, it dùng “doesn't”, động từ sau giữ nguyên."
+  ],
+  [
+   "I didn't see him yesterday.",
+   "I didn't saw him yesterday.",
+   "Hôm qua mình không gặp anh ấy.",
+   "“Didn't” đã mang nghĩa quá khứ, động từ sau trở về dạng gốc: see."
+  ],
+  [
+   "I have lived here for two years.",
+   "I live here for two years.",
+   "Mình sống ở đây được hai năm rồi.",
+   "Việc bắt đầu trước đây và còn tiếp tục: “have” + động từ, đi với “for” hoặc “since”."
+  ],
+  [
+   "I'm looking forward to seeing you.",
+   "I'm looking forward to see you.",
+   "Mình rất mong được gặp bạn.",
+   "Sau “look forward to” dùng động từ “-ing”."
+  ],
+  [
+   "How do you say this in English?",
+   "How to say this in English?",
+   "Cái này nói bằng tiếng Anh thế nào?",
+   "Câu hỏi cần trợ động từ và chủ ngữ: “How do you…?”"
+  ],
+  [
+   "Where do you live?",
+   "Where you live?",
+   "Bạn sống ở đâu?",
+   "Câu hỏi với động từ thường cần “do/does/did” trước chủ ngữ."
+  ],
+  [
+   "Do you know where he is?",
+   "Do you know where is he?",
+   "Bạn có biết anh ấy ở đâu không?",
+   "Câu hỏi nằm trong câu khác thì không đảo: “where he is”."
+  ],
+  [
+   "I enjoy reading books.",
+   "I enjoy to read books.",
+   "Mình thích đọc sách.",
+   "Sau “enjoy” dùng động từ “-ing”, không dùng “to”."
+  ],
+  [
+   "If it rains, I will stay home.",
+   "If it will rain, I will stay home.",
+   "Nếu trời mưa, mình sẽ ở nhà.",
+   "Sau “if” nói về tương lai vẫn dùng hiện tại; “will” chỉ ở vế còn lại."
+  ]
+ ],
+ "prep": [
+  [
+   "I'm good at cooking.",
+   "I'm good in cooking.",
+   "Mình nấu ăn giỏi.",
+   "Giỏi việc gì là “good at”."
+  ],
+  [
+   "It depends on the weather.",
+   "It depends of the weather.",
+   "Còn tùy thời tiết.",
+   "“Depend” luôn đi với “on”."
+  ],
+  [
+   "See you on Monday.",
+   "See you in Monday.",
+   "Hẹn gặp bạn thứ Hai.",
+   "Ngày dùng “on”, tháng và năm dùng “in”, giờ dùng “at”."
+  ],
+  [
+   "Let's discuss the plan.",
+   "Let's discuss about the plan.",
+   "Mình cùng bàn kế hoạch nhé.",
+   "“Discuss” đi thẳng với việc cần bàn, không có “about”. (Nhưng: talk about.)"
+  ],
+  [
+   "She is married to a doctor.",
+   "She is married with a doctor.",
+   "Chồng cô ấy là bác sĩ.",
+   "Kết hôn với ai là “married to”."
+  ],
+  [
+   "I'm waiting for the bus.",
+   "I'm waiting the bus.",
+   "Mình đang chờ xe buýt.",
+   "Chờ ai, chờ gì cần “for”: wait for."
+  ],
+  [
+   "Listen to this song.",
+   "Listen this song.",
+   "Nghe bài hát này đi.",
+   "“Listen” cần “to” trước thứ được nghe."
+  ],
+  [
+   "I want to go home.",
+   "I want to go to home.",
+   "Mình muốn về nhà.",
+   "“Go home” không có “to”. (Nhưng: go to school, go to work.)"
+  ],
+  [
+   "We arrived at the airport.",
+   "We arrived to the airport.",
+   "Bọn mình đã đến sân bay.",
+   "“Arrive at” một địa điểm, “arrive in” thành phố hoặc nước; không dùng “to”."
+  ],
+  [
+   "Can you explain this to me?",
+   "Can you explain me this?",
+   "Bạn giải thích cái này cho mình được không?",
+   "“Explain” + điều cần giải thích + “to” + người nghe."
+  ]
+ ],
+ "noun": [
+  [
+   "Can you give me some advice?",
+   "Can you give me an advice?",
+   "Bạn cho mình lời khuyên được không?",
+   "“Advice” không đếm được: “some advice”, không có “an” hay “-s”."
+  ],
+  [
+   "I have a lot of work today.",
+   "I have many works today.",
+   "Hôm nay mình nhiều việc lắm.",
+   "“Work” nghĩa là công việc thì không đếm được: “a lot of work”."
+  ],
+  [
+   "I am twenty years old.",
+   "I am twenty year old.",
+   "Mình hai mươi tuổi.",
+   "Từ hai trở lên thì danh từ thêm “-s”: twenty years."
+  ],
+  [
+   "She is a teacher.",
+   "She is teacher.",
+   "Cô ấy là giáo viên.",
+   "Nói nghề của một người cần “a” hoặc “an”."
+  ],
+  [
+   "There are many people here.",
+   "There are many peoples here.",
+   "Ở đây đông người quá.",
+   "“People” đã là số nhiều của “person”, không thêm “-s”."
+  ],
+  [
+   "I need some information.",
+   "I need some informations.",
+   "Mình cần một ít thông tin.",
+   "“Information” không đếm được nên không bao giờ có “-s”."
+  ],
+  [
+   "My hair is long.",
+   "My hairs are long.",
+   "Tóc mình dài.",
+   "Tóc trên đầu nói chung là “hair”, số ít."
+  ],
+  [
+   "Life is beautiful.",
+   "The life is beautiful.",
+   "Cuộc sống thật đẹp.",
+   "Nói chung chung (life, love, music) thì không dùng “the”."
+  ],
+  [
+   "Every student has a book.",
+   "Every students have a book.",
+   "Học sinh nào cũng có một cuốn sách.",
+   "Sau “every” là danh từ số ít và động từ số ít."
+  ],
+  [
+   "One of my friends lives in Japan.",
+   "One of my friend lives in Japan.",
+   "Một người bạn của mình sống ở Nhật.",
+   "“One of” + danh từ số nhiều: one of my friends."
+  ]
+ ]
+};

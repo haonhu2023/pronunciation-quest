@@ -21,6 +21,7 @@ import { phonesFromError } from "../engine/err-phone.js";
 import { ACCIDENTS } from "../data/worlds.js";
 import { compareHTML, resolvePhone, mouthSVG } from "./mouth.js";
 import { fixFor, wordIpa } from "../engine/fix.js";
+import { usageDiff } from "../engine/usage.js";
 import { t, gloss } from "../i18n/index.js";
 
 // Ghi nhận một câu trả lời ở bất kỳ chế độ nào: lịch ôn tập, nhiệm vụ/huy hiệu, thời gian luyện.
@@ -36,7 +37,7 @@ export let currentMode = "stage";
 export const setMode = (m) => { currentMode = m; };
 // Buổi luyện tập (không phải màn tính sao): câu chưa đạt được hỏi lại một lần ở cuối buổi, tối đa RETRY_MAX câu.
 // Điểm của buổi vẫn là điểm lần đầu; lịch ôn vẫn hẹn ngày mai.
-const RETRY_MODES = new Set(["quick", "review", "drill", "topic"]), RETRY_MAX = 3;
+const RETRY_MODES = new Set(["quick", "review", "drill", "topic", "usage"]), RETRY_MAX = 3;
 const RECAP_MODES = new Set([...RETRY_MODES, "stage", "level"]), RECAP_MAX = 6;
 // adapt(idx, scores, items): tùy chọn, được gọi sau mỗi câu và có thể thay phần đuôi `items` tại chỗ (độ khó thích ứng)
 export function play({ items, onExit, onFinish, mode = "stage", adapt }) {
@@ -69,7 +70,7 @@ export function play({ items, onExit, onFinish, mode = "stage", adapt }) {
     shownAt = performance.now();
     app().innerHTML = `<button class="back" id="bk">✕ ${redo ? t("Bỏ qua") : t("Thoát")}</button>
       <div class="progress"><i style="width:${(idx / list.length) * 100}%"></i></div>
-      <p class="sub" style="text-align:center">${redo ? `🔁 ${t("Làm lại câu sai {i}/{n}", n)}` : t("Câu {i}/{n}", n)} · ${item.cat === "topic" ? `💬 ${topicName(item.w)}` : CAT_NAME[item.cat] || t("Tổng hợp")}</p>
+      <p class="sub" style="text-align:center">${redo ? `🔁 ${t("Làm lại câu sai {i}/{n}", n)}` : t("Câu {i}/{n}", n)} · ${item.cat === "topic" ? `💬 ${topicName(item.w)}` : item.cat === "usage" ? `🛠️ ${t("Sửa câu sai")}` : CAT_NAME[item.cat] || t("Tổng hợp")}</p>
       <p class="keys">${t("⌨️ 1/2/3 chọn · R nghe lại · Space micro · Enter tiếp tục")}</p>
       <div class="card" id="card"></div>`;
     $("#bk").onclick = redo ? finish : onExit; // buổi luyện đã xong: bỏ vòng làm lại vẫn được tính đủ thưởng
@@ -237,6 +238,27 @@ export const RENDER = {
         ${e ? errHtml(e, a.ipa[0]) : ""}${moHTML(moLine(ok ? 95 : 40, { errKey: wrong ? e && e.key : null }))}`;
       fb.appendChild(nextBtn(done, ok ? 100 : 0));
       track("accident", { id: a.id });
+    }));
+  },
+  // 🛠️ Sửa câu sai: chọn câu đúng, xem lý do, rồi đọc to. Điểm là điểm CHỌN câu (biết dùng đúng); đọc to để nhớ, lỗi phát âm vẫn được ghi.
+  usage(item, card, done) {
+    const [good, bad, vi, why] = item.d, [pre, g, b, post] = usageDiff(good, bad), mean = gloss(vi);
+    const mark = (x, cls) => [esc(pre), x && `<span class="${cls}">${esc(x)}</span>`, esc(post)].filter(Boolean).join(" ");
+    card.innerHTML = `${mean ? `<div class="sub" style="text-align:center">${t("Bạn muốn nói:")}</div><div class="want">${esc(mean)}</div>` : ""}
+      <p class="sub" id="ask" style="text-align:center">${t("Câu nào đúng?")}</p>
+      <div class="col">${shuffle([["ok", good], ["bad", bad]]).map(([k, s]) => `<button class="opt wide" data-k="${k}">${esc(s)}</button>`).join("")}</div>
+      <div class="heard" id="fb" aria-live="polite"></div>`;
+    card.querySelectorAll(".opt").forEach((btn) => (btn.onclick = () => {
+      const ok = btn.dataset.k === "ok", score = ok ? 100 : 0;
+      feedback(ok);
+      card.querySelector(".col").hidden = card.querySelector("#ask").hidden = true; // thẻ kết quả đã có cả hai câu
+      const fb = card.querySelector("#fb");
+      fb.innerHTML = `<div class="score ${ok ? "good" : "low"}">${ok ? t("✅ Đúng!") : t("❌ Chưa đúng")}</div>
+        <div class="use"><div>✅ ${mark(g, "w-ok")}</div><div class="no">❌ <s>${mark(b, "w-bad")}</s></div><p>💡 ${esc(t(why))}</p></div>
+        <div class="row"><button id="say">🎙️ ${t("Đọc to câu đúng")}</button><button class="ghost" id="nx">${t("Tiếp tục →")}</button></div>`;
+      fb.querySelector("#nx").onclick = () => done(score);
+      fb.querySelector("#say").onclick = () => { RENDER.sent({ type: "sent", d: [good, vi], cat: item.cat, w: item.w }, card, () => done(score)); focusCard(card); };
+      speak(good, 0.9);
     }));
   },
   word(item, card, done) { speakItem(item, card, done, false); },

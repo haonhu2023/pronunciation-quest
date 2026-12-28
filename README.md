@@ -3,6 +3,11 @@
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 
+## 🛠️ Sửa câu sai (v3.27)
+40 lỗi **dùng từ và ngữ pháp** hay gặp (dùng từ, động từ, giới từ, danh từ và mạo từ; mỗi nhóm 10): chọn câu đúng → xem lý do một dòng → đọc to câu đúng để máy chấm.
+Câu chọn sai được hỏi lại cuối buổi và quay lại theo lịch ôn; Luyện 5 phút có 1 câu loại này (tối đa 2 khi đến hạn). Điểm là điểm **chọn câu**, không phải điểm đọc.
+Giới hạn: đây là danh sách lỗi phổ biến, **không phải khóa ngữ pháp**; soạn theo hiểu biết chung, không lấy từ kho dữ liệu lỗi, chưa được giáo viên duyệt. App không tự phát hiện lỗi ngữ pháp trong câu bạn tự nói. Bản es/pt/id là dịch máy.
+
 ## 🔧 Sửa ngay (v3.25)
 Đọc chưa đạt thì ngoài tên lỗi, thẻ **Sửa ngay** có: hình miệng của âm đúng, **một cách tự kiểm** (tay lên cổ, soi gương, hơi vào lòng bàn tay, vỗ tay theo âm tiết)
 và nút nghe chậm **riêng từ bị sai**. Lời nhắc vẫn hiện trong lúc đọc lại; **Thử lại** là nút chính, một chạm là đọc luôn. Lỗi không có cách tự kiểm chắc chắn thì không hiện thẻ.
@@ -319,6 +324,7 @@ src/engine/              logic thuần (test được bằng Node)
   storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
   srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
   fix.js                 cách tự kiểm cho từng lỗi, từ đã nhớ
+  usage.js               🛠️ Sửa câu sai (lỗi dùng từ, ngữ pháp)
   topics.js              câu dùng ngay theo mục đích học
   habit.js               tổng ngày luyện, ngày nghỉ, lúc mời ghi giọng
   err-phone.js           từ lỗi suy ra âm đúng / âm đang đọc

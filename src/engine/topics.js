@@ -14,9 +14,10 @@ export const topicItems = (id) => TOPICS[id].map((d) => ({ type: "sent", d, cat:
 export const canSay = (save, item) => { const r = save.srs[itemKey(item)]; return !!r && r.s >= PASS; };
 export const sayCount = (save, id) => topicItems(id).filter((it) => canSay(save, it)).length;
 // Chọn n câu: đến hạn → chưa từng đọc → đọc chưa đạt → (chỉ khi fill) câu đã nói được, để luôn có gì mà luyện
-export function pickTopic(save, n, { id = topicOf(save), fill = false, now = Date.now() } = {}) {
+export const pickTopic = (save, n, { id = topicOf(save), ...opt } = {}) => pickFrom(save, topicItems(id), n, opt);
+export function pickFrom(save, items, n, { fill = false, now = Date.now() } = {}) {
   const today = dayStr(now), g = [[], [], [], []];
-  for (const it of topicItems(id)) {
+  for (const it of items) {
     const r = save.srs[itemKey(it)];
     g[!r ? 1 : r.due <= today ? 0 : r.s < PASS ? 2 : 3].push(it);
   }

@@ -11,7 +11,8 @@ const seed = (extra = {}) => {
 // Trả lời đúng câu đang hiện, bất kể loại câu
 async function answer(page, right = true) {
   const it = await page.evaluate(() => window.__pq.lastItem);
-  if (it && it.type === "accident") {
+  if (it && it.type === "usage") await page.locator(`.opt[data-k="${right ? "ok" : "bad"}"]`).click();
+  else if (it && it.type === "accident") {
     const t = await page.evaluate(() => window.__pq.lastTarget);
     await page.locator(right ? `.opt[data-k="${t}"]` : `.opt:not([data-k="${t}"])`).click();
   } else if (await page.locator("#mic").count()) {
