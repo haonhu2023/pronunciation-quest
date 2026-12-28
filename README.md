@@ -3,6 +3,10 @@
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 
+## ⚖️ Chấm công bằng (v3.30.1)
+Trình duyệt có thể ghi "20", "that is", "wanna", "&", "everyday" cho cùng một cách đọc: các dạng này không bị trừ điểm và không ghi lỗi oan (test chạy mọi câu trong app). "ill" cho "I'll" vẫn tính sai vì đọc khác nhau.
+Ngược lại, trình duyệt cũng có thể tự "sửa hộ" chữ khi bạn đọc sai, nên 100 điểm chưa chắc là đọc chuẩn hoàn toàn; muốn chấm từng âm thì dùng bộ chấm trên máy.
+
 ## 💬 Góp ý (v3.30)
 Cài đặt → **Góp ý cho app**: 3 câu hỏi, gửi bằng bảng chia sẻ của máy (Zalo, email…), chép chữ, hoặc đăng GitHub (công khai). App không tự gửi gì; thông tin kèm theo (phiên bản, loại máy, số ngày và số câu đã luyện) hiện rõ và bỏ chọn được. Sau 3 ngày luyện, app mời góp ý đúng một lần.
 Danh hiệu theo XP (Tập sự → Chăm chỉ → Bền bỉ → Huyền thoại) đo **độ chăm**, không phải trình độ.

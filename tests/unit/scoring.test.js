@@ -65,3 +65,31 @@ test("dạng viết tắt và viết đủ tính như nhau (can't / cannot, I wi
     assert.equal(scoreSentence(t, [h]).score, 100, h);
   assert.ok(scoreSentence("We can't wait in the rain", ["we can wait in the rain"]).score < 100); // nuốt /t/ cuối vẫn bị bắt
 });
+
+// Người đọc ĐÚNG không được mất điểm (và không bị ghi lỗi oan) chỉ vì cách máy viết chữ
+test("mọi câu trong app: đổi cách ghi mà không đổi cách đọc thì vẫn 100 điểm, không lỗi", async () => {
+  const { WORLDS, TWISTERS, TOPICS, USAGE } = await import("../../src/data/worlds.js");
+  const { scoreSentence } = await import("../../src/engine/scoring.js");
+  const all = [...WORLDS.flatMap((w) => w.sentences || []), ...TWISTERS, ...Object.values(TOPICS).flat(), ...Object.values(USAGE).flat()].map((d) => d[0]);
+  const full = { "I'm": "I am", "I'd": "I would", "I'll": "I will", "I've": "I have", "don't": "do not", "doesn't": "does not", "didn't": "did not", "Let's": "let us", "That's": "that is", "What's": "what is", "shouldn't": "should not" };
+  const ways = [
+    (s) => s.replace(/[A-Za-z]+'[a-z]+/g, (w) => full[w] || w),
+    (s) => s.replace(/\b(don|doesn|didn|shouldn|I|That|Let|What)'(t|m|s)\b/g, "$1$2"),
+    (s) => s.replace(/\bI have\b/g, "I've").replace(/\bI want to\b/g, "I wanna"),
+    (s) => s.replace(/ and /g, " & "), (s) => s.replace(/every day/gi, "everyday").replace(/a lot/g, "alot")
+  ];
+  let n = 0;
+  for (const s of all) for (const f of ways) {
+    const h = f(s); if (h === s) continue;
+    n++; const r = scoreSentence(s, [h]);
+    assert.equal(r.score, 100, `${s} ← ${h}`); assert.deepEqual(r.errs, []);
+  }
+  assert.ok(n > 70, `chỉ thử ${n}`);
+});
+test("nới cách ghi không che lỗi thật", async () => {
+  const { scoreSentence, scoreWord } = await import("../../src/engine/scoring.js");
+  for (const [t, h] of [["I'll send you the file", "ill send you the file"], ["That's a good question.", "that a good question"], ["Let's take a photo.", "let take a photo"], ["I want to go home.", "I want go home"], ["We're late", "were late"], ["I didn't see him", "I did see him"]])
+    assert.ok(scoreSentence(t, [h]).score < 100, `${t} ← ${h}`);
+  assert.equal(scoreWord("football", ["foot ball"]).score, 100);
+  assert.ok(scoreWord("seat", ["sea"]).score < 75);
+});

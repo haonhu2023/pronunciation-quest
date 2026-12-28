@@ -12,20 +12,37 @@ export function scoreWord(target, alts) {
   const t = norm(target);
   if (!alts.length) return { score: 0, heard: "" };
   if (norm(alts[0]) === t) return { score: 100, heard: alts[0] };
-  if (sameSound(t, norm(alts[0]))) return { score: 100, heard: target }; // hiện đúng chữ của bài, khỏi gây hiểu lầm
+  if (norm(alts[0]).replace(/ /g, "") === t || sameSound(t, norm(alts[0]))) return { score: 100, heard: target }; // hiện đúng chữ của bài, khỏi gây hiểu lầm
   if (alts.some((a) => sameSound(t, norm(a)))) return { score: 85, heard: alts[0] };
   const best = Math.max(...alts.map((a) => 1 - lev(norm(a), t) / Math.max(t.length, norm(a).length)));
   return { score: Math.round(Math.min(60, best * 70)), heard: alts[0] };
 }
 // Máy hay tự đổi giữa dạng viết tắt và viết đủ (can't ↔ cannot, I will ↔ I'll): đưa chữ máy nghe về đúng dạng của câu mẫu
 const SHORT = [["can't", "cannot"], ["can't", "can not"], ["won't", "will not"], ...["do", "does", "did", "is", "are", "was", "were", "have", "has", "had", "could", "would", "should"].map((v) => [`${v}n't`, `${v} not`]),
-  ["i'm", "i am"], ...["i", "you", "we", "they", "he", "she", "it"].flatMap((p) => [[`${p}'ll`, `${p} will`], ...(/^(you|we|they)$/.test(p) ? [[`${p}'re`, `${p} are`]] : /^(he|she|it)$/.test(p) ? [[`${p}'s`, `${p} is`]] : [])])];
+  ["i'm", "i am"], ...["i", "you", "we", "they", "he", "she", "it"].flatMap((p) => [[`${p}'ll`, `${p} will`], ...(/^(you|we|they)$/.test(p) ? [[`${p}'re`, `${p} are`]] : /^(he|she|it)$/.test(p) ? [[`${p}'s`, `${p} is`]] : []), [`${p}'d`, `${p} would`]]),
+  ...["i", "you", "we", "they"].map((p) => [`${p}'ve`, `${p} have`]), ...["that", "what", "where", "there", "who", "how", "here"].map((p) => [`${p}'s`, `${p} is`]),
+  ["let's", "let us"], ["wanna", "want to"], ["gonna", "going to"]];
+// Bỏ mất dấu ' mà thành từ khác, đọc khác (I'll ≠ ill, we're ≠ were): không được coi là cùng một từ
+const NOT_SAME = new Set(["ill", "id", "well", "wed", "were", "shell", "shed", "hell"]);
+const times = (s, x) => s.split(` ${x} `).length - 1;
 function matchForm(target, heard) {
   let h = ` ${heard} `;
   const t = ` ${target} `;
+  for (const w of new Set(target.split(" "))) { // máy ghi thiếu dấu ': dont, thats
+    const bare = w.replace(/'/g, "");
+    if (bare !== w && !NOT_SAME.has(bare) && !times(t, bare)) h = h.split(` ${bare} `).join(` ${w} `);
+  }
   for (const [s, l] of SHORT) for (const [want, got] of [[s, l], [l, s]])
-    if (t.includes(` ${want} `) && !h.includes(` ${want} `)) h = h.replace(` ${got} `, ` ${want} `);
-  return h.trim();
+    while (times(h, want) < times(t, want) && times(h, got)) h = h.replace(` ${got} `, ` ${want} `);
+  // Viết liền hay viết rời thì đọc như nhau: every day ↔ everyday, football ↔ foot ball
+  const tw = target.split(" "), out = [];
+  const pairOf = new Map(tw.slice(1).map((w, k) => [tw[k] + w, `${tw[k]} ${w}`])), whole = new Set(tw);
+  const aw = h.trim().split(" ");
+  for (let k = 0; k < aw.length; k++) {
+    if (k + 1 < aw.length && whole.has(aw[k] + aw[k + 1])) { out.push(aw[k] + aw[k + 1]); k++; }
+    else out.push(!whole.has(aw[k]) && pairOf.get(aw[k]) || aw[k]);
+  }
+  return out.join(" ");
 }
 export function scoreSentence(target, alts) {
   const nt = norm(target), tw = nt.split(" ");
