@@ -7,7 +7,7 @@ import { dueItems, itemKey } from "./srs.js";
 import { shuffle, dayStr } from "./util.js";
 import { pickTopic } from "./topics.js";
 
-export const SESSION_SIZE = 8, SESSION_DUE = 4;
+export const SESSION_SIZE = 8, SESSION_DUE = 4, SESSION_DUE_MAX = 6;
 export const accidentItem = (a) => ({ type: "accident", d: a, cat: a.cat, w: a.cat });
 
 // Chọn một câu tai nạn: ưu tiên nhóm yếu và câu chưa gặp
@@ -25,21 +25,26 @@ export function warmupItems() {
   return out;
 }
 
-// Phiên 5 phút: tối đa 4 thẻ đến hạn → 1 cặp từ → 1-2 câu dùng ngay theo mục đích học → bù câu nhóm yếu → 1 câu tai nạn ở giữa; không lặp.
+// Số thẻ đến hạn đưa vào một phiên. Nợ ôn nhiều (hơn một phiên) thì ôn 6, bớt câu mới: nếu cứ 4 cũ + 4 mới mỗi ngày,
+// mô phỏng 60 ngày cho thấy nợ dồn tới ~100 thẻ và lịch giãn cách mất tác dụng.
+export const dueQuota = (due, size = SESSION_SIZE) => Math.min(due, size < SESSION_SIZE ? size >> 1 : due > SESSION_SIZE ? SESSION_DUE_MAX : SESSION_DUE);
+// Phiên 5 phút: thẻ đến hạn → 1 cặp từ → 1-2 câu dùng ngay theo mục đích học → bù câu nhóm yếu; đúng 1 câu tai nạn (dùng thẻ đến hạn nếu có); không lặp.
 // size nhỏ hơn (COMEBACK_SIZE) dùng cho buổi đầu sau khi nghỉ vài ngày.
 export function buildSession(save, now = Date.now(), size = SESSION_SIZE) {
-  const seen = new Set(), out = [];
+  const seen = new Set(), out = [], isAcc = (x) => x.type === "accident";
   const add = (it) => { const k = itemKey(it); if (!seen.has(k)) { seen.add(k); out.push(it); } };
-  dueItems(save, now, Math.min(SESSION_DUE, size >> 1)).forEach(add);
+  const due = dueItems(save, now, Infinity), busy = due.length > SESSION_SIZE, firstAcc = due.find(isAcc);
+  due.filter((x) => !isAcc(x) || x === firstAcc).slice(0, dueQuota(due.length, size)).forEach(add);
+  const acc = out.some(isAcc) ? null : firstAcc || accidentItem(pickAccident(save));
+  const max = size - (acc ? 1 : 0); // chừa 1 chỗ cho câu tai nạn
   // 1 câu "nói cho máy phân biệt" ở nhóm yếu nhất có cặp từ
   const pw = [...REAL].filter((w) => w.pairs).sort((a, b) => need(b) - need(a))[0];
-  if (pw && out.length < size - 2) add(pairsayItem(pw, pickByTier(pw.pairs, 1, tierFor(save, pw.cat))[0]));
-  const room = size - 1 - out.length; // chừa 1 chỗ cho câu tai nạn
-  pickTopic(save, Math.min(room, size === SESSION_SIZE && room > 2 ? 2 : 1), { now }).forEach(add);
-  for (const it of weakItems()) { if (out.length >= size - 1) break; if (it.type !== "pairsay") add(it); }
-  const acc = accidentItem(pickAccident(save, new Set(out.filter((i) => i.type === "accident").map((i) => i.d.id))));
-  if (!seen.has(itemKey(acc))) out.splice(Math.min(out.length, 3), 0, acc);
-  return out.slice(0, size);
+  if (pw && !busy && out.length < size - 2 && !out.some((x) => x.type === "pairsay")) add(pairsayItem(pw, pickByTier(pw.pairs, 1, tierFor(save, pw.cat))[0]));
+  const room = max - out.length;
+  pickTopic(save, Math.min(room, size === SESSION_SIZE && !busy && room > 2 ? 2 : 1), { now }).forEach(add);
+  for (const it of weakItems()) { if (out.length >= max) break; if (it.type !== "pairsay") add(it); }
+  if (acc) out.splice(Math.min(out.length, 3), 0, acc);
+  return out;
 }
 
 // Tuần ISO 8601, ví dụ "2026-W47" (tuần bắt đầu thứ Hai)

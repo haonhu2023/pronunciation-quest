@@ -11,7 +11,7 @@ import { local, MODEL_MB } from "./local-model.js";
 import { SR, useAz, canSpeak, speak } from "./audio.js";
 import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
 import { play, RENDER, setMode } from "./play.js";
-import { buildSession, twisterOfWeek, warmupItems, errDrill, topErrors, DRILL_MIN } from "../engine/session.js";
+import { buildSession, dueQuota, twisterOfWeek, warmupItems, errDrill, topErrors, DRILL_MIN } from "../engine/session.js";
 import { weekReport, showWeekCard, lastWeekEnd } from "../engine/report.js";
 import { WEEK_LINES, weekMood, LEVELUP_LINES, LEVELFAIL_LINES } from "../data/humor.js";
 import { makeIcs } from "../engine/ics.js";
@@ -125,9 +125,9 @@ export function home() {
       <p>${L1 === "vi" ? t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length }) : t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người học tiếng Anh hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length })}</p>
       <button id="go-diag">${t("Kiểm tra ngay")}</button></div>`
     : `<div class="card hero main"><button class="big" id="go-quick">▶️ ${back ? t("Khởi động lại 2 phút") : t("Luyện 5 phút")}</button>
-      <p class="sub" style="margin:8px 0 10px;text-align:center">${back ? t("{n} câu", { n: COMEBACK_SIZE }) : t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: due })}</b> · ` : ""}${TOPIC_ICON[topicOf(store.save)]} ${topicName(topicOf(store.save))} · ${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
+      <p class="sub" style="margin:8px 0 10px;text-align:center">${back ? t("{n} câu", { n: COMEBACK_SIZE }) : t("8 câu")}: ${due ? `<b>${t("{n} thẻ đến hạn", { n: dueQuota(due, back ? COMEBACK_SIZE : undefined) })}</b> · ` : ""}${TOPIC_ICON[topicOf(store.save)]} ${topicName(topicOf(store.save))} · ${t("điểm yếu của bạn · 1 tai nạn phát âm 🚑")}</p>
       ${todayHTML()}
-      <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: due })}` : ""}</button></div></div>`) +
+      <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="ghost small" id="go-review">📅 ${t("Ôn hôm nay")}${due ? ` · ${t("{n} thẻ", { n: Math.min(due, REVIEW_SIZE) })}` : ""}</button></div></div>`) +
       pathCardHTML() + leagueResultHTML() + (store.save.diag && showWeekCard(store.save) ? weekHTML(weekReport(store.save, lastWeekEnd()), t("Tuần trước của bạn")) : "") + drillCard()) +
     (daysSinceDiag() >= RETEST_DAYS && !back ? `<div class="card retest">🩺 ${t("Đã {n} ngày kể từ lần kiểm tra trước. <b>Kiểm tra lại</b> để xem bạn tiến bộ thế nào.", { n: daysSinceDiag() })}
       <div class="row" style="justify-content:flex-start"><button class="ghost" id="go-retest">${t("Kiểm tra lại (5 phút)")}</button></div></div>` : "") +
@@ -345,8 +345,10 @@ export function weekScreen() {
   bindWeek(r);
 }
 // Ôn hôm nay: thẻ đến hạn trước (tối đa 10); ít hơn 5 thẻ thì bù bằng câu của 2 nhóm yếu nhất
+// Hiện số thẻ của MỘT lượt ôn, không phải cả đống nợ: con số lớn chỉ làm nản, mà bấm vào cũng chỉ ôn từng này
+const REVIEW_SIZE = 10;
 export function startReview() {
-  const items = dueItems(store.save);
+  const items = dueItems(store.save, Date.now(), REVIEW_SIZE);
   if (items.length < 5) {
     const have = new Set(items.map(itemKey));
     items.push(...weakItems().filter((it) => !have.has(itemKey(it))).slice(0, 8 - items.length));

@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { TOPICS } from "../../src/data/worlds.js";
 import { TOPIC_IDS, TOPIC_ICON, topicName, topicOf, topicItems, sayCount, pickTopic } from "../../src/engine/topics.js";
 import { activeDays, daysAway, isComeback, diaryInvite, diaryPut, COMEBACK_SIZE } from "../../src/engine/habit.js";
-import { review, itemKey, lookup } from "../../src/engine/srs.js";
+import { review, itemKey, lookup, countDue } from "../../src/engine/srs.js";
 import { defaultSave, normalize } from "../../src/engine/storage.js";
 import { targetWords } from "../../src/engine/phone-score.js";
-import { buildSession } from "../../src/engine/session.js";
+import { buildSession, dueQuota, accidentItem, pickAccident } from "../../src/engine/session.js";
 import { store } from "../../src/engine/game.js";
 
 const D = (s) => new Date(`${s}T09:00:00`).getTime();
@@ -73,4 +73,26 @@ test("nhật ký giọng: giữ mãi bản đầu, thay bản mới nhất; ch�
   assert.equal(diaryInvite({}, 1, now), "first"); assert.equal(diaryInvite({}, 9, now), null);
   assert.equal(diaryInvite({ first: r("2026-12-12") }, 9, now), "again");
   assert.equal(diaryInvite({ first: r("2026-12-01"), last: r("2026-12-20") }, 9, now), null);
+});
+test("nợ ôn nhiều: phiên dành 6 chỗ cho thẻ đến hạn, chỉ 1 câu tai nạn dù nhiều câu tai nạn đến hạn", () => {
+  const s = (store.save = defaultSave()), now = D("2026-12-26"), acc = new Set();
+  for (const id of TOPIC_IDS) for (const it of topicItems(id).slice(0, 5)) review(s, it, 20, D("2026-12-20"));
+  for (let k = 0; k < 6; k++) { const a = pickAccident(s, acc); acc.add(a.id); review(s, accidentItem(a), 20, D("2026-12-01")); }
+  for (let k = 0; k < 20; k++) {
+    const it = buildSession(s, now);
+    assert.equal(it.length, 8); assert.equal(new Set(it.map(itemKey)).size, 8);
+    assert.equal(it.filter((x) => x.type === "accident").length, 1);
+    assert.ok(it.filter((x) => s.srs[itemKey(x)]).length >= 6);
+  }
+  assert.deepEqual([dueQuota(0), dueQuota(3), dueQuota(8), dueQuota(9), dueQuota(100), dueQuota(100, 4)], [0, 3, 4, 6, 6, 2]);
+});
+// Chạy thật 60 ngày, mỗi ngày một phiên 8 câu: lịch ôn phải theo kịp
+test("học đều 60 ngày thì nợ ôn không dồn đống", () => {
+  let seed = 7; const rnd = Math.random; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  try {
+    const s = (store.save = defaultSave()), t0 = D("2026-01-02"); s.skill = { th: 40, final: 45 };
+    for (let d = 0; d < 60; d++) { const now = t0 + d * 864e5; for (const it of buildSession(s, now)) review(s, it, Math.random() < 0.5 + d * 0.006 ? 90 : 45, now); }
+    const due = countDue(s, t0 + 60 * 864e5);
+    assert.ok(due < 40, `đến hạn ${due}`);
+  } finally { Math.random = rnd; }
 });
