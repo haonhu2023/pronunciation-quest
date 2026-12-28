@@ -30,7 +30,7 @@ npm test                           # unit test (Node)
 npx playwright test --trace off    # e2e (tự chạy server cổng 8130); một file: thêm đường dẫn spec
 npm run test:all                   # cả hai
 npm run build:data                 # sau khi sửa tools/lists.mjs hoặc tools/meta.json
-node tools/store-shots.mjs         # chụp lại ảnh Google Play (store/) khi giao diện đổi
+node tools/store-shots.mjs         # chụp lại ảnh Google Play (store/) và share.jpg (ảnh xem trước link) khi giao diện đổi
 node tools/i18n-keys.mjs en        # kiểm chuỗi thiếu bản dịch (phải "thiếu 0"); lặp lại với es, pt, id
 ```
 Không có lệnh lint. Kiểm cú pháp nhanh một file: `node --check <file>`.

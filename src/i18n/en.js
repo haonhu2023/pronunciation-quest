@@ -1249,6 +1249,17 @@ export default {
   "Nghe chậm “{w}”": "Hear “{w}” slowly",
   "Từ từng đọc sai, nay đã nhớ": "Words you used to miss and now remember",
   "Chỉ tính từ vẫn đọc đúng khi ôn lại sau nhiều ngày.": "Only counts words you still said correctly when reviewing days later.",
+  // Đang mở trong Facebook, Zalo…
+  "Mở bằng Chrome để máy chấm giọng đọc": "Open in Chrome to get your speech scored",
+  "Mở bằng Safari để máy chấm giọng đọc": "Open in Safari to get your speech scored",
+  "Bạn đang xem trong {a}: micro ở đây thường không chạy, và tiến độ không chuyển sang trình duyệt khác được.": "You're viewing this inside {a}. The microphone often doesn't work here, and your progress can't move to another browser.",
+  "Bạn đang xem trong một ứng dụng khác: micro ở đây thường không chạy, và tiến độ không chuyển sang trình duyệt khác được.": "You're viewing this inside another app. The microphone often doesn't work here, and your progress can't move to another browser.",
+  "Bấm nút ••• hoặc biểu tượng chia sẻ, chọn “Mở bằng trình duyệt”. Không thấy thì chép link rồi dán vào Safari.": "Tap ••• or the share icon and choose “Open in browser”. If you can't see it, copy the link and paste it into Safari.",
+  "Mở bằng Chrome": "Open in Chrome",
+  "Chép link": "Copy link",
+  "Vẫn dùng ở đây": "Stay here",
+  "Địa chỉ của app": "App address",
+  "Đã chép link. Dán vào Chrome hoặc Safari nhé!": "Link copied. Paste it into Chrome or Safari!",
   // 🛠️ Sửa câu sai
   "Lần này tự ghép câu nhé. Có thể có từ thừa!": "Now build the sentence yourself. There may be extra words!",
   "Câu của bạn": "Your sentence",

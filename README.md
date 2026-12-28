@@ -3,6 +3,10 @@
 Game luyện phát âm tiếng Anh cho người Việt, xây dựng **dựa trên nghiên cứu về lỗi thực tế** (xem [RESEARCH.md](RESEARCH.md)).
 
 
+## 🔗 Chia sẻ link (v3.28)
+Link dán lên Facebook, Zalo… có tiêu đề, mô tả và ảnh xem trước (`share.jpg`). Mở link ngay trong ứng dụng đó thì app nhắc chuyển sang Chrome/Safari, vì micro ở trình duyệt nhúng thường không chạy và tiến độ không chuyển đi được.
+Giới hạn: nhận ra ứng dụng qua chuỗi userAgent nên có thể sót; một số ứng dụng chặn nút "Mở bằng Chrome", khi đó dùng "Chép link". Mới thử bằng userAgent giả lập, chưa thử trên từng ứng dụng thật.
+
 ## 🛠️ Sửa câu sai (v3.27)
 40 lỗi **dùng từ và ngữ pháp** hay gặp (dùng từ, động từ, giới từ, danh từ và mạo từ; mỗi nhóm 10): chọn câu đúng → xem lý do một dòng → đọc to câu đúng để máy chấm.
 Câu chọn sai được hỏi lại cuối buổi và quay lại theo lịch ôn; Luyện 5 phút có 1 câu loại này (tối đa 2 khi đến hạn). Đã chọn đúng thì lần sau phải **tự ghép câu** từ các từ rời (có từ thừa), vì hai lựa chọn thì đoán bừa cũng đúng một nửa. Điểm là điểm chọn/ghép câu, không phải điểm đọc.
@@ -324,6 +328,7 @@ src/engine/              logic thuần (test được bằng Node)
   storage.js             IndexedDB + bản sao localStorage, migrate, sao lưu
   srs.js                 ôn tập ngắt quãng (Leitner 5 hộp)
   fix.js                 cách tự kiểm cho từng lỗi, từ đã nhớ
+  inapp.js               nhận ra trình duyệt nhúng (Facebook, Zalo…)
   usage.js               🛠️ Sửa câu sai (lỗi dùng từ, ngữ pháp)
   topics.js              câu dùng ngay theo mục đích học
   habit.js               tổng ngày luyện, ngày nghỉ, lúc mời ghi giọng

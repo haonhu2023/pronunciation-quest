@@ -9,6 +9,7 @@ import { persist, exportText, parseImport, wipe, defaultSave, flush } from "../e
 import { azure } from "./azure-client.js";
 import { local, MODEL_MB } from "./local-model.js";
 import { SR, useAz, canSpeak, speak } from "./audio.js";
+import { inAppHTML, bindInApp } from "./inapp.js";
 import { $, app, toast, header, nav, applyLook, downloadBlob } from "./dom.js";
 import { play, RENDER, setMode } from "./play.js";
 import { buildSession, dueQuota, twisterOfWeek, warmupItems, errDrill, topErrors, DRILL_MIN } from "../engine/session.js";
@@ -123,7 +124,7 @@ export function home() {
   const due = countDue(store.save);
   const onboard = needsOnboarding(), back = isComeback(store.save);
   const open = WORLDS.map((w, i) => [w, i]).filter(([, i]) => unlocked(i)), shut = WORLDS.map((w, i) => [w, i]).filter(([, i]) => !unlocked(i));
-  app().innerHTML = (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : (!store.save.diag ? `<div class="card hero"><h2>🩺 ${t("Bắt đầu bằng bài kiểm tra đầu vào")}</h2>
+  app().innerHTML = inAppHTML() + (onboard ? `<div id="ob"></div>` : moHTML(moGreeting(), "greet")) + (onboard ? "" : (!store.save.diag ? `<div class="card hero"><h2>🩺 ${t("Bắt đầu bằng bài kiểm tra đầu vào")}</h2>
       <p>${L1 === "vi" ? t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người Việt hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length }) : t("{q} câu (khoảng 5 phút) để đo <b>lỗi phát âm thực tế của bạn</b> ở {n} nhóm lỗi người học tiếng Anh hay mắc nhất. Game sẽ xếp lộ trình ưu tiên riêng cho bạn.", { q: REAL.length * 2, n: REAL.length })}</p>
       <button id="go-diag">${t("Kiểm tra ngay")}</button></div>`
     : `<div class="card hero main"><button class="big" id="go-quick">▶️ ${back ? t("Khởi động lại 2 phút") : t("Luyện 5 phút")}</button>
@@ -139,6 +140,7 @@ export function home() {
     (shut.length ? `<details class="fold" id="shut"><summary>🔒 ${t("{n} thế giới chưa mở", { n: shut.length })}</summary>${shut.map(([w, i]) => worldCard(w, i, rec)).join("")}</details>` : "") +
     (canSpeak() ? "" : `<div class="warn">${t("Trình duyệt này không hỗ trợ nhận dạng giọng nói. Hãy dùng Chrome/Edge, hoặc bật Azure trong ⚙️ Cài đặt để được chấm tự động. Hiện tại bài kiểm tra chỉ dùng câu nghe và phần đọc chuyển sang tự đánh giá.")}</div>`);
   const g = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  bindInApp();
   g("#go-diag", startDiag);
   if (onboard) renderOnboarding($("#ob"), startDiag, home, 0, startWarmup); g("#go-retest", startDiag); g("#go-review", startReview); g("#go-quick", startQuick); g("#go-twist", startTwister); g("#go-topic", () => { topicScreen(); scrollTo(0, 0); }); g("#go-usage", () => { usageScreen(); scrollTo(0, 0); }); g("#go-drill", startDrill); g("#go-res", research); g("#go-speed", () => speedMode(home)); g("#go-surv", () => survivalMode(home));
   setPathHome(home); bindPathCard();

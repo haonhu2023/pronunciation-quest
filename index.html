@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pronunciation Quest</title>
-<meta name="description" content="Game luyện phát âm tiếng Anh cho người Việt">
+<meta name="description" content="Game miễn phí luyện nói tiếng Anh: bạn đọc, máy chấm điểm, gọi tên lỗi và chỉ cách sửa. Speak English clearly, 5 minutes a day.">
+<!-- Xem trước khi chia sẻ link (Facebook, Zalo, Messenger…). Ảnh: node tools/store-shots.mjs share -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pronunciation Quest">
+<meta property="og:title" content="Pronunciation Quest – Luyện nói tiếng Anh 5 phút mỗi ngày">
+<meta property="og:description" content="Miễn phí, không quảng cáo: bạn đọc, máy chấm điểm, gọi tên lỗi và chỉ cách sửa. Free English speaking practice in 5 languages.">
+<meta property="og:url" content="https://haonhu2023.github.io/pronunciation-quest/">
+<meta property="og:image" content="https://haonhu2023.github.io/pronunciation-quest/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1e293b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -32,6 +42,8 @@ try { const st = (JSON.parse(localStorage.getItem("pq-save-v3")) || {}).settings
 <link rel="modulepreload" href="src/engine/session.js">
 <link rel="modulepreload" href="src/engine/topics.js">
 <link rel="modulepreload" href="src/engine/usage.js">
+<link rel="modulepreload" href="src/engine/inapp.js">
+<link rel="modulepreload" href="src/ui/inapp.js">
 <link rel="modulepreload" href="src/engine/fix.js">
 <link rel="modulepreload" href="src/engine/habit.js">
 <link rel="modulepreload" href="src/ui/voice-diary.js">

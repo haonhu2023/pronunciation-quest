@@ -2,6 +2,7 @@
 import { t } from "../i18n/index.js";
 import { store } from "../engine/game.js";
 import { persist } from "../engine/storage.js";
+import { inApp } from "./inapp.js";
 
 function bar(html, actions) {
   const el = document.querySelector("#bar");
@@ -30,7 +31,7 @@ export function setupInstall() {
   offerInstall();
   // iPhone/iPad Safari không có nút cài tự động: gợi ý một lần
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches;
-  if (ios && !store.save.settings.iosHint) {
+  if (ios && !inApp && !store.save.settings.iosHint) {
     bar(`<span>${t("📲 Cài app: bấm nút <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.")}</span><button class="ghost" id="bar-x" aria-label="${t("Đóng")}">✕</button>`, {
       "#bar-x": () => { closeBar(); store.save.settings.iosHint = true; persist(store.save); }
     });

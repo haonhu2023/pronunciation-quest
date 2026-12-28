@@ -324,3 +324,7 @@ nav{flex-wrap:nowrap}
 .want{text-align:center;font-size:18px;font-weight:700;margin:4px 0 12px}
 .use{color:var(--text);background:var(--card2);border-radius:12px;padding:12px;margin:10px 0;text-align:left;font-size:18px;overflow-wrap:anywhere}
 .use span{font-weight:700}.use .no{margin-top:6px;font-size:16px}.use p{margin:10px 0 0;font-size:15px}
+/* Đang mở trong Facebook, Zalo… */
+.inapp{border:2px solid var(--gold)}.inapp p{margin:6px 0 10px}
+.inapp .btn{display:inline-block;background:var(--pri);color:var(--on-pri);font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none}
+#ia-url{width:100%;margin-top:10px;box-sizing:border-box}#ia-url[hidden]{display:none}

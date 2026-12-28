@@ -1,5 +1,6 @@
 // Chụp lại 10 ảnh điện thoại cho trang Google Play (store/vi-1..5.png, en-1..5.png, 1080×1920). Chạy khi giao diện đổi:
-//   node tools/store-shots.mjs
+//   node tools/store-shots.mjs         (cả ảnh Google Play lẫn share.jpg)
+//   node tools/store-shots.mjs share   (chỉ share.jpg: ảnh hiện khi chia sẻ link)
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +11,14 @@ const srv = spawn("node", ["server.js"], { cwd: ROOT, env: { ...process.env, POR
 await new Promise((r) => setTimeout(r, 700));
 const b = await chromium.launch();
 try {
-  for (const lang of ["vi", "en"]) {
+  const sh = await b.newPage({ viewport: { width: 1200, height: 630 } });
+  await sh.setContent(`<body style="margin:0;height:630px;display:flex;align-items:center;gap:50px;padding:0 70px;box-sizing:border-box;background:linear-gradient(135deg,#0f172a,#1e3a5f 60%,#0369a1);color:#f1f5f9;font-family:Inter,sans-serif">
+    <div style="font-size:270px;line-height:1">🦜</div><div><div style="font-size:34px;font-weight:700;color:#38bdf8">🎤 PRONUNCIATION QUEST</div>
+    <div style="font-size:66px;font-weight:800;line-height:1.15;margin:14px 0">Nói tiếng Anh rõ hơn, 5 phút mỗi ngày</div>
+    <div style="font-size:32px;color:#cbd5e1">Đọc → máy chấm → biết cách sửa<br>Speak English clearly · Free</div></div></body>`);
+  await sh.screenshot({ path: path.join(ROOT, "share.jpg"), type: "jpeg", quality: 88 });
+  await sh.close();
+  for (const lang of process.argv[2] === "share" ? [] : ["vi", "en"]) {
     const p = await b.newPage({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, locale: lang === "vi" ? "vi-VN" : "en-US" });
     await p.clock.setFixedTime(new Date("2026-12-21T09:00:00")); // thứ Hai, buổi sáng: giải đấu còn đủ 7 ngày
     await p.addInitScript((lang) => {
